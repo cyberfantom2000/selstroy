@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 381">
+  <path fill="#05613b" fill-opacity=".8" fill-rule="evenodd" d="M0 78 41 44 154 94V339H0ZM39.5 183H47V339H39.5ZM54.8 190H61.5V339H54.8ZM69 196H76V339H69ZM83.5 201H90.5V339H83.5Z"/>
+  <path fill="#05613b" d="M0 339H194.75V381H0Z"/>
+  <path fill="#d4322d" fill-opacity=".8" fill-rule="evenodd" d="m125 133 125-44 90.5 59V339h-94.75v42H238.8v-65h-7.9v65h-7.4v-65h-7.1v65h-6.6v-65h-8.1v23H125ZM194.75 254h7v19.5h-7Zm15-4.5h6.6v24h-6.6Zm13.75-7h7.4v31h-7.4Zm15.3-6h6.95v37h-6.95Z"/>
+  <path fill="#d5322d" d="M125 274H340.5V315.5H125Z"/>
+  <path fill="#f6ae2a" fill-opacity=".8" fill-rule="evenodd" d="m312.5 42 62-42L500 94v245H312.5Zm93.25 61h8v236h-8Zm14.25 14h8.5v222H420Zm14.75 11h7.75v211h-7.75Zm15 11h7.75v200h-7.75Z"/>
+  <path fill="#f6ae2b" d="M245.75 339H500V381H245.75Z"/>
+</svg>
