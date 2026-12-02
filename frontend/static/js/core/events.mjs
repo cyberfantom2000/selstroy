@@ -34,6 +34,23 @@ export const PromoEvents = {
 };
 
 
+export const NewsEvents = {
+    Request: {
+        Load: 'news:load:request',
+        Create: 'news:create:request',
+        Edit: 'news:edit:request',
+        Save: 'news:save:request',
+        ToggleDraft: 'news:toggle:draft:request',
+        Remove: 'news:remove:request',
+    },
+    Update: 'news:update',
+    Images: 'news:images',
+    State: 'news:state',
+    Saved: 'news:saved',
+    Error: 'news:error',
+};
+
+
 export const ProjectEvents = {
     Request: {
         File: {
@@ -170,6 +187,9 @@ export const ModalEvents = {
         Open: 'modal:promo:open',
         Confirmed: 'modal:promo:confirmed',
         Rejected: 'modal:promo:rejected',
+    },
+    News: {
+        Open: 'modal:news:open',
     },
     Project : {
         Open: 'modal:project:open',

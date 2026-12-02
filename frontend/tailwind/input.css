@@ -22,6 +22,34 @@
 }
 
 @layer components {
+  .news-content {
+    overflow-wrap: anywhere;
+  }
+
+  .news-content p + p {
+    @apply mt-4;
+  }
+
+  .news-content h1, .news-content h2, .news-content h3 {
+    @apply my-4 text-xl font-medium;
+  }
+
+  .news-content ul {
+    @apply list-disc pl-6;
+  }
+
+  .news-content ol {
+    @apply list-decimal pl-6;
+  }
+
+  .news-content a {
+    @apply text-primary-600 underline dark:text-primary-400;
+  }
+
+  .news-content img, .news-content video, .news-content iframe {
+    @apply max-w-full;
+  }
+
   .no-spin::-webkit-inner-spin-button,
   .no-spin::-webkit-outer-spin-button {
     -webkit-appearance: none;

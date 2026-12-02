@@ -20,6 +20,13 @@ import { AdminPromoController } from "../../promo/admin/controller.mjs";
 import { AdminPromoSubpage } from "../../promo/admin/subpage.mjs";
 import { PromoModal } from "../../modals/promo-modal.mjs";
 
+import { NewsApi } from '../../api/news.mjs';
+import { NewsStore } from '../../store/news.mjs';
+import { AdminNewsController } from '../../news/admin/controller.mjs';
+import { AdminNewsSubpage } from '../../news/admin/subpage.mjs';
+import { NewsEditor } from '../../news/editor.mjs';
+import { GalleryPreview } from '../../components/gallery-preview.mjs';
+
 import { ProjectApi } from "../../api/project.mjs"
 import { ProjectStore } from "../../store/project.mjs"
 import { AdminProjectController } from "../../projects/admin/controller.mjs";
@@ -183,6 +190,27 @@ function createPromoSubpage(bus, registry) {
 }
 
 
+function createNewsSubpage(bus, registry) {
+    try {
+        registry.register('news-subpage', '#news-subpage');
+        registry.register('news-editor', '#news-editor');
+        registry.register('news-item-template', '#news-item-template');
+        registry.register('news-selected-image-template', '#news-selected-image-template');
+        registry.register('news-library-image-template', '#news-library-image-template');
+        registry.register('carousel-dot-template', '#carousel-dot-template');
+        registry.register('carousel-slide-template', '#carousel-slide-template');
+        registry.register('gallery-preview-modal', '#gallery-preview-modal');
+        const editor = new NewsEditor({registry, bus});
+        const preview = new GalleryPreview({registry, bus});
+        return new AdminNewsSubpage({registry, bus});
+    } catch (err) {
+        bus.emit(PopupEvents.Message.Err.Show, err);
+        console.log(err);
+        return null;
+    }
+}
+
+
 function createProjectModal(bus, registry) {
     try {
         registry.register('project-modal', '#project-modal');
@@ -309,6 +337,7 @@ function createSubpageNavigator(bus, registry) {
     try {
         registry.register('projects-subpage-button', '#projects-page-button');
         registry.register('promo-subpage-button', '#promo-page-button');
+        registry.register('news-subpage-button', '#news-page-button');
         registry.register('gallery-subpage-button', '#gallery-page-button');
         registry.register('media-subpage-button', '#media-page-button');
         registry.register('settings-subpage-button', '#settings-page-button');
@@ -348,6 +377,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const promoStore = new PromoStore({api: promoApi, bus: bus});
     const promoController = new AdminPromoController({bus: bus, store: promoStore});
 
+    const newsSubpage = createNewsSubpage(bus, registry);
+    const newsApi = new NewsApi();
+    const newsStore = new NewsStore({api: newsApi, mediaApi, bus, includeDrafts: true});
+    const newsController = new AdminNewsController({bus, store: newsStore});
+
     const projectModal = createProjectModal(bus, registry);
     const projectDetailModal = createProjectDetailModal(bus, registry);
     const projectsSubpage = createProjectsSubpage(bus, registry);
@@ -376,6 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const pageNavigator = createSubpageNavigator(bus, registry);
     pageNavigator.bind(registry.get('projects-subpage-button'), projectsSubpage);
     pageNavigator.bind(registry.get('promo-subpage-button'), promoSubpage);
+    pageNavigator.bind(registry.get('news-subpage-button'), newsSubpage);
     pageNavigator.bind(registry.get('gallery-subpage-button'), gallerySubpage);
     pageNavigator.bind(registry.get('media-subpage-button'), mediaSubpage);
     pageNavigator.bind(registry.get('settings-subpage-button'), settingsSubpage);

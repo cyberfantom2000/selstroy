@@ -54,15 +54,15 @@ class NewsPostManager(ModelManager):
         return item
 
     async def _images(self, session, images_ids):
-        if not images_ids:
-            return []
+        images = []
+        if images_ids:
+            files = await ModelManager(File, self.repo).get(session=session, filters={'id': images_ids})
+            by_id = {file.id: file for file in files}
+            if len(by_id) != len(images_ids):
+                raise EntityNotFound(File)
 
-        files = await ModelManager(File, self.repo).get(session=session, filters={'id': images_ids})
-        by_id = {file.id: file for file in files}
-        if len(by_id) != len(images_ids):
-            raise EntityNotFound(File)
-
-        return [by_id[image_id] for image_id in images_ids]
+            images = [by_id[image_id] for image_id in images_ids]
+        return images
 
     @staticmethod
     def _image_links(images):

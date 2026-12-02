@@ -62,8 +62,10 @@ export class ImageCarousel {
         this.timer = null;
 
         if (this.enlarge && this.bus) {
-            this.bus.on(ModalEvents.ImageGallery.Next, (payload) => this.galleryStep(payload, 1));
-            this.bus.on(ModalEvents.ImageGallery.Previous, (payload) => this.galleryStep(payload, -1));
+            this.nextHandler = payload => this.galleryStep(payload, 1);
+            this.previousHandler = payload => this.galleryStep(payload, -1);
+            this.bus.on(ModalEvents.ImageGallery.Next, this.nextHandler);
+            this.bus.on(ModalEvents.ImageGallery.Previous, this.previousHandler);
         }
     }
 
@@ -89,6 +91,7 @@ export class ImageCarousel {
             this.dotsContainer.appendChild(dot.element);
 
             const slideIndex = this.slides.length - 1;
+            dot.element.setAttribute('aria-label', `Изображение ${slideIndex + 1}`);
             dot.onclick = () => { this.swap(slideIndex); };
 
             if (this.enlarge && this.bus) {
@@ -96,30 +99,55 @@ export class ImageCarousel {
                 img.classList.add('cursor-pointer');
                 img.onclick = (event) => {
                     event.preventDefault();
-                    this.bus.emit(ModalEvents.ImageGallery.Open, slide.url, {carousel: this.carouselId, index: slideIndex});
+                    this.sendOpenRequest(slideIndex);
+                };
+                const link = slide.element.querySelector('[name="img-ref"]');
+                link.tabIndex = 0;
+                link.setAttribute('role', 'button');
+                link.setAttribute('aria-label', `Открыть изображение ${slideIndex + 1}`);
+                link.onkeydown = event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        this.sendOpenRequest(slideIndex);
+                    }
                 };
             }
         }
     }
 
     swap(index) {
-        if (this.slides.length === 0)
-            return;
+        if (this.slides.length > 0) {
+            if (this.activeSlideIndex !== null)
+                this.dots[this.activeSlideIndex].deselect();
 
-        if (this.activeSlideIndex !== null)
-            this.dots[this.activeSlideIndex].deselect();
-
-        this.activeSlideIndex = index % this.slides.length;
-        this.dots[this.activeSlideIndex].select();
-        this.slidesTrack.style.transform = `translateX(-${this.activeSlideIndex * 100}%)`;
+            this.activeSlideIndex = index % this.slides.length;
+            this.dots[this.activeSlideIndex].select();
+            this.slidesTrack.style.transform = `translateX(-${this.activeSlideIndex * 100}%)`;
+        }
     }
 
     galleryStep(payload, delta) {
-        if (!payload || payload.carousel !== this.carouselId || this.slides.length === 0)
-            return;
+        if (payload && payload.carousel === this.carouselId && this.slides.length > 0) {
+            const next = (payload.index + delta + this.slides.length) % this.slides.length;
+            this.sendOpenRequest(next);
+        }
+    }
 
-        const next = (payload.index + delta + this.slides.length) % this.slides.length;
-        this.bus.emit(ModalEvents.ImageGallery.Open, this.slides[next].url, {carousel: this.carouselId, index: next});
+    sendOpenRequest(index) {
+        this.bus.emit(ModalEvents.ImageGallery.Open, this.slides[index].url, {
+            carousel: this.carouselId,
+            index: index,
+            total: this.slides.length,
+            navigable: this.slides.length > 1,
+        });
+    }
+
+    destroy() {
+        this.clear();
+        if (this.enlarge && this.bus) {
+            this.bus.off(ModalEvents.ImageGallery.Next, this.nextHandler);
+            this.bus.off(ModalEvents.ImageGallery.Previous, this.previousHandler);
+        }
     }
 
     clear() {

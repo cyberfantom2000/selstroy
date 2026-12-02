@@ -4,6 +4,7 @@ export const ApiUrls = {
     project: '/api/project',
     projectDetails: '/api/project/details',
     promo: '/api/promotion',
+    news: '/api/news',
     apartment: '/api/apartment',
     apartmentImage: '/api/apartment/image',
     apartmentElement: '/api/apartment/element',

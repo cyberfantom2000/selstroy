@@ -9,6 +9,12 @@ export class EventBus {
         (this.events[event] ||= []).push(handler);
     }
 
+    off(event, handler) {
+        const handlers = this.events[event];
+        if (handlers)
+            this.events[event] = handlers.filter(item => item !== handler);
+    }
+
     emit(event, ...payload) {
         if (!event)
             throw new Error('Invalid event');

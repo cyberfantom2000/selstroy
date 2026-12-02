@@ -1,5 +1,21 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    {% include 'components/page-under-construction.html' %}
+    <div class="w-full bg-gray-200 dark:bg-gray-800">
+        <div class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto py-4">
+            <section id="news-page" class="flex min-w-0 flex-col gap-4 px-4" aria-labelledby="news-title">
+                <h1 id="news-title" class="text-black dark:text-gray-300 text-3xl md:text-4xl lg:text-4xl text-center lg:text-left">Новости</h1>
+
+                <p name="news-empty" class="hidden text-gray-600 dark:text-gray-400" role="status">Новостей пока нет.</p>
+                <div name="news-list" class="flex min-w-0 flex-col gap-4"></div>
+            </section>
+        </div>
+    </div>
+    {% include 'components/templates/news-item.html' %}
+    {% include 'components/templates/carousel.html' %}
+    {% include 'components/templates/gallery-preview.html' %}
+{% endblock %}
+
+{% block include_js %}
+    <script type="module" src="/static/js/pages/initializers/news.mjs"></script>
 {% endblock %}
