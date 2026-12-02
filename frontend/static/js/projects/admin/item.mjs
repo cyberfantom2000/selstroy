@@ -1,5 +1,3 @@
-import { ProjectItem } from "../item.mjs";
-import { ImagesContainer } from "../../components/images-container.mjs";
 import { AdminProjectDetailsContainer } from "./detail-container.mjs";
 import { EditableImage } from "../../components/editable-image.mjs";
 import { EditableHtml } from "../../components/editable-html.mjs";
@@ -16,11 +14,8 @@ export class AdminProjectItem {
         this.draftButton = this.element.querySelector('[name="draft-button"]');
         this.deleteButton = this.element.querySelector('[name="delete-button"]');
 
-        this.previewButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.Preview, this.data);
         this.draftButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.ToggleDraft, this.data);
         this.deleteButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.Remove, this.data);
-
-        this.baseItem = new ProjectItem(registry);
 
         this.parameters = new AdminProjectParameters(this.element.querySelector('[name="description-container"]'));
 
@@ -151,12 +146,12 @@ export class AdminProjectItem {
             });
         };
 
-        this.element.querySelector('[name="item-container"]').appendChild(this.baseItem.element);
     }
 
     update(data) {
         this.data = data;
-        this.baseItem.update(data);
+        this.previewButton.href = data.url;
+        this.previewButton.classList.toggle('hidden', data.isDraft);
         this.parameters.update(data);
         this.description.update([data.description]);
         this.details.update(data.details);
@@ -167,14 +162,8 @@ export class AdminProjectItem {
         this.setDraftButtonSelect(data.isDraft);
     }
 
-    setButtonsEnabled(enabled) {
-        this.previewButton.enabled = enabled;
-        this.editButton.enabled = enabled;
-        this.draftButton.enabled = enabled;
-        this.deleteButton.enabled = enabled;
-    }
-
     setDraftButtonSelect(select) {
+        this.draftButton.querySelector('[name="draft-label"]').textContent = select ? 'Опубликовать' : 'В черновики';
         if (select) {
             this.draftButton.title = 'Опубликовать'
             this.draftButton.classList.add('text-primary-500', 'dark:text-primary-500');

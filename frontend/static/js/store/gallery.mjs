@@ -1,5 +1,5 @@
 import { GalleryEvents, ModelErrorType } from "../core/events.mjs";
-import { normalizeFile, denormalize } from "./common.mjs";
+import { normalizeFile, normalizeImages, denormalize } from "./common.mjs";
 
 
 function normalizeGalleryItem(data) {
@@ -19,11 +19,25 @@ function denormalizeGalleryItem(data) {
 
 
 export class GalleryStore {
-    constructor({api, bus}) {
+    constructor({api, bus, mediaApi = null}) {
         this.api = api;
         this.bus = bus;
+        this.mediaApi = mediaApi;
         this.items = [];
         this.requestId = 0;
+        this.imagesRequestId = 0;
+    }
+
+    async loadImages() {
+        const requestId = ++this.imagesRequestId;
+        try {
+            const data = await this.mediaApi.requestAllFilesDescriptors();
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(GalleryEvents.Images, normalizeImages(data));
+        } catch (error) {
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(GalleryEvents.Error, 'images', error.toString());
+        }
     }
 
     async load() {

@@ -17,6 +17,7 @@ export class AdminGalleryController {
                 title: 'Добавить элемент',
                 data: {}
             });
+            this.store.loadImages();
         })
 
         this.bus.on(GalleryEvents.Request.Edit, (data) => {
@@ -24,6 +25,7 @@ export class AdminGalleryController {
                 title: 'Редактировать элемент',
                 data: data
             });
+            this.store.loadImages();
         });
 
         this.bus.on(GalleryEvents.Request.Remove, (data) => {

@@ -1,6 +1,6 @@
 import { ImagesContainer } from "../../components/images-container.mjs";
 import { ApartmentEvents } from "../../core/events.mjs";
-import { AdminApartmentFloorsContainer } from "./floors-container.mjs";
+import { apartmentTypeLabel } from '../type.mjs';
 import { AdminApartmentDescription } from "./description.mjs";
 
 
@@ -15,7 +15,6 @@ export class AdminApartmentItem {
 
         this.removeBtn.onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.Remove, this.data);
         this.draftBtn.onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.ToggleDraft, this.data);
-        this.previewBtn.onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.Preview, this.data);
 
         this.images = new ImagesContainer({
             container: this.element.querySelector('[name="images-container"]'),
@@ -31,25 +30,20 @@ export class AdminApartmentItem {
 
         this.description.editClicked = () => this.bus.emit(ApartmentEvents.Request.Apartment.Edit, this.data);
 
-        this.floors = new AdminApartmentFloorsContainer({
-            element: this.element.querySelector('[name="floors-container"]'), 
-            registry: registry
-        });
-
-        this.floors.addClicked = () => this.bus.emit(ApartmentEvents.Request.Floor.Create, this.data.id);
-        this.floors.itemEditClicked = (floorData) => this.bus.emit(ApartmentEvents.Request.Floor.Edit, floorData);
-        this.floors.itemRemoveClicked = (floorData) => this.bus.emit(ApartmentEvents.Request.Floor.Remove, floorData);
     }
 
     update(data) {
         this.data = data;
+        this.element.querySelector('[name="layout-title"]').textContent = `${apartmentTypeLabel(data.type)} · ${data.square} м² · ${data.slug}${data.isDraft ? ' · Черновик' : ''}`;
+        this.previewBtn.href = data.url;
+        this.previewBtn.classList.toggle('hidden', data.isDraft);
         this.images.update(data.images);
         this.description.update(data);
-        this.floors.update(data.floors);
         this.setDraftButtonSelect(data.isDraft);
     }
 
     setDraftButtonSelect(select) {
+        this.draftBtn.textContent = select ? 'Опубликовать' : 'В черновики';
         if (select) {
             this.draftBtn.title = 'Опубликовать'
             this.draftBtn.classList.add('text-primary-500', 'dark:text-primary-500');

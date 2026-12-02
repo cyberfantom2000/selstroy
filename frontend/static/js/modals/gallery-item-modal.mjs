@@ -1,11 +1,10 @@
 import { ModalWithTwoButtons } from "./modal.mjs";
-import { isEmpty, toggleOutlineRed } from "../utils/utils.mjs";
-import { ModalEvents } from "../core/events.mjs";
+import { ImagePicker } from "../components/image-picker.mjs";
+import { GalleryEvents, ModalEvents } from "../core/events.mjs";
 
 
 const tooltips = {
     'id-tooltip': 'Уникальный идентификатор элемента. Присваевается автоматически, неизменяемый. Служебная информация, не отображается на сайте.',
-    'image-id-tooltip': 'Уникальный идентификатор изображения. Определяет конкретное изображение, можно получить в медиатеке.',
 };
 
 
@@ -17,7 +16,7 @@ export class GalleryItemModal extends ModalWithTwoButtons {
 
         this.windowTitle = this.element.querySelector('[name="title"]');
         this.id = this.element.querySelector('[name="id"]');
-        this.imageId = this.element.querySelector('[name="image-id-input"]');
+        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
 
         for (const button of this.element.querySelectorAll('[role="tooltip"]'))
             button.onclick = () => this.bus.emit(ModalEvents.Tooltip.Open, tooltips[button.name]);
@@ -27,12 +26,13 @@ export class GalleryItemModal extends ModalWithTwoButtons {
             this.update(payload.data ?? {});
             this.show();
         });
+        this.bus.on(GalleryEvents.Images, images => this.picker.setLibrary(images));
 
         this.submitClicked = (data) => this.bus.emit(ModalEvents.GalleryItem.Confirmed, data);
         
         this.rejectClicked = () => {
             this.bus.emit(ModalEvents.GalleryItem.Rejected);
-            this.resetInputOutline();
+            this.picker.resetValidation();
         };
     }
 
@@ -43,30 +43,15 @@ export class GalleryItemModal extends ModalWithTwoButtons {
     update(data) {
         this.payload = data;
         this.id.textContent = data.id ?? '';
-        this.imageId.value = data.image ? data.image.id : '';
+        this.picker.setImage(data.image ?? null);
+        this.picker.setLibrary(null);
     }
 
     data() {
-        let result = {...this.payload};
-
-        if (result.image)
-            result.image.id = this.imageId.value;
-        else
-            result.image = {id: this.imageId.value};
-        
-        if (!isEmpty(this.id.textContent))
-            result.id = this.id.textContent;
-
-        return result;
+        return {...this.payload, image: this.picker.data()};
     }
 
     validate() {
-        toggleOutlineRed(this.imageId, isEmpty(this.imageId.value));
-        return !isEmpty(this.imageId.value);
-    }
-
-    resetInputOutline() {
-        for (const input of this.element.querySelectorAll('input'))
-            toggleOutlineRed(input, false);
+        return this.picker.validate();
     }
 }

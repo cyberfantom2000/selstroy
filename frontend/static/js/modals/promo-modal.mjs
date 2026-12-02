@@ -1,12 +1,12 @@
 import { ModalWithTwoButtons } from "./modal.mjs";
-import { ModalEvents } from "../core/events.mjs";
+import { ModalEvents, PromoEvents } from "../core/events.mjs";
+import { ImagePicker } from "../components/image-picker.mjs";
 import { isEmpty, toggleOutlineRed } from "../utils/utils.mjs";
 
 
 const tooltips = {
     'id-tooltip': 'Уникальный идентификатор элемента. Присваевается автоматически, неизменяемый. Служебная информация, не отображается на сайте.',
     'is-draft-tooltip': 'Черновик не отображается страницах, видимых пользователю. Подходит для того чтобы временно или постоянно скрыть элемент, не удаляя его.',
-    'image-id-tooltip': 'Уникальный индентификатор медиафайла. Необходим для отображения изображения в элементе',
     'description-tooltip': 'Текст акции. Отображается в элементе. Для форматирования текста необходимо использовать html разметку и классы tailwind'
 };
 
@@ -20,8 +20,9 @@ export class PromoModal extends ModalWithTwoButtons {
         this.windowTitle = this.element.querySelector('[name="title"]');
         this.id = this.element.querySelector('[name="id-input"]');
         this.draftCheckbox = this.element.querySelector('[name="is-draft-input"]');
-        this.imageId = this.element.querySelector('[name="image-id-input"]');
         this.description = this.element.querySelector('[name="description-input"]');
+
+        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
 
         for (const button of this.element.querySelectorAll('[role="tooltip"]'))
             button.onclick = () => this.bus.emit(ModalEvents.Tooltip.Open, tooltips[button.name]);
@@ -31,6 +32,8 @@ export class PromoModal extends ModalWithTwoButtons {
             this.update(payload.data);
             this.show();
         });
+
+        this.bus.on(PromoEvents.Images, images => this.picker.setLibrary(images));
 
         this.submitClicked = (data) => this.bus.emit(ModalEvents.Promo.Confirmed, data);
         
@@ -47,14 +50,17 @@ export class PromoModal extends ModalWithTwoButtons {
     update(data) {
         this.id.textContent = data.id ?? '';
         this.draftCheckbox.checked = data.isDraft ?? true;
-        this.imageId.value = data.imageId ?? '';
         this.description.value = data.text ?? '';
+
+        this.resetInputOutline();
+        this.picker.setImage(data.imageId ? {id: data.imageId, url: data.imageUrl} : null);
+        this.picker.setLibrary(null);
     }
 
     data() {
         let result = {
             isDraft: this.draftCheckbox.checked,
-            imageId: this.imageId.value,
+            imageId: this.picker.data()?.id ?? '',
             text: this.description.value
         };
 
@@ -65,19 +71,17 @@ export class PromoModal extends ModalWithTwoButtons {
     }
 
     validate() {
-        let ok = true;
+        const imageValid = this.picker.validate();
+        const textMissing = isEmpty(this.description.value);
+        toggleOutlineRed(this.description, textMissing);
 
-        ok &&= !isEmpty(this.imageId.value);
-        toggleOutlineRed(this.imageId, isEmpty(this.imageId.value));
-
-        ok &&= !isEmpty(this.description.value);
-        toggleOutlineRed(this.description, isEmpty(this.description.value));
-
-        return ok;
+        return imageValid && !textMissing;
     }
 
     resetInputOutline() {
         for (const input of this.element.querySelectorAll('input, textarea'))
             toggleOutlineRed(input, false);
+
+        this.picker.resetValidation();
     }
 }

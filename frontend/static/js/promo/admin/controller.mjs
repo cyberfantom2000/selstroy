@@ -15,6 +15,7 @@ export class AdminPromoController {
                 title: 'Создать акцию',
                 data: {}
             });
+            this.store.loadImages();
         })
 
         this.bus.on(PromoEvents.Request.Edit, (data) => {
@@ -22,6 +23,7 @@ export class AdminPromoController {
                 title: 'Редактировать акцию',
                 data: data
             });
+            this.store.loadImages();
         });
 
         this.bus.on(PromoEvents.Request.ToggleDraft, (data) => {

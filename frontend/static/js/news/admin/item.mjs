@@ -18,6 +18,9 @@ export class NewsItemAdmin extends NewsItem {
     update(data) {
         super.update(data);
         this.status.textContent = data.isDraft ? 'Черновик' : 'Опубликовано';
-        this.draftButton.textContent = data.isDraft ? 'Опубликовать' : 'В черновик';
+        this.draftButton.title = data.isDraft ? 'Опубликовать' : 'Сделать черновиком';
+        this.draftButton.setAttribute('aria-label', this.draftButton.title);
+        this.draftButton.classList.toggle('text-primary-500', data.isDraft);
+        this.draftButton.classList.toggle('dark:text-primary-500', data.isDraft);
     }
 }

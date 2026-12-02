@@ -35,3 +35,21 @@
         </form>
     </div>
 </section>
+
+<div id="settings-image-modal" class="fixed inset-0 z-50 hidden">
+    <div name="background" class="absolute inset-0 bg-black/50"></div>
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="settings-image-modal-title" class="pointer-events-auto relative flex max-h-full w-full max-w-3xl flex-col rounded-3xl bg-gray-200 shadow-xl dark:bg-gray-800">
+            <div class="shrink-0 p-4">
+                <h2 id="settings-image-modal-title" class="text-lg font-semibold text-gray-800 dark:text-gray-300">Главное изображение</h2>
+            </div>
+            <div class="min-h-0 overflow-y-auto p-4">
+                {% include 'components/image-picker.html' %}
+            </div>
+            <div class="flex shrink-0 justify-end gap-3 p-4">
+                <button name="reject-button" type="button" class="rounded-xl bg-gray-300 p-2 text-gray-800 hover:bg-gray-350 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500">Отменить</button>
+                <button name="submit-button" type="button" class="rounded-xl bg-primary-600 p-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:text-gray-300 dark:hover:bg-primary-600">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+</div>

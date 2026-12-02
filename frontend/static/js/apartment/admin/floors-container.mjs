@@ -23,12 +23,14 @@ export class AdminApartmentFloorsContainer {
                 this.remove(id);
         }
 
-        for (const data of floors) {
+        const sorted = [...floors].sort((a, b) => a.floor - b.floor || a.number - b.number);
+        for (const data of sorted) {
             if (!this.items.has(data.id)) {
                 const floor = this.createItem(data);
                 this.append(data.id, floor);
             }
             this.items.get(data.id).update(data);
+            this.container.appendChild(this.items.get(data.id).element);
         }
     }
 

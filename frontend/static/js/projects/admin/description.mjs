@@ -4,6 +4,7 @@ export class AdminProjectParameters {
         this.squareMin = element.querySelector('[name="square-min"]');
         this.squareMax = element.querySelector('[name="square-max"]');
         this.saleStatus = element.querySelector('[name="sale-status"]');
+        this.releaseDate = element.querySelector('[name="release-date"]');
         this.slug = element.querySelector('[name="slug"]');
         this.tags = element.querySelector('[name="tags"]');
         this.editButton = element.querySelector('[name="edit-button"]');
@@ -17,6 +18,7 @@ export class AdminProjectParameters {
         this.squareMin.textContent = data.squareMin ?? '';
         this.squareMax.textContent = data.squareMax ?? '';
         this.saleStatus.textContent = data.saleStatus ?? '';
+        this.releaseDate.textContent = data.releaseDate ?? '';
         this.slug.textContent = data.slug ?? '';
         this.tags.textContent = data.tags ?? '';
     }

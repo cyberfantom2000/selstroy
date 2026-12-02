@@ -26,8 +26,12 @@ class ApartmentManager(ModelManager):
 
         updated_item = await super().update(session, update_model)
 
-        if update_model.pdf_id is not None:
-            updated_item = await self._update_pdf_field(session, updated_item, update_model.pdf_id)
+        if 'pdf_id' in update_model.model_fields_set:
+            if update_model.pdf_id is not None:
+                updated_item = await self._update_pdf_field(session, updated_item, update_model.pdf_id)
+            else:
+                updated_item.pdf = None
+                await self.commit(session)
 
         return updated_item
 

@@ -22,9 +22,9 @@ export class ProjectItem {
         this.image.src = data.previewImage ? data.previewImage.url : '';
         this.element.href = data.url ?? '';
 
+        this.tagsContainer.clear();
         if (data.tags) {
             const tags = data.tags.split(',');
-            this.tagsContainer.clear();
             this.tagsContainer.add(tags);
         }
     }

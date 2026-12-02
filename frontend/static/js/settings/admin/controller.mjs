@@ -9,22 +9,18 @@ export class AdminSettingsController {
 
         this.bus.on(SiteSettingsEvents.Error, (type, error) => this.onError(error));
         this.bus.on(SiteSettingsEvents.Request.SaveStatistics, data => {
-            if (!this.store.current()) return;
-
-            this.run('statistics', () => this.store.update(data));
+            if (this.store.current())
+                this.run('statistics', () => this.store.update(data));
         });
         this.bus.on(SiteSettingsEvents.Request.EditImage, () => this.editImage());
         this.bus.on(SiteSettingsEvents.Request.RemoveImage, () => this.removeImage());
 
-        this.bus.on(ModalEvents.EditableFile.Confirmed, ({context, data}) => {
-            if (context?.type !== SiteSettingsEvents.Request.EditImage) return;
-
+        this.bus.on(ModalEvents.SiteSettingsImage.Confirmed, data => {
             this.run('image', () => this.store.update({heroImage: data}));
         });
         this.bus.on(ModalEvents.Confirm.Confirmed, payload => {
-            if (payload.type !== SiteSettingsEvents.Request.RemoveImage) return;
-
-            this.run('image', () => this.store.update({heroImage: null}));
+            if (payload.type === SiteSettingsEvents.Request.RemoveImage)
+                this.run('image', () => this.store.update({heroImage: null}));
         });
     }
 
@@ -33,23 +29,20 @@ export class AdminSettingsController {
     }
 
     editImage() {
-        if (this.busy || !this.store.current()) return;
-
-        this.bus.emit(ModalEvents.EditableFile.Open, {
-            title: 'Главное изображение',
-            context: {type: SiteSettingsEvents.Request.EditImage},
-            data: this.store.current().heroImage,
-        });
+        if (!this.busy && this.store.current()) {
+            this.bus.emit(ModalEvents.SiteSettingsImage.Open, this.store.current().heroImage);
+            this.store.loadImages();
+        }
     }
 
     removeImage() {
-        if (this.busy || !this.store.current()?.heroImage) return;
-
-        this.bus.emit(ModalEvents.Confirm.Open, {
-            type: SiteSettingsEvents.Request.RemoveImage,
-            style: 'danger',
-            text: 'Снять главное изображение? Файл останется в медиатеке.',
-        });
+        if (!this.busy && this.store.current()?.heroImage) {
+            this.bus.emit(ModalEvents.Confirm.Open, {
+                type: SiteSettingsEvents.Request.RemoveImage,
+                style: 'danger',
+                text: 'Снять главное изображение? Файл останется в медиатеке.',
+            });
+        }
     }
 
     async run(operation, action) {

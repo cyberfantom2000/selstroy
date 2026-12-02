@@ -29,6 +29,7 @@ export class ImagesContainer {
                 this.append(data.id, image);
             }
             this.items.get(data.id).update(data);
+            this.container.insertBefore(this.items.get(data.id).element, this.addButton);
         }
     }
 

@@ -1,6 +1,6 @@
 import { ApiUrls, BaseUrls } from "../api/base-urls.mjs";
 import { ApartmentEvents, SearchEvents, ModelErrorType, NavigationEvents } from "../core/events.mjs";
-import { denormalize } from "./common.mjs";
+import { denormalize, normalizeImages, normalizeMedia } from "./common.mjs";
 
 
 function normalizeApartmentImage(data) {
@@ -113,10 +113,12 @@ function denormalizeApartment(data) {
 
 
 export class ApartmentStore {
-    constructor({api, searchApi = null, bus}) {
+    constructor({api, searchApi = null, bus, mediaApi = null}) {
         this.api = api;
         this.searchApi = searchApi;
         this.bus = bus;
+        this.mediaApi = mediaApi;
+        this.mediaRequestId = 0;
         this.apartments = new Map();
         this.requestId = 0;
         this.searchRequestId = 0;
@@ -132,7 +134,7 @@ export class ApartmentStore {
             if (requestId !== this.requestId) return;
 
             const apartments = data.map(normalizeApartment);
-            const projectIds = new Set(apartments.map(el => el.projectId));
+            const projectIds = new Set([...this.apartments.keys(), ...apartments.map(el => el.projectId)]);
             for (const projectId of projectIds) {
                 const projectApartments = apartments.filter(el => el.projectId === projectId);
                 this.apartments.set(projectId, projectApartments);
@@ -175,6 +177,20 @@ export class ApartmentStore {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Load, err.toString());
             console.log(err);
             return null;
+        }
+    }
+
+    async loadMedia() {
+        const requestId = ++this.mediaRequestId;
+        try {
+            const files = await this.mediaApi.requestAllFilesDescriptors();
+            if (requestId === this.mediaRequestId) {
+                this.bus.emit(ApartmentEvents.Media, normalizeMedia(files));
+                this.bus.emit(ApartmentEvents.Images, normalizeImages(files));
+            }
+        } catch (error) {
+            if (requestId === this.mediaRequestId)
+                this.bus.emit(ApartmentEvents.Error, 'media', error.toString());
         }
     }
 
@@ -239,33 +255,48 @@ export class ApartmentStore {
     }
 
     async createApartment(data) {
+        ++this.requestId;
         try {
             const reply = normalizeApartment(await this.api.createApartment(denormalizeApartment(data)));
+            ++this.requestId;
             const projectApartments = [reply, ...(this.apartments.get(reply.projectId) ?? [])];
             this.apartments.set(reply.projectId, projectApartments);
             this.bus.emit(ApartmentEvents.Update, reply.projectId, projectApartments);
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async updateApartment(data) {
+        ++this.requestId;
         try {
             const reply = normalizeApartment(await this.api.updateApartment(denormalizeApartment(data)));
-            const projectApartments = this.apartments.get(reply.projectId);
+            ++this.requestId;
+            const projectApartments = [...(this.apartments.get(reply.projectId) ?? [])];
             const index = projectApartments.findIndex(el => reply.id === el.id);
-            projectApartments[index] = reply;
-            this.bus.emit(ApartmentEvents.Update, reply.projectId, this.apartments.get(reply.projectId));
+            if (index === -1)
+                projectApartments.push(reply);
+            else
+                projectApartments[index] = reply;
+
+            this.apartments.set(reply.projectId, projectApartments);
+            this.bus.emit(ApartmentEvents.Update, reply.projectId, projectApartments);
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async removeApartment(id) {
+        ++this.requestId;
         try {
             await this.api.removeApartment(id);
+            ++this.requestId;
             for(const [projectId, apartments] of this.apartments.entries()) {
                 const index = apartments.findIndex(el => el.id === id);
                 if (index !== -1) {
@@ -282,33 +313,44 @@ export class ApartmentStore {
     }
 
     async createImage(data) {
+        ++this.requestId;
         try {
             const reply = normalizeApartmentImage(await this.api.createImage(denormalizeApartmentImage(data)));
+            ++this.requestId;
             let apartment = this.findApartment(reply.apartmentId);
-            apartment.images = [...apartment.images, reply];
+            apartment.images = [...apartment.images, reply].sort((a, b) => a.order - b.order);
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async updateImage(data) {
+        ++this.requestId;
         try {
             const reply = normalizeApartmentImage(await this.api.updateImage(denormalizeApartmentImage(data)));
+            ++this.requestId;
             const apartment = this.findApartment(reply.apartmentId);
             const index = apartment.images.findIndex(el => el.id === reply.id);
             apartment.images[index] = reply;
+            apartment.images.sort((a, b) => a.order - b.order);
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
     
     async removeImage(apartmentId, imageId) {
+        ++this.requestId;
         try {
             await this.api.removeImage(imageId);
+            ++this.requestId;
             const apartment = this.findApartment(apartmentId);
             apartment.images = apartment.images.filter(el => el.id !== imageId);
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));
@@ -319,33 +361,43 @@ export class ApartmentStore {
     }
 
     async createFloor(data) {
+        ++this.requestId;
         try {
             const reply = normalizeFloor(await this.api.createFloor(denormalizeFloor(data)));
+            ++this.requestId;
             const apartment = this.findApartment(reply.apartmentId);
             apartment.floors = [...apartment.floors, reply];
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async updateFloor(data) {
+        ++this.requestId;
         try {
             const reply = normalizeFloor(await this.api.updateFloor(denormalizeFloor(data)));
+            ++this.requestId;
             const apartment = this.findApartment(reply.apartmentId);
             const index = apartment.floors.findIndex(el => el.id === reply.id);
             apartment.floors[index] = reply;
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));
+            return reply;
         } catch(err) {
             this.bus.emit(ApartmentEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
     
     async removeFloor(apartmentId, floorId) {
+        ++this.requestId;
         try {
             await this.api.removeFloor(floorId);
+            ++this.requestId;
             const apartment = this.findApartment(apartmentId);
             apartment.floors = apartment.floors.filter(el => el.id !== floorId);
             this.bus.emit(ApartmentEvents.Update, apartment.projectId, this.apartments.get(apartment.projectId));

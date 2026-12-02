@@ -11,10 +11,22 @@
         <div name="carousel" class="hidden h-[240px] w-full min-w-0 sm:h-[360px] lg:h-[440px]">
             {% include 'components/carousel.html' %}
         </div>
-        <div name="actions" class="hidden flex flex-wrap justify-end gap-2 border-t border-gray-400 dark:border-gray-600 pt-3">
-            <button type="button" name="edit-button" data-news-action class="min-h-11 rounded-xl px-3 text-gray-700 hover:bg-gray-350 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50">Изменить</button>
-            <button type="button" name="draft-button" data-news-action class="min-h-11 rounded-xl px-3 text-primary-600 hover:bg-gray-350 dark:text-primary-400 dark:hover:bg-gray-700 disabled:opacity-50"></button>
-            <button type="button" name="delete-button" data-news-action class="min-h-11 rounded-xl px-3 text-red-600 hover:bg-gray-350 dark:text-red-400 dark:hover:bg-gray-700 disabled:opacity-50">Удалить</button>
+        <div name="actions" class="hidden flex flex-row justify-end gap-2">
+            <button type="button" name="edit-button" data-news-action title="Изменить" aria-label="Изменить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95 disabled:opacity-50">
+                <svg class="h-5 w-5" aria-hidden="true">
+                    <use href="/static/svg/edit.svg#icon"></use>
+                </svg>
+            </button>
+            <button type="button" name="draft-button" data-news-action title="Сделать черновиком" aria-label="Сделать черновиком" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95 disabled:opacity-50">
+                <svg class="h-5 w-5" aria-hidden="true">
+                    <use href="/static/svg/eye-blocked.svg#icon"></use>
+                </svg>
+            </button>
+            <button type="button" name="delete-button" data-news-action title="Удалить" aria-label="Удалить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 active:scale-95 disabled:opacity-50">
+                <svg class="h-5 w-5" aria-hidden="true">
+                    <use href="/static/svg/trash.svg#icon"></use>
+                </svg>
+            </button>
         </div>
     </article>
 </template>

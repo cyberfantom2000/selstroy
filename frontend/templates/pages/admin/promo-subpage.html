@@ -40,13 +40,13 @@
     </div>
 </template>
 
-<div id="promo-modal" class="fixed inset-0 z-50 hidden">
+<div id="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title" class="fixed inset-0 z-50 hidden">
     <div name="background" class="absolute inset-0 bg-black/50"></div>
 
     <div class="flex items-center justify-center min-h-screen p-4">
-        <div class="relative w-full max-w-md bg-gray-200 dark:bg-gray-800 rounded-3xl shadow-xl max-h-[90vh] flex flex-col">
+        <div class="relative w-full max-w-3xl bg-gray-200 dark:bg-gray-800 rounded-3xl shadow-xl max-h-[90vh] flex flex-col">
             <div class="p-4 shrink-0">
-                <h2 name="title" class="text-lg font-semibold text-gray-800 dark:text-gray-300"></h2>
+                <h2 id="promo-modal-title" name="title" class="text-lg font-semibold text-gray-800 dark:text-gray-300"></h2>
             </div>
 
             <div class="overflow-y-auto flex-1 p-4">
@@ -77,17 +77,6 @@
                     </div>
                     <div class="flex flex-col w-full p-1">
                         <div class="flex flex-row justify-between">
-                            <span class="text-sm text-gray-800 dark:text-gray-300">ID изображения, строка *</span>
-                            <button role="tooltip" name="image-id-tooltip" class="flex items-center justify-center text-gray-400 hover:text-primary-500">
-                                <svg class="h-4 w-4">
-                                    <use href="/static/svg/question.svg#icon"></use>
-                                </svg>
-                            </button>
-                        </div>
-                        <input type="text" name="image-id-input" class="bg-gray-100 text-gray-700 dark:text-gray-400 dark:bg-gray-700 focus:text-gray-800 dark:focus:text-gray-300 placeholder-gray-400 outline-none active:outline-none px-2 rounded-xl">
-                    </div>
-                    <div class="flex flex-col w-full p-1">
-                        <div class="flex flex-row justify-between">
                             <span class="text-sm text-gray-800 dark:text-gray-300">Описание, текст с html разеткой *</span>
                             <button role="tooltip" name="description-tooltip" class="flex items-center justify-center text-gray-400 hover:text-primary-500">
                                 <svg class="h-4 w-4">
@@ -97,6 +86,7 @@
                         </div>
                         <textarea name="description-input" class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-400 focus:text-gray-800 dark:focus:text-gray-300 placeholder-gray-400 outline-none active:outline-none p-2 rounded-xl min-h-64 resize-none"></textarea>
                     </div>
+                    {% include 'components/image-picker.html' %}
                 </div>
             </div>
 

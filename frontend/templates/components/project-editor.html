@@ -1,0 +1,81 @@
+<div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title" aria-describedby="project-editor-help" class="fixed inset-0 z-50 hidden">
+    <div name="background" class="absolute inset-0 bg-black/50"></div>
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-2 sm:p-4">
+        <div class="pointer-events-auto relative flex max-h-full w-full max-w-3xl flex-col rounded-3xl bg-gray-200 text-gray-800 shadow-xl dark:bg-gray-800 dark:text-gray-200">
+            <div class="flex shrink-0 items-start justify-between gap-4 p-4 sm:px-6">
+                <div class="min-w-0">
+                    <h2 id="project-editor-title" class="text-xl font-semibold">Создать проект</h2>
+                    <p id="project-editor-help" class="mt-1 text-sm text-gray-600 dark:text-gray-400">Основные данные для карточки и страницы проекта. Поля с * обязательны.</p>
+                    <p name="identifier" class="mt-1 hidden break-all text-xs text-gray-500 dark:text-gray-400">ID: <span></span></p>
+                </div>
+                <button name="close-button" type="button" title="Закрыть" aria-label="Закрыть редактор проекта" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-300 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200 disabled:opacity-50">
+                    <svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/x-mark.svg#x"></use></svg>
+                </button>
+            </div>
+            <form id="project-editor-form" name="project-form" novalidate class="min-h-0 overflow-y-auto px-4 pb-4 sm:px-6">
+                <fieldset class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
+                    <legend class="sr-only">Параметры проекта</legend>
+                    <section aria-labelledby="project-editor-main" class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900">
+                        <h3 id="project-editor-main" class="font-semibold">Основное</h3>
+                        <label class="flex min-w-0 flex-col gap-1">
+                            <span>Название проекта *</span>
+                            <input name="title" type="text" required placeholder="ЖК «На Королёва»" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                        </label>
+                        <label class="flex min-w-0 flex-col gap-1">
+                            <span>Адрес страницы (слаг) *</span>
+                            <input name="slug" type="text" required autocapitalize="none" spellcheck="false" aria-describedby="project-editor-slug-help project-editor-path" placeholder="korolev" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            <span id="project-editor-slug-help" class="text-sm text-gray-600 dark:text-gray-400">Только часть адреса после /projects/, без пробелов и слешей.</span>
+                            <span id="project-editor-path" name="project-path" class="break-all text-sm text-gray-600 dark:text-gray-400"></span>
+                        </label>
+                    </section>
+                    <section aria-labelledby="project-editor-sales" class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900">
+                        <h3 id="project-editor-sales" class="font-semibold">Продажи и срок сдачи</h3>
+                        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                            <label class="flex min-w-0 flex-col gap-1">
+                                <span>Статус продаж *</span>
+                                <input name="saleStatus" type="text" required placeholder="Открыты продажи" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            </label>
+                            <label class="flex min-w-0 flex-col gap-1">
+                                <span>Срок сдачи *</span>
+                                <input name="releaseDate" type="text" required placeholder="IV квартал 2027" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            </label>
+                        </div>
+                    </section>
+                    <section aria-labelledby="project-editor-area" class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900">
+                        <h3 id="project-editor-area" class="font-semibold">Площадь квартир</h3>
+                        <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                            <label class="flex min-w-0 flex-col gap-1">
+                                <span>От, м² *</span>
+                                <input name="squareMin" type="number" required min="0" step="any" inputmode="decimal" placeholder="28,5" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            </label>
+                            <label class="flex min-w-0 flex-col gap-1">
+                                <span>До, м² *</span>
+                                <input name="squareMax" type="number" required min="0" step="any" inputmode="decimal" placeholder="95" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            </label>
+                        </div>
+                    </section>
+                    <section aria-labelledby="project-editor-tags" class="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900">
+                        <h3 id="project-editor-tags" class="font-semibold">Теги</h3>
+                        <label class="flex min-w-0 flex-col gap-1">
+                            <span>Теги через запятую</span>
+                            <input name="tags" type="text" aria-describedby="project-editor-tags-help" placeholder="ул. Королёва, Кирпичный дом" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700">
+                            <span id="project-editor-tags-help" class="text-sm text-gray-600 dark:text-gray-400">Короткие подписи на карточке проекта. Поле можно оставить пустым.</span>
+                        </label>
+                    </section>
+                    <section aria-labelledby="project-editor-publication" class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+                        <h3 id="project-editor-publication" class="font-semibold">Публикация</h3>
+                        <label class="flex min-h-11 items-center gap-3">
+                            <input name="isDraft" type="checkbox" aria-describedby="project-editor-draft-help" class="h-5 w-5 shrink-0">
+                            <span>Черновик — не показывать на сайте</span>
+                        </label>
+                        <p id="project-editor-draft-help" class="text-sm text-gray-600 dark:text-gray-400">По умолчанию новый проект — черновик. Снимите галочку, когда он будет готов к публикации.</p>
+                    </section>
+                </fieldset>
+            </form>
+            <div class="flex shrink-0 justify-end gap-3 px-4 pb-4 sm:px-6">
+                <button name="reject-button" type="button" class="min-h-11 rounded-xl bg-gray-300 px-4 py-2 hover:bg-gray-350 dark:bg-gray-600 dark:hover:bg-gray-500 disabled:opacity-50">Отменить</button>
+                <button name="submit-button" type="submit" form="project-editor-form" class="min-h-11 rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>

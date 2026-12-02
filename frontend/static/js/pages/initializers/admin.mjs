@@ -33,6 +33,7 @@ import { AdminProjectController } from "../../projects/admin/controller.mjs";
 import { AdminProjectsSubpage } from "../../projects/admin/subpage.mjs"
 import { ProjectModal } from "../../modals/project-modal.mjs";
 import { ProjectDetailModal } from "../../modals/project-detail-modal.mjs";
+import { ProjectImageModal } from '../../modals/project-image-modal.mjs';
 
 import { ApartmentApi } from "../../api/apartment.mjs";
 import { ApartmentStore } from "../../store/apartment.mjs";
@@ -51,6 +52,7 @@ import { SiteSettingsApi } from "../../api/settings.mjs";
 import { SiteSettingsStore } from "../../store/settings.mjs";
 import { AdminSettingsController } from "../../settings/admin/controller.mjs";
 import { AdminSettingsSubpage } from "../../settings/admin/subpage.mjs";
+import { SettingsImageModal } from "../../modals/settings-image-modal.mjs";
 
 import { SubpageNavigator } from "../subpage-navigator.mjs";
 import { SubpageLoader } from "../subpage-loader.mjs";
@@ -195,8 +197,6 @@ function createNewsSubpage(bus, registry) {
         registry.register('news-subpage', '#news-subpage');
         registry.register('news-editor', '#news-editor');
         registry.register('news-item-template', '#news-item-template');
-        registry.register('news-selected-image-template', '#news-selected-image-template');
-        registry.register('news-library-image-template', '#news-library-image-template');
         registry.register('carousel-dot-template', '#carousel-dot-template');
         registry.register('carousel-slide-template', '#carousel-slide-template');
         registry.register('gallery-preview-modal', '#gallery-preview-modal');
@@ -226,6 +226,8 @@ function createProjectModal(bus, registry) {
 function createProjectDetailModal(bus, registry) {
     try {
         registry.register('project-detail-modal', '#project-detail-modal');
+        registry.register('project-image-modal', '#project-image-modal');
+        const imageModal = new ProjectImageModal({registry, bus});
         return new ProjectDetailModal({registry: registry, bus: bus});
     } catch (err) {
         bus.emit(PopupEvents.Message.Err.Show, err);
@@ -241,6 +243,7 @@ function createProjectsSubpage(bus, registry) {
         registry.register('projects-subpage-container', '#projects-container');
         registry.register('create-project-button', '#create-project-button');
         registry.register('project-group-admin-template', '#project-group-admin-template');
+        registry.register('project-units-template', '#project-units-template');
         registry.register('project-item-template', '#project-item-template');
         registry.register('project-item-admin-template', '#admin-project-item-template');
         registry.register('project-tag-template', '#project-tag-template');
@@ -324,6 +327,8 @@ function createGalleryItemModal(bus, registry) {
 function createSettingsSubpage(bus, registry) {
     try {
         registry.register('settings-subpage', '#settings-subpage');
+        registry.register('settings-image-modal', '#settings-image-modal');
+        const imageModal = new SettingsImageModal({registry, bus});
         return new AdminSettingsSubpage({registry: registry, bus: bus});
     } catch (err) {
         bus.emit(PopupEvents.Message.Err.Show, err);
@@ -354,6 +359,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const bus = new EventBus();
     const registry = new DomRegistry();
     registry.register('editable-image-template', '#editable-image-template');
+    registry.register('image-library-item-template', '#image-library-item-template');
+    registry.register('selected-image-template', '#selected-image-template');
+    registry.register('news-selected-image-template', '#news-selected-image-template');
+    registry.register('file-option-template', '#file-option-template');
 
     const popupContainer = createPopupContainer(bus, registry);
     const popupController = new PopupController(bus);
@@ -374,7 +383,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const promoModal = createPromoModal(bus, registry);
     const promoSubpage = createPromoSubpage(bus, registry);
     const promoApi = new PromoApi();
-    const promoStore = new PromoStore({api: promoApi, bus: bus});
+    const promoStore = new PromoStore({
+        api: promoApi,
+        bus: bus,
+        mediaApi: mediaApi,
+    });
     const promoController = new AdminPromoController({bus: bus, store: promoStore});
 
     const newsSubpage = createNewsSubpage(bus, registry);
@@ -386,25 +399,33 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectDetailModal = createProjectDetailModal(bus, registry);
     const projectsSubpage = createProjectsSubpage(bus, registry);
     const projectsApi = new ProjectApi();
-    const projectsStore = new ProjectStore({api: projectsApi, bus: bus});
+    const projectsStore = new ProjectStore({api: projectsApi, bus: bus, mediaApi: mediaApi});
     const projectsController = new AdminProjectController({bus: bus, store: projectsStore});
 
     const apartmentModal = createApartmentModal(bus, registry);
     const apartmentImageModal = createApartmentImageModal(bus, registry);
     const floorModal = createApartmentFloorModal(bus, registry);
     const apartmentApi = new ApartmentApi();
-    const apartmentStore = new ApartmentStore({api: apartmentApi, bus: bus});
+    const apartmentStore = new ApartmentStore({api: apartmentApi, bus: bus, mediaApi: mediaApi});
     const apartmentController = new AdminApartmentController({bus: bus, store: apartmentStore});
 
     const galleryItemModal = createGalleryItemModal(bus, registry);
     const gallerySubpage = createGallerySubpage(bus, registry);
     const galleryApi = new GalleryApi();
-    const galleryStore = new GalleryStore({api: galleryApi, bus: bus});
+    const galleryStore = new GalleryStore({
+        api: galleryApi,
+        bus: bus,
+        mediaApi: mediaApi,
+    });
     const galleryController = new AdminGalleryController({bus: bus, store: galleryStore});
 
     const settingsSubpage = createSettingsSubpage(bus, registry);
     const settingsApi = new SiteSettingsApi();
-    const settingsStore = new SiteSettingsStore({api: settingsApi, bus: bus});
+    const settingsStore = new SiteSettingsStore({
+        api: settingsApi,
+        bus: bus,
+        mediaApi: mediaApi,
+    });
     const settingsController = new AdminSettingsController({bus: bus, store: settingsStore});
 
     const pageNavigator = createSubpageNavigator(bus, registry);

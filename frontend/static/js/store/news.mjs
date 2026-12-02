@@ -1,5 +1,5 @@
 import { NewsEvents, ModelErrorType } from '../core/events.mjs';
-import { normalizeFile, denormalize } from './common.mjs';
+import { normalizeFile, normalizeImages, denormalize } from './common.mjs';
 
 
 function normalizeNews(data) {
@@ -92,10 +92,8 @@ export class NewsStore {
         const requestId = ++this.imagesRequestId;
         try {
             const data = await this.mediaApi.requestAllFilesDescriptors();
-            if (requestId === this.imagesRequestId) {
-                const images = data.filter(file => /^(png|jpe?g|webp|gif|avif)$/i.test(file.ext.replace(/^\./, '')));
-                this.bus.emit(NewsEvents.Images, images.map(file => ({...normalizeFile(file), name: file.name})));
-            }
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(NewsEvents.Images, normalizeImages(data));
         } catch (error) {
             if (requestId === this.imagesRequestId)
                 this.bus.emit(NewsEvents.Error, 'images', error.toString());

@@ -1,5 +1,5 @@
 import { SiteSettingsEvents, ModelErrorType } from "../core/events.mjs";
-import { normalizeFile, denormalize } from "./common.mjs";
+import { normalizeFile, normalizeImages, denormalize } from "./common.mjs";
 
 
 function normalizeSettings(data) {
@@ -31,16 +31,30 @@ function denormalizeSettings(data) {
 
 
 export class SiteSettingsStore {
-    constructor({api, bus}) {
+    constructor({api, bus, mediaApi = null}) {
         this.api = api;
         this.bus = bus;
+        this.mediaApi = mediaApi;
         this.settings = null;
         this.requestId = 0;
         this.updateRequestId = 0;
+        this.imagesRequestId = 0;
     }
 
     current() {
         return this.settings;
+    }
+
+    async loadImages() {
+        const requestId = ++this.imagesRequestId;
+        try {
+            const data = await this.mediaApi.requestAllFilesDescriptors();
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(SiteSettingsEvents.Images, normalizeImages(data));
+        } catch (error) {
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(SiteSettingsEvents.Error, 'images', error.toString());
+        }
     }
 
     async load() {

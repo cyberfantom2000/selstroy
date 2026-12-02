@@ -1,4 +1,5 @@
 import { Timer } from "../../utils/timer.mjs";
+import { EditorController } from '../../core/editor-controller.mjs';
 import { ProjectEvents, ModalEvents, PopupEvents, ModelErrorType, ProjectFileType, ProjectDetailType } from "../../core/events.mjs";
 
 
@@ -16,6 +17,8 @@ export class AdminProjectController {
     constructor({bus, store}) {
         this.bus = bus;
         this.store = store;
+        this.editor = new EditorController(bus);
+        this.busy = false;
         this.retryTimer = new Timer({delay: 10000, singleshot: true});
 
         this.bus.on(ProjectEvents.Error, (type, error) => this.onError(type, error));
@@ -59,7 +62,7 @@ export class AdminProjectController {
         });
 
         this.bus.on(ProjectEvents.Request.File.Create, ({context}) => {
-            this.bus.emit(ModalEvents.EditableFile.Open, {
+            this.openFile({
                 title: 'Добавить изображение',
                 context: context,
                 data: {}
@@ -67,7 +70,7 @@ export class AdminProjectController {
         });
 
         this.bus.on(ProjectEvents.Request.File.Edit, ({context, data}) => {
-            this.bus.emit(ModalEvents.EditableFile.Open, {
+            this.openFile({
                 title: fileModalTitles[context.type] ?? 'Изменить файл',
                 context: {...context, oldImageId: data ? data.id : null},
                 data: data
@@ -90,6 +93,7 @@ export class AdminProjectController {
                 title: 'Создать описание проекта',
                 data: { projectId: projectId }
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ProjectEvents.Request.ProjectDetail.Edit, (data) => {
@@ -97,6 +101,7 @@ export class AdminProjectController {
                 title: 'Изменить описание проекта',
                 data: data
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ProjectEvents.Request.ProjectDetail.Remove, (data) => {
@@ -138,58 +143,83 @@ export class AdminProjectController {
         });
 
         this.bus.on(ModalEvents.EditableFile.Confirmed, ({data, context}) => {
-            const base = {id: context.id};
-
-            if (context.type === ProjectFileType.Preview)
-                this.store.updateProject({...base, previewImage: data});
-
-            if (context.type === ProjectFileType.MasterPlan)
-                this.store.updateProject({...base, masterPlaneImage: data});
-
-            if (context.type === ProjectFileType.FloorPlan)
-                this.store.updateProject({...base, floorPlan: data});
-
-            if (context.type === ProjectFileType.LiveMap)
-                this.store.updateProject({...base, liveMap: data});
-
-            if (context.type === ProjectFileType.Detail || context.type === ProjectFileType.Description) {
-                let newImages = [];
-                if (context.request === ProjectEvents.Request.File.Create)
-                    newImages = [...context.images, data];
-
-                if (context.request === ProjectEvents.Request.File.Edit) {
-                    const index = context.images.findIndex(el => el.id === context.oldImageId);
-                    newImages = [...context.images.slice(0, index), data, ...context.images.slice(index + 1)];
-                }
-
-                if (context.type === ProjectFileType.Detail)
-                    this.store.updateDetail({...base, images: newImages});
-                else
-                    this.store.updateDescription({...base, images: newImages});
-            }
+            const editor = this.fileEditor(context.type);
+            this.editor.run(editor, () => this.saveFile(data, context));
         });
 
         this.bus.on(ModalEvents.Project.Confirmed, (data) => {
-            if (data.id)
-                this.store.updateProject(data);
-            else
-                this.store.createProject(data);
+            this.saveProject(data);
         });
 
         this.bus.on(ModalEvents.ProjectDetail.Confirmed, (data) => {
-            if (data.id) {
-                if (data.type === ProjectDetailType.Description)
-                    this.store.updateDescription(data);
-                else
-                    this.store.updateDetail(data);
-            } else {
-                this.store.createDetail(data);
-            }
+            this.editor.run('project-detail-modal', () => this.saveDetail(data));
         });
     }
 
     async load() {
         await this.store.load({includeDrafts: true});
+    }
+
+    fileEditor(type) {
+        return type === ProjectFileType.FloorPlan || type === ProjectFileType.LiveMap
+            ? 'editable-file-modal' : 'project-image-modal';
+    }
+
+    openFile(payload) {
+        const event = this.fileEditor(payload.context.type) === 'editable-file-modal'
+            ? ModalEvents.EditableFile.Open : ModalEvents.ProjectImage.Open;
+        this.bus.emit(event, payload);
+        this.store.loadMedia();
+    }
+
+    saveFile(data, context) {
+        const fields = {
+            [ProjectFileType.Preview]: 'previewImage',
+            [ProjectFileType.MasterPlan]: 'masterPlaneImage',
+            [ProjectFileType.FloorPlan]: 'floorPlan',
+            [ProjectFileType.LiveMap]: 'liveMap',
+        };
+        if (fields[context.type])
+            return this.store.updateProject({id: context.id, [fields[context.type]]: data});
+
+        let images = [...context.images];
+        if (context.request === ProjectEvents.Request.File.Create)
+            images.push(data);
+        else
+            images = images.map(image => image.id === context.oldImageId ? data : image);
+
+        if (context.type === ProjectFileType.Description)
+            return this.store.updateDescription({id: context.id, images: images});
+
+        return this.store.updateDetail({id: context.id, images: images});
+    }
+
+    saveDetail(data) {
+        if (!data.id)
+            return this.store.createDetail(data);
+
+        if (data.type === ProjectDetailType.Description)
+            return this.store.updateDescription(data);
+
+        return this.store.updateDetail(data);
+    }
+
+    async saveProject(data) {
+        if (!this.busy) {
+            this.busy = true;
+            this.bus.emit(ProjectEvents.State, {busy: true});
+
+            try {
+                const project = data.id
+                    ? await this.store.updateProject(data)
+                    : await this.store.createProject(data);
+                if (project)
+                    this.bus.emit(ProjectEvents.Saved, project);
+            } finally {
+                this.busy = false;
+                this.bus.emit(ProjectEvents.State, {busy: false});
+            }
+        }
     }
 
     onError(type, error) {

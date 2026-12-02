@@ -30,13 +30,14 @@ export class AdminGallerySubpage extends Page {
             if (!this.items.has(data.id)) {
                 const item = new EditableImage(this.registry.getTemplate('gallery-item-template'));
                 item.clicked = (url) => this.bus.emit(GalleryEvents.Request.Open, url);
-                item.editClicked = () => this.bus.emit(GalleryEvents.Request.Edit, data);
-                item.removeClicked = () => this.bus.emit(GalleryEvents.Request.Remove, data);
                 this.items.set(data.id, item);
                 this.pushItemToFront(item.element)
             }
 
-            this.items.get(data.id).update(data.image);
+            const item = this.items.get(data.id);
+            item.editClicked = () => this.bus.emit(GalleryEvents.Request.Edit, data);
+            item.removeClicked = () => this.bus.emit(GalleryEvents.Request.Remove, data);
+            item.update(data.image);
         }
     }
 };

@@ -1,0 +1,100 @@
+<template id="project-group-admin-template">
+    <article class="min-w-0 rounded-3xl bg-gray-200 p-3 dark:bg-gray-800 sm:p-4">
+        <header class="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <h2 name="project-title" class="min-w-0 break-words text-2xl font-medium"></h2>
+            <span name="publication" class="rounded-lg bg-gray-300 px-2 py-1 text-sm text-gray-600 dark:bg-gray-700 dark:text-gray-300"></span>
+        </header>
+        <div role="tablist" aria-label="Управление проектом" class="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-gray-300 p-1 dark:bg-gray-700">
+            <button role="tab" name="project-tab" type="button" aria-selected="true" class="min-h-11 min-w-0 rounded-lg px-1 py-2 text-xs aria-selected:bg-white aria-selected:text-primary-600 dark:aria-selected:bg-gray-900 dark:aria-selected:text-primary-400 sm:text-sm">Проект</button>
+            <button role="tab" name="layouts-tab" type="button" aria-selected="false" class="min-h-11 min-w-0 rounded-lg px-1 py-2 text-xs aria-selected:bg-white aria-selected:text-primary-600 dark:aria-selected:bg-gray-900 dark:aria-selected:text-primary-400 sm:text-sm">Планировки <span name="layouts-count"></span></button>
+            <button role="tab" name="units-tab" type="button" aria-selected="false" class="min-h-11 min-w-0 rounded-lg px-1 py-2 text-xs aria-selected:bg-white aria-selected:text-primary-600 dark:aria-selected:bg-gray-900 dark:aria-selected:text-primary-400 sm:text-sm">Квартиры <span name="units-count"></span></button>
+        </div>
+        <div name="project-panel" role="tabpanel"><div name="project-container" class="min-w-0"></div></div>
+        <div name="layouts-panel" role="tabpanel" class="hidden">
+            <div name="apartments-container" class="flex min-w-0 flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-lg font-medium">Типовые планировки</h3><button name="create-button" type="button" class="admin-action">Добавить планировку</button></div>
+                <p name="empty" class="text-sm text-gray-600 dark:text-gray-400">Планировок пока нет.</p>
+                <div name="items-container" class="flex min-w-0 flex-col gap-3"></div>
+            </div>
+        </div>
+        <div name="units-panel" role="tabpanel" class="hidden">
+            <h3 class="mb-3 text-lg font-medium">Квартиры по планировкам</h3>
+            <p name="units-empty" class="text-sm text-gray-600 dark:text-gray-400">Сначала добавьте планировку во вкладке «Планировки».</p>
+            <div name="units-container" class="flex min-w-0 flex-col gap-4"></div>
+        </div>
+    </article>
+</template>
+
+<template id="admin-project-item-template">
+    <div class="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
+        <div class="flex flex-wrap gap-2">
+            <a name="preview-button" target="_blank" rel="noopener noreferrer" class="admin-action">Открыть на сайте</a>
+            <button name="draft-button" type="button" title="Изменить публикацию" class="admin-action"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/eye-blocked.svg#icon"></use></svg><span name="draft-label"></span></button>
+            <button name="delete-button" type="button" class="admin-action hover:text-red-500">Удалить проект</button>
+        </div>
+        <section class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
+            <div name="description-container" class="flex min-w-0 flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-lg font-medium">Параметры проекта</h3><button name="edit-button" type="button" class="admin-action">Изменить параметры</button></div>
+                <dl class="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                    <div><dt class="text-gray-500 dark:text-gray-400">Название</dt><dd name="title"></dd></div>
+                    <div><dt class="text-gray-500 dark:text-gray-400">Площадь от, м²</dt><dd name="square-min"></dd></div>
+                    <div><dt class="text-gray-500 dark:text-gray-400">Площадь до, м²</dt><dd name="square-max"></dd></div>
+                    <div><dt class="text-gray-500 dark:text-gray-400">Продажи</dt><dd name="sale-status"></dd></div>
+                    <div><dt class="text-gray-500 dark:text-gray-400">Срок сдачи</dt><dd name="release-date"></dd></div>
+                    <div><dt class="text-gray-500 dark:text-gray-400">Адрес страницы</dt><dd name="slug"></dd></div>
+                    <div class="sm:col-span-2"><dt class="text-gray-500 dark:text-gray-400">Теги</dt><dd name="tags"></dd></div>
+                </dl>
+            </div>
+        </section>
+        <section class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
+            <h3 class="mb-3 text-lg font-medium">Изображения и файлы</h3>
+            <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="min-w-0"><h4 class="mb-2 text-sm">Превью проекта</h4><div name="preview-image-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
+                <div class="min-w-0"><h4 class="mb-2 text-sm">Генплан</h4><div name="master-plane-image-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
+                <div class="min-w-0"><h4 class="mb-2 text-sm">Интерактивный план этажа</h4><div name="floor-plan-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
+                <div class="min-w-0"><h4 class="mb-2 text-sm">Интерактивная карта</h4><div name="interactive-map-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
+            </div>
+        </section>
+        <div class="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <section name="detail-description-container" class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900"><h3 class="mb-3 text-lg font-medium">Основное описание</h3><div name="items-container" class="flex min-w-0 flex-col gap-3"></div></section>
+            <section name="details-container" class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-lg font-medium">Дополнительные описания</h3><button name="add-button" type="button" class="admin-action">Добавить описание</button></div><div name="items-container" class="flex min-w-0 flex-col gap-3"></div></section>
+        </div>
+    </div>
+</template>
+
+<template id="project-detail-admin-template">
+    <div class="flex min-w-0 flex-col gap-3 rounded-xl bg-gray-100 p-3 dark:bg-gray-800">
+        <h4 name="title" class="break-words font-medium"></h4>
+        <div name="description" class="news-content max-h-48 min-w-0 overflow-auto whitespace-pre-line text-sm text-gray-600 dark:text-gray-400"></div>
+        <div name="images" class="flex min-w-0 flex-wrap gap-2"><button name="add-button" type="button" class="admin-action">Добавить фото</button></div>
+        <div class="flex flex-wrap justify-end gap-2"><button name="edit-button" type="button" class="admin-action">Текст и фотографии</button><button name="remove-button" type="button" class="admin-action hover:text-red-500">Удалить описание</button></div>
+    </div>
+</template>
+
+<template id="apartment-item-admin-template">
+    <details class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <summary class="cursor-pointer break-words font-medium"><span name="layout-title"></span></summary>
+        <div class="mt-4 flex min-w-0 flex-col gap-4">
+            <div name="description" class="min-w-0"><dl class="grid min-w-0 grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4"><div><dt>Площадь, м²</dt><dd name="square"></dd></div><div><dt>Тип</dt><dd name="type"></dd></div><div><dt>Этажей</dt><dd name="total-floors"></dd></div><div><dt>Адрес страницы</dt><dd name="slug" class="break-all"></dd></div></dl><div class="mt-3 flex flex-wrap gap-2"><button name="edit-button" type="button" class="admin-action">Изменить планировку</button><a name="pdf-url" target="_blank" rel="noopener noreferrer" class="admin-action">Карточка PDF</a></div></div>
+            <div><h4 class="mb-2 font-medium">Изображения по вкладкам</h4><div name="images-container" class="flex min-w-0 flex-wrap gap-2"><button name="add-button" type="button" class="admin-action">Добавить изображение</button></div></div>
+            <div class="flex flex-wrap gap-2"><a name="preview-button" target="_blank" rel="noopener noreferrer" class="admin-action">Открыть на сайте</a><button name="draft-button" type="button" class="admin-action">Изменить публикацию</button><button name="remove-button" type="button" class="admin-action hover:text-red-500">Удалить планировку</button></div>
+        </div>
+    </details>
+</template>
+
+<template id="project-units-template">
+    <section class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 name="layout-title" class="min-w-0 break-words font-medium"></h4><button name="add-button" type="button" class="admin-action">Добавить квартиру</button></div>
+        <p name="empty" class="text-sm text-gray-600 dark:text-gray-400">Квартир с этой планировкой пока нет.</p>
+        <div name="items-container" class="flex min-w-0 flex-col gap-2"></div>
+    </section>
+</template>
+
+<template id="apartment-floor-admin-template">
+    <div class="grid min-w-0 grid-cols-2 items-center gap-3 rounded-xl bg-gray-100 p-3 text-sm dark:bg-gray-800 sm:grid-cols-[5rem_5rem_1fr_auto]">
+        <div><span class="text-gray-500 dark:text-gray-400">Квартира № </span><span name="number"></span></div>
+        <div><span class="text-gray-500 dark:text-gray-400">Этаж </span><span name="floor"></span></div>
+        <div class="min-w-0 [overflow-wrap:anywhere]"><span name="cost"></span> ₽</div>
+        <div class="flex justify-end gap-1"><button name="edit-button" type="button" aria-label="Изменить квартиру" class="admin-action px-2"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/edit.svg#icon"></use></svg></button><button name="remove-button" type="button" aria-label="Удалить квартиру" class="admin-action px-2 hover:text-red-500"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/trash.svg#icon"></use></svg></button></div>
+    </div>
+</template>

@@ -29,6 +29,7 @@ export const PromoEvents = {
         Remove: 'promo:remove:request'
     },
     Update: 'promo:update',
+    Images: 'promo:images',
     Clear: 'promo:clear',
     Error: 'promo:error',
 };
@@ -73,6 +74,10 @@ export const ProjectEvents = {
         }
     },
     Update: 'project:update',
+    Media: 'project:media',
+    Images: 'project:images',
+    State: 'project:state',
+    Saved: 'project:saved',
     Clear: 'project:clear',
     Error: 'project:error',
 };
@@ -115,6 +120,8 @@ export const ApartmentEvents = {
         }
     },
     Update: 'apartment:update',
+    Media: 'apartment:media',
+    Images: 'apartment:images',
     Clear: 'apartment:clear',
     Error: 'apartment:error'
 };
@@ -139,6 +146,7 @@ export const GalleryEvents = {
         Remove: 'gallery:item:remove:request'
     },
     Update: 'gallery:update',
+    Images: 'gallery:images',
     Clear: 'gallery:clear',
     Error: 'gallery:error',
 };
@@ -151,6 +159,7 @@ export const SiteSettingsEvents = {
         RemoveImage: 'settings:image:remove:request',
     },
     Update: 'settings:update',
+    Images: 'settings:images',
     State: 'settings:state',
     Error: 'settings:error',
 };
@@ -171,6 +180,9 @@ export const NavigationEvents = {
 
 
 export const ModalEvents = {
+    ProjectImage: {
+        Open: 'modal:project:image:open',
+    },
     Confirm: {
         Open: 'modal:confirm:open',
         Confirmed: 'modal:confirm:confirmed',
@@ -238,6 +250,11 @@ export const ModalEvents = {
         Confirmed: 'modal:gallery:item:confirmed',
         Rejected: 'modal:gallery:item:rejected',
     },
+    SiteSettingsImage: {
+        Open: 'modal:settings:image:open',
+        Confirmed: 'modal:settings:image:confirmed',
+        Rejected: 'modal:settings:image:rejected',
+    },
     SideLeft: {
         Open: 'modal:side:left:open',
         Confirmed: 'modal:side:left:confirmed',
@@ -255,6 +272,11 @@ export const ModalEvents = {
         Previous: 'modal:image:gallery:previous',
         Closed: 'modal:image:gallery:closed'
     }
+};
+
+export const EditorEvents = {
+    State: 'editor:state',
+    Saved: 'editor:saved',
 };
 
 

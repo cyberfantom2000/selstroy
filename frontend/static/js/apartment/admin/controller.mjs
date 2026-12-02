@@ -1,4 +1,5 @@
 import { Timer } from "../../utils/timer.mjs";
+import { EditorController } from '../../core/editor-controller.mjs';
 import { ApartmentEvents, ModalEvents, PopupEvents, ModelErrorType } from "../../core/events.mjs";
 
 
@@ -6,6 +7,7 @@ export class AdminApartmentController {
     constructor({bus, store}) {
         this.bus = bus;
         this.store = store;
+        this.editor = new EditorController(bus);
         this.retryTimer = new Timer({delay: 10000, singleshot: true});
 
         this.bus.on(ApartmentEvents.Error, (type, error) => this.onError(type, error));
@@ -16,6 +18,7 @@ export class AdminApartmentController {
                 title: 'Создать планировку',
                 data: data
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ApartmentEvents.Request.Apartment.Edit, (data) => {
@@ -23,6 +26,7 @@ export class AdminApartmentController {
                 title: 'Изменить планировку',
                 data: data
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ApartmentEvents.Request.Apartment.ToggleDraft, (data) => {
@@ -50,6 +54,7 @@ export class AdminApartmentController {
                 title: 'Добавить изображение',
                 data: {apartmentId: apartmentId}
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ApartmentEvents.Request.Image.Edit, (data) => {
@@ -57,6 +62,7 @@ export class AdminApartmentController {
                 title: 'Изменить изображение',
                 data: data
             });
+            this.store.loadMedia();
         });
 
         this.bus.on(ApartmentEvents.Request.Image.Remove, (data) => {
@@ -69,16 +75,16 @@ export class AdminApartmentController {
         });
 
         /* Apartment floor events */
-        this.bus.on(ApartmentEvents.Request.Floor.Create, (apartmentId) => {
+        this.bus.on(ApartmentEvents.Request.Floor.Create, data => {
             this.bus.emit(ModalEvents.ApartmentFloor.Open, {
-                title: 'Создать кваритиру',
-                data: { apartmentId: apartmentId }
+                title: 'Создать квартиру',
+                data: data
             });
         });
 
         this.bus.on(ApartmentEvents.Request.Floor.Edit, (data) => {
             this.bus.emit(ModalEvents.ApartmentFloor.Open, {
-                title: 'Изменить кваритиру',
+                title: 'Изменить квартиру',
                 data: data
             });
         });
@@ -105,24 +111,15 @@ export class AdminApartmentController {
         });
 
         this.bus.on(ModalEvents.ApartmentImage.Confirmed, (data) => {
-            if (data.id)
-                this.store.updateImage(data);
-            else
-                this.store.createImage(data);
+            this.editor.run('apartment-image-modal', () => data.id ? this.store.updateImage(data) : this.store.createImage(data));
         });
 
         this.bus.on(ModalEvents.Apartment.Confirmed, (data) => {
-            if (data.id)
-                this.store.updateApartment(data);
-            else
-                this.store.createApartment(data);
+            this.editor.run('apartment-modal', () => data.id ? this.store.updateApartment(data) : this.store.createApartment(data));
         });
 
         this.bus.on(ModalEvents.ApartmentFloor.Confirmed, (data) => {
-            if (data.id)
-                this.store.updateFloor(data);
-            else
-                this.store.createFloor(data);
+            this.editor.run('apartment-floor-modal', () => data.id ? this.store.updateFloor(data) : this.store.createFloor(data));
         });
     }
 

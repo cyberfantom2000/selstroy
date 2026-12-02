@@ -1,6 +1,6 @@
 import { ApiUrls, BaseUrls } from "../api/base-urls.mjs";
 import { ProjectEvents, ModelErrorType, NavigationEvents } from "../core/events.mjs";
-import { normalizeFile, denormalize } from "./common.mjs";
+import { normalizeFile, normalizeMedia, normalizeImages, denormalize } from "./common.mjs";
 
 
 function normalizeProjectDetail(data) {
@@ -90,9 +90,11 @@ function denormalizeProject(data) {
 
 
 export class ProjectStore {
-    constructor({api, bus}) {
+    constructor({api, bus, mediaApi = null}) {
         this.api = api;
         this.bus = bus;
+        this.mediaApi = mediaApi;
+        this.mediaRequestId = 0;
         this.projects = [];
         this.requestId = 0;
     }
@@ -111,6 +113,20 @@ export class ProjectStore {
             if (requestId !== this.requestId) return;
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Load, err.toString());
             console.log(err);
+        }
+    }
+
+    async loadMedia() {
+        const requestId = ++this.mediaRequestId;
+        try {
+            const files = await this.mediaApi.requestAllFilesDescriptors();
+            if (requestId === this.mediaRequestId) {
+                this.bus.emit(ProjectEvents.Media, normalizeMedia(files));
+                this.bus.emit(ProjectEvents.Images, normalizeImages(files));
+            }
+        } catch (error) {
+            if (requestId === this.mediaRequestId)
+                this.bus.emit(ProjectEvents.Error, 'media', error.toString());
         }
     }
 
@@ -173,31 +189,45 @@ export class ProjectStore {
     }
 
     async createProject(data) {
+        ++this.requestId;
         try {
             const reply = normalizeProject(await this.api.createProject(denormalizeProject(data)));
+            ++this.requestId;
             this.projects = [reply, ...this.projects];
             this.bus.emit(ProjectEvents.Update, this.projects);
+            return reply;
         } catch(err) {
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async updateProject(data) {
+        ++this.requestId;
         try {
             const reply = normalizeProject(await this.api.updateProject(denormalizeProject(data)));
+            ++this.requestId;
             const index = this.projects.findIndex(el => reply.id === el.id);
-            this.projects[index] = reply;
+            if (index === -1)
+                this.projects = [...this.projects, reply];
+            else
+                this.projects[index] = reply;
+
             this.bus.emit(ProjectEvents.Update, this.projects);
+            return reply;
         } catch(err) {
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async removeProject(id) {
+        ++this.requestId;
         try {
             await this.api.removeProject(id);
+            ++this.requestId;
             this.projects = this.projects.filter(el => el.id !== id);
             this.bus.emit(ProjectEvents.Update, this.projects);
         } catch (err) {
@@ -207,33 +237,43 @@ export class ProjectStore {
     }
 
     async createDetail(data) {
+        ++this.requestId;
         try {
             const reply = normalizeProjectDetail(await this.api.createProjectDetail(denormalizeProjectDetail(data)));
+            ++this.requestId;
             const project = this.projects.find(el => el.id === reply.projectId);
             project.details = [...project.details, reply];
             this.bus.emit(ProjectEvents.Update, this.projects);
+            return reply;
         } catch (err) {
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async updateDetail(data) {
+        ++this.requestId;
         try {
             const reply = normalizeProjectDetail(await this.api.updateProjectDetail(denormalizeProjectDetail(data)));
+            ++this.requestId;
             const project = this.projects.find(el => el.id === reply.projectId);
             const index = project.details.findIndex(el => el.id === reply.id);
             project.details[index] = reply;
             this.bus.emit(ProjectEvents.Update, this.projects);
+            return reply;
         } catch (err) {
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
 
     async removeDetail(id) {
+        ++this.requestId;
         try {
             await this.api.removeProjectDetail(id);
+            ++this.requestId;
             for(const project of this.projects) {
                 const index = project.details.findIndex(el => el.id === id);
                 if (index !== -1) {
@@ -249,14 +289,18 @@ export class ProjectStore {
     }
 
     async updateDescription(data) {
+        ++this.requestId;
         try {
             const reply = normalizeProjectDetail(await this.api.updateProjectDetail(denormalizeProjectDetail(data)));
+            ++this.requestId;
             const project = this.projects.find(el => el.id === reply.projectId);
             project.description = reply;
             this.bus.emit(ProjectEvents.Update, this.projects);
+            return reply;
         } catch (err) {
             this.bus.emit(ProjectEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);
+            return null;
         }
     }
 }

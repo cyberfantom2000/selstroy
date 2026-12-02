@@ -1,117 +1,46 @@
-import { ModalWithTwoButtons} from "./modal.mjs";
-import { isEmpty, isIntegerNumber, toggleOutlineRed } from "../utils/utils.mjs";
-import { ModalEvents } from "../core/events.mjs";
-import { ApartmentType } from "../apartment/type.mjs";
+import { FormModal } from './form-modal.mjs';
+import { FilePicker } from '../components/file-picker.mjs';
+import { ModalEvents, ApartmentEvents } from '../core/events.mjs';
 
 
-const tooltips = {
-    'id-tooltip': 'Уникальный идентификатор планировки. Присваевается автоматически, неизменяемый. Служебная информация, не отображается на сайте.',
-    'project-id-tooltip': 'Уникальный идентификатор проекта. Присваевается автоматически, неизменяемый. Служебная информация, не отображается на сайте.',
-    'is-draft-tooltip': 'Черновик не отображается страницах, видимых пользователю. Подходит для того чтобы временно или постоянно скрыть элемент, не удаляя его.',
-    'square-tooltip': 'Площадь квартиры. В метрах квадратных. Используется для отображения в информации о квартире.',
-    'type-tooltip': 'Тип планировки. Используется для отображения в информации о квартире.',
-    'total-floors-tooltip': 'Всего этажей в этой планировке. Используется для отображения в информации о квартире.',
-    'slug-tooltip': 'Слаг страницы планировки. Используется для формирования URL страницы планировки. Должен быть уникальным среди всех планировок.',
-    'pdf-id-tooltip': 'ID pdf файла из медиатеки. Прикрепляется на страницу квартиры для возможности скачивания описания.'
-};
-
-
-function inputNumberValidator(input) {
-    toggleOutlineRed(input, !isIntegerNumber(input.value));
-}
-
-
-export class ApartmentModal extends ModalWithTwoButtons {
+export class ApartmentModal extends FormModal {
     constructor({registry, bus}) {
-        super(registry.get('apartment-modal'));
-        this.bus = bus;
-
-        this.windowTitle = this.element.querySelector('[name="title"]');
-
-        this.id = this.element.querySelector('[name="id-input"]');
-        this.projectId = this.element.querySelector('[name="project-id-input"]');
-        this.draftCheckbox = this.element.querySelector('[name="is-draft-input"]');
-        this.square = this.element.querySelector('[name="square-input"]');
-        this.typeSelect = this.element.querySelector('[name="type-select"]');
-        this.totalFloors = this.element.querySelector('[name="total-floors-input"]');
-        this.slug = this.element.querySelector('[name="slug-input"]');
-        this.pdfId = this.element.querySelector('[name="pdf-id-input"]');
-        
-        for (const button of this.element.querySelectorAll('[role="tooltip"]'))
-            button.onclick = () => this.bus.emit(ModalEvents.Tooltip.Open, tooltips[button.name]);
-
-        for (const input of this.element.querySelectorAll('input[type="number"]'))
-            input.addEventListener('input', () => inputNumberValidator(input));
-
-        this.bus.on(ModalEvents.Apartment.Open, (payload) => {
-            this.setTitle(payload.title ?? 'Создать планировку');
-            this.update(payload.data ?? {});
-            this.show();
-        });
-
-        this.submitClicked = (data) => this.bus.emit(ModalEvents.Apartment.Confirmed, data);
-        
-        this.rejectClicked = () => {
-            this.bus.emit(ModalEvents.Apartment.Rejected);
-            this.resetInputOutline();
-        };
-    }
-
-    setTitle(text) {
-        this.windowTitle.textContent = text;
+        super({element: registry.get('apartment-modal'), bus});
+        this.pdf = new FilePicker({element: this.element.querySelector('[name="file-picker"]'), registry});
+        bus.on(ModalEvents.Apartment.Open, payload => this.open(payload));
+        bus.on(ApartmentEvents.Media, files => this.pdf.setFiles(files.filter(file => /^\.?pdf$/i.test(file.ext))));
+        this.submitClicked = data => bus.emit(ModalEvents.Apartment.Confirmed, data);
     }
 
     update(data) {
-        this.id.textContent = data.id ?? '';
-        this.projectId.textContent = data.projectId ?? '';
-        this.draftCheckbox.checked = data.isDraft ?? true;
-        this.square.value = data.square ?? '';
-        this.typeSelect.value = data.type ?? ApartmentType.Studio;
-        this.totalFloors.value = data.totalFloors ?? '';
-        this.slug.value = data.slug ?? '';
-        this.pdfId.value = data.pdfId ?? '';
+        this.inputs.square.value = data.square ?? '';
+        this.inputs.type.value = data.type ?? 0;
+        this.inputs.totalFloors.value = data.totalFloors ?? '';
+        this.inputs.slug.value = data.slug ?? '';
+        this.inputs.isDraft.checked = data.isDraft ?? true;
+        this.pdf.setFiles([]);
+        this.pdf.setFile(data.pdfId ? {id: data.pdfId, url: data.pdfUrl} : null);
+    }
+
+    validateFields() {
+        const slug = this.inputs.slug.value.trim();
+        if (slug && (!/^[^\s/?#]+$/u.test(slug) || slug === '.' || slug === '..'))
+            this.inputs.slug.setCustomValidity('Укажите часть адреса без пробелов, /, ? и #');
     }
 
     data() {
-        let required = {
-            projectId: this.projectId.textContent,
-            isDraft: this.draftCheckbox.checked,
-            square: this.square.value,
-            type: Number(this.typeSelect.value),
-            totalFloors: this.totalFloors.value,
-            slug: this.slug.value
+        const data = {
+            projectId: this.payload.data.projectId,
+            square: this.inputs.square.valueAsNumber,
+            type: Number(this.inputs.type.value),
+            totalFloors: this.inputs.totalFloors.valueAsNumber,
+            slug: this.inputs.slug.value.trim(),
+            isDraft: this.inputs.isDraft.checked,
+            pdfId: this.pdf.data()?.id ?? null,
         };
+        if (this.payload.data.id)
+            data.id = this.payload.data.id;
 
-        const optional = {
-            id: this.id.textContent,
-            pdfId: this.pdfId.value
-        };
-
-        for (const [key, value] of Object.entries(optional)) {
-            if (!isEmpty(value))
-                required[key] = value;
-        }
-        
-        return required;
-    }
-
-    validate() {
-        let ok = true;
-
-        ok &&= isIntegerNumber(this.square.value);
-        toggleOutlineRed(this.square, !isIntegerNumber(this.square.value));
-
-        ok &&= isIntegerNumber(this.totalFloors.value);
-        toggleOutlineRed(this.totalFloors, !isIntegerNumber(this.totalFloors.value));
-
-        ok &&= !isEmpty(this.slug.value);
-        toggleOutlineRed(this.slug, isEmpty(this.slug.value));
-
-        return ok;
-    }
-
-    resetInputOutline() {
-        for (const input of this.element.querySelectorAll('input, textarea'))
-            toggleOutlineRed(input, false);
+        return data;
     }
 }

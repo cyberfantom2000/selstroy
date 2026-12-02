@@ -21,10 +21,7 @@
                         <h3 class="font-semibold text-gray-800 dark:text-gray-300">Фотографии и их порядок</h3>
                         <p name="selected-empty" class="text-sm text-gray-600 dark:text-gray-400">Фотографии не выбраны. Новость можно сохранить без них.</p>
                         <div name="selected-images" class="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3"></div>
-                        <h3 class="font-semibold text-gray-800 dark:text-gray-300">Выбрать из медиатеки</h3>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Нажмите на фотографию, чтобы добавить или убрать её. Новые файлы загружаются в разделе «Медиатека».</p>
-                        <p name="library-empty" class="hidden text-sm text-gray-600 dark:text-gray-400">В медиатеке пока нет фотографий.</p>
-                        <div name="library-images" class="grid max-h-64 min-w-0 grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-4"></div>
+                        {% include 'components/image-library.html' %}
                     </div>
                 </fieldset>
             </form>
@@ -40,17 +37,16 @@
     <div class="flex min-w-0 flex-col gap-1 rounded-xl bg-gray-300 p-2 dark:bg-gray-700">
         <img alt="" class="aspect-square w-full rounded-lg object-cover">
         <span name="position" class="text-center text-sm text-gray-800 dark:text-gray-300"></span>
-        <div class="flex flex-wrap justify-center gap-1">
-            <button name="previous" type="button" aria-label="Переместить раньше" class="min-h-11 min-w-11 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">←</button>
-            <button name="next" type="button" aria-label="Переместить позже" class="min-h-11 min-w-11 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">→</button>
-            <button name="remove" type="button" class="min-h-11 rounded-lg px-2 text-red-600 hover:bg-gray-350 dark:text-red-400 dark:hover:bg-gray-600">Убрать</button>
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center">
+            <div class="col-start-2 flex gap-1">
+                <button name="previous" type="button" aria-label="Переместить раньше" class="min-h-11 w-8 shrink-0 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">←</button>
+                <button name="next" type="button" aria-label="Переместить позже" class="min-h-11 w-8 shrink-0 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">→</button>
+            </div>
+            <button name="remove" type="button" title="Убрать фотографию" aria-label="Убрать фотографию" class="flex min-h-11 w-5 items-center justify-center justify-self-end text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400">
+                <svg class="h-5 w-5" aria-hidden="true">
+                    <use href="/static/svg/trash.svg#icon"></use>
+                </svg>
+            </button>
         </div>
     </div>
-</template>
-
-<template id="news-library-image-template">
-    <button type="button" aria-pressed="false" class="min-w-0 rounded-xl bg-gray-300 p-2 text-gray-800 ring-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 aria-pressed:ring-2 dark:bg-gray-700 dark:text-gray-300">
-        <img alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover">
-        <span class="mt-1 block truncate text-sm"></span>
-    </button>
 </template>

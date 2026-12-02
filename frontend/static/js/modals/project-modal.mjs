@@ -1,124 +1,162 @@
-import { ModalWithTwoButtons } from "./modal.mjs";
-import { isEmpty, isNumber, toggleOutlineRed } from "../utils/utils.mjs";
-import { ModalEvents } from "../core/events.mjs";
-
-
-const tooltips = {
-    'id-tooltip': 'Уникальный идентификатор проекта. Присваевается автоматически, неизменяемый. Служебная информация, не отображается на сайте.',
-    'title-tooltip': 'Заголовок проекта. Отоборажается на превью и на странице проекта',
-    'square-min-tooltip': 'Минимальная площадь квартиры в проекте в метрах квадратных. Отображается в превью к проекту.',
-    'square-max-tooltip': 'Максимальная площадь квартиры в проекте в метрах квадратных. Отображается в превью к проекту.',
-    'release-date-tooltip': 'Дата сдачи проекта. Указывается произвольной строкой. Отображаетсяв превью к проекту и на странице проекта. Пример: 4 квартал 2025',
-    'sale-status-tooltip': 'Статус проекта. Отоборажается на превью и на странице проекта. Пример: Открыты продажи',
-    'slug-tooltip': 'Слаг - это часть адреса для идентификации конкретного проекта. Все проекты живут в /projects/<slug>. Пример: slug=korolev, тогда адрес проекта будет /projects/korolev.',
-    'tags-tooltip': 'Тэги - отображаются на странице проекта и его превью. Небольшие слова, которые создают ассоциацию с проектом. Например: "ул. Королева 15", "Открыты продажи" и т.д.',
-    'is-draft-tooltip': 'Черновик не отображается страницах, видимых пользователю. Подходит для того чтобы временно или постоянно скрыть проект, не удаляя его.'
-};
-
-
-function inputNumberValidator(input) {
-    toggleOutlineRed(input, !Number(input.value));
-}
+import { ModalWithTwoButtons } from './modal.mjs';
+import { ModalEvents, ProjectEvents } from '../core/events.mjs';
 
 
 export class ProjectModal extends ModalWithTwoButtons {
     constructor({registry, bus}) {
         super(registry.get('project-modal'));
-        
         this.bus = bus;
-        
-        this.windowTitle = this.element.querySelector('[name="title"]');
-        this.id = this.element.querySelector('[name="id-input"]');
-        this.isDraft = this.element.querySelector('[name="is-draft-input"]');
-        this.title = this.element.querySelector('[name="title-input"]');
-        this.squareMin = this.element.querySelector('[name="square-min-input"]');
-        this.squareMax = this.element.querySelector('[name="square-max-input"]');
-        this.releaseDate = this.element.querySelector('[name="release-date-input"]');
-        this.slug = this.element.querySelector('[name="slug-input"]');
-        this.tags = this.element.querySelector('[name="tags-input"]');
-        this.saleStatus = this.element.querySelector('[name="sale-status-input"]');
-        
-        for (const button of this.element.querySelectorAll('[role="tooltip"]'))
-            button.onclick = () => this.bus.emit(ModalEvents.Tooltip.Open, tooltips[button.name]);
+        this.busy = false;
+        this.form = this.element.querySelector('form');
+        this.fields = this.form.querySelector('fieldset');
+        this.inputs = Object.fromEntries([...this.form.querySelectorAll('input')].map(input => [input.name, input]));
+        this.heading = this.element.querySelector('h2');
+        this.identifier = this.element.querySelector('[name="identifier"]');
+        this.path = this.element.querySelector('[name="project-path"]');
+        this.keyHandler = event => this.trapFocus(event);
 
-        for (const input of this.element.querySelectorAll('input[type="number"]'))
-            input.addEventListener('input', () => inputNumberValidator(input));
-
-        this.bus.on(ModalEvents.Project.Open, (payload) => {
-            this.setTitle(payload.title);
-            this.update(payload.data);
-            this.show();
-        });
-
-        this.submitClicked = (data) => this.bus.emit(ModalEvents.Project.Confirmed, data);
-        
-        this.rejectClicked = () => {
-            this.bus.emit(ModalEvents.Project.Rejected);
-            this.resetInputOutline();
+        this.form.onsubmit = event => {
+            event.preventDefault();
+            this.submit();
         };
+        this.submitButton.onclick = null;
+        for (const input of Object.values(this.inputs)) {
+            input.oninput = () => {
+                input.setCustomValidity('');
+                input.removeAttribute('aria-invalid');
+                if (input === this.inputs.squareMin) {
+                    this.inputs.squareMax.setCustomValidity('');
+                    this.inputs.squareMax.removeAttribute('aria-invalid');
+                }
+            };
+            input.oninvalid = () => input.setAttribute('aria-invalid', 'true');
+        }
+        this.inputs.slug.addEventListener('input', () => this.updatePath());
+
+        this.bus.on(ModalEvents.Project.Open, payload => this.openProject(payload));
+        this.bus.on(ProjectEvents.Saved, () => this.hide());
+        this.bus.on(ProjectEvents.State, ({busy}) => {
+            this.busy = busy;
+            this.element.setAttribute('aria-busy', String(busy));
+            this.fields.disabled = busy;
+            this.submitButton.disabled = busy;
+            this.rejectButton.disabled = busy;
+            this.closeButton.disabled = busy;
+        });
+        this.rejectClicked = () => this.bus.emit(ModalEvents.Project.Rejected);
     }
 
-    setTitle(title) {
-        this.windowTitle.textContent = title;
+    openProject({data = {}}) {
+        if (!this.busy) {
+            this.id = data.id;
+            this.heading.textContent = this.id ? 'Редактировать проект' : 'Создать проект';
+            for (const [name, input] of Object.entries(this.inputs)) {
+                if (input.type === 'checkbox')
+                    input.checked = data[name] ?? true;
+                else
+                    input.value = data[name] ?? '';
+
+                input.setCustomValidity('');
+                input.removeAttribute('aria-invalid');
+            }
+            this.identifier.classList.toggle('hidden', !this.id);
+            this.identifier.querySelector('span').textContent = this.id ?? '';
+            this.updatePath();
+
+            this.previousFocus = document.activeElement;
+            this.wasScrollLocked = document.documentElement.classList.contains('overflow-hidden');
+
+            document.documentElement.classList.add('overflow-hidden');
+            super.show();
+            document.addEventListener('keydown', this.keyHandler);
+
+            this.form.scrollTop = 0;
+            this.inputs.title.focus({preventScroll: true});
+        }
     }
 
-    update(data) {
-        this.id.textContent = data.id ?? '';
-        this.isDraft.checked = data.isDraft ?? true;
-        this.title.value = data.title ?? '';
-        this.squareMin.value = data.squareMin ?? '';
-        this.squareMax.value = data.squareMax ?? '';
-        this.releaseDate.value = data.releaseDate ?? '';
-        this.slug.value = data.slug ?? '';
-        this.tags.value = data.tags ?? '';
-        this.saleStatus.value = data.saleStatus ?? '';
+    updatePath() {
+        this.path.textContent = `/projects/${this.inputs.slug.value.trim() || 'адрес-проекта'}`;
     }
 
     data() {
-        let result = {
-            isDraft: this.isDraft.checked,
-            title: this.title.value,
-            squareMin: this.squareMin.value,
-            squareMax: this.squareMax.value,
-            releaseDate: this.releaseDate.value,
-            saleStatus: this.saleStatus.value,
-            slug: this.slug.value
+        const result = {
+            title: this.inputs.title.value.trim(),
+            slug: this.inputs.slug.value.trim(),
+            squareMin: this.inputs.squareMin.valueAsNumber,
+            squareMax: this.inputs.squareMax.valueAsNumber,
+            releaseDate: this.inputs.releaseDate.value.trim(),
+            saleStatus: this.inputs.saleStatus.value.trim(),
+            tags: this.inputs.tags.value.trim(),
+            isDraft: this.inputs.isDraft.checked,
         };
-
-        if (this.id.textContent !== '')
-            result.id = this.id.textContent;
-        if (this.tags.value !== '')
-            result.tags = this.tags.value;
+        if (this.id)
+            result.id = this.id;
 
         return result;
     }
 
     validate() {
-        let ok = true;
+        for (const name of ['title', 'slug', 'releaseDate', 'saleStatus']) {
+            const input = this.inputs[name];
+            input.setCustomValidity(input.value.trim() ? '' : 'Заполните поле');
+        }
 
-        ok &&= isNumber(this.squareMin.value);
-        toggleOutlineRed(this.squareMin, !isNumber(this.squareMin.value));
+        const slug = this.inputs.slug.value.trim();
+        if (slug && (!/^[^\s/?#]+$/u.test(slug) || slug === '.' || slug === '..'))
+            this.inputs.slug.setCustomValidity('Укажите часть адреса без пробелов, /, ? и #');
 
-        ok &&= isNumber(this.squareMin.value);
-        toggleOutlineRed(this.squareMax, !isNumber(this.squareMax.value));
+        const min = this.inputs.squareMin.valueAsNumber;
+        const max = this.inputs.squareMax.valueAsNumber;
+        const rangeInvalid = Number.isFinite(min) && Number.isFinite(max) && max < min;
+        this.inputs.squareMax.setCustomValidity(rangeInvalid ? 'Максимальная площадь не может быть меньше минимальной' : '');
 
-        ok &&= !isEmpty(this.title.value);
-        toggleOutlineRed(this.title, isEmpty(this.title.value));
-
-        ok &&= !isEmpty(this.releaseDate.value);
-        toggleOutlineRed(this.releaseDate, isEmpty(this.releaseDate.value));
-
-        ok &&= !isEmpty(this.saleStatus.value);
-        toggleOutlineRed(this.saleStatus, isEmpty(this.saleStatus.value));
-
-        ok &&= !isEmpty(this.slug.value);
-        toggleOutlineRed(this.slug, isEmpty(this.slug.value));
-
-        return ok;
+        return this.form.reportValidity();
     }
 
-    resetInputOutline() {
-        for (const input of this.element.querySelectorAll('input, textarea'))
-            toggleOutlineRed(input, false);
+    submit() {
+        if (!this.busy && this.validate())
+            this.bus.emit(ModalEvents.Project.Confirmed, this.data());
+    }
+
+    reject() {
+        if (!this.busy)
+            super.reject();
+    }
+
+    hide() {
+        const wasOpen = !this.element.classList.contains('hidden');
+        super.hide();
+        document.removeEventListener('keydown', this.keyHandler);
+        if (wasOpen) {
+            document.documentElement.classList.toggle('overflow-hidden', this.wasScrollLocked);
+            this.previousFocus?.focus({preventScroll: true});
+            this.previousFocus = null;
+            this.form.reset();
+            this.id = null;
+        }
+    }
+
+    trapFocus(event) {
+        if (event.key === 'Tab') {
+            const controls = [...this.element.querySelectorAll('input, button')]
+                .filter(control => !control.matches(':disabled') && control.getClientRects().length);
+            if (controls.length) {
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (!this.element.contains(document.activeElement)) {
+                    event.preventDefault();
+                    first.focus();
+                } else if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            } else {
+                event.preventDefault();
+            }
+        }
     }
 }

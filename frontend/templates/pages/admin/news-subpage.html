@@ -1,10 +1,14 @@
 <section id="news-subpage" class="hidden w-full min-w-0 p-4">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-semibold text-gray-800 dark:text-gray-200">Новости</h1>
-        <button name="create-button" type="button" data-news-action class="min-h-11 rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Создать новость</button>
+    <div class="flex justify-start">
+        <button name="create-button" type="button" data-news-action aria-label="Создать новость" class="flex items-center justify-center py-2 text-gray-500 dark:text-gray-400 hover:text-primary-500 disabled:opacity-50">
+            <svg class="h-8 w-8" aria-hidden="true">
+                <use href="/static/svg/plus.svg#icon"></use>
+            </svg>
+            <span>Создать</span>
+        </button>
     </div>
     <p name="news-empty" role="status" class="hidden text-gray-600 dark:text-gray-400">Новостей пока нет.</p>
-    <div name="news-list" class="flex min-w-0 flex-col gap-6"></div>
+    <div name="news-list" class="flex min-w-0 flex-col gap-4"></div>
 </section>
 
 {% include 'components/templates/news-item.html' %}

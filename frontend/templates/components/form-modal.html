@@ -1,0 +1,29 @@
+{% macro editor(id, title) %}
+<div id="{{ id }}" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-title" class="fixed inset-0 z-50 hidden">
+    <div name="background" class="absolute inset-0 bg-black/50"></div>
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-2 sm:p-4">
+        <div class="pointer-events-auto relative flex max-h-full w-full max-w-3xl flex-col rounded-3xl bg-gray-200 text-gray-800 shadow-xl dark:bg-gray-800 dark:text-gray-200">
+            <header class="flex shrink-0 items-center justify-between gap-4 p-4">
+                <h2 id="{{ id }}-title" class="min-w-0 break-words text-xl font-semibold">{{ title }}</h2>
+                <button name="close-button" type="button" aria-label="Закрыть редактор" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-300 dark:text-gray-400 dark:hover:bg-gray-700 disabled:opacity-50"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/x-mark.svg#x"></use></svg></button>
+            </header>
+            <form id="{{ id }}-form" novalidate class="min-h-0 overflow-y-auto px-4 pb-4">
+                <fieldset class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
+                    {{ caller() }}
+                </fieldset>
+            </form>
+            <footer class="flex shrink-0 justify-end gap-3 px-4 pb-4">
+                <button name="reject-button" type="button" class="min-h-11 rounded-xl bg-gray-300 px-4 py-2 hover:bg-gray-350 dark:bg-gray-600 dark:hover:bg-gray-500 disabled:opacity-50">Отменить</button>
+                <button name="submit-button" type="submit" form="{{ id }}-form" class="min-h-11 rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Сохранить</button>
+            </footer>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro field(name, label, type='text', required=true, min='', step='any', placeholder='') %}
+<label class="flex min-w-0 flex-col gap-1">
+    <span>{{ label }}{% if required %} *{% endif %}</span>
+    <input name="{{ name }}" type="{{ type }}" {% if required %}required{% endif %} {% if type == 'number' %}min="{{ min }}" step="{{ step }}" max="9007199254740991"{% endif %} placeholder="{{ placeholder }}" class="admin-input">
+</label>
+{% endmacro %}

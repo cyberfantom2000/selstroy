@@ -21,6 +21,6 @@ export class AdminApartmentFloor {
         this.data = data;
         this.floor.textContent = data.floor ?? 'unknown';
         this.number.textContent = data.number ?? 'unknown';
-        this.cost.textContent = data.cost ?? 'unknown';
+        this.cost.textContent = new Intl.NumberFormat('ru-RU').format(data.cost ?? 0);
     }
 }

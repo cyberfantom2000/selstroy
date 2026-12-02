@@ -1,0 +1,49 @@
+{% from 'components/form-modal.html' import editor, field %}
+
+{% call editor('editable-file-modal', 'Выбрать файл') %}
+    <p class="text-sm text-gray-600 dark:text-gray-400">Выберите HTML- или SVG-файл для интерактивного плана этажа или карты.</p>
+    {% include 'components/file-picker.html' %}
+{% endcall %}
+
+{% call editor('project-image-modal', 'Выбрать изображение') %}
+    {% include 'components/image-picker.html' %}
+{% endcall %}
+
+{% call editor('project-detail-modal', 'Описание проекта') %}
+    {{ field('title', 'Заголовок', required=false) }}
+    <label class="flex min-w-0 flex-col gap-1"><span>Текст с HTML-разметкой *</span><textarea name="text" required rows="7" class="admin-input min-h-40 resize-y"></textarea></label>
+    {% include 'components/image-list-picker.html' %}
+{% endcall %}
+
+{% call editor('apartment-modal', 'Планировка') %}
+    <p class="text-sm text-gray-600 dark:text-gray-400">Характеристики типовой планировки. Номера, этажи и цены отдельных квартир редактируются во вкладке «Квартиры».</p>
+    <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="flex min-w-0 flex-col gap-1"><span>Тип планировки *</span><select name="type" required class="admin-input"><option value="0">Студия</option><option value="1">1-комнатная</option><option value="2">2-комнатная</option><option value="3">3-комнатная</option><option value="4">4-комнатная</option></select></label>
+        {{ field('square', 'Площадь, м²', 'number', min='0', placeholder='42,5') }}
+        {{ field('totalFloors', 'Всего этажей', 'number', min='1', step='1') }}
+        {{ field('slug', 'Адрес страницы (слаг)', placeholder='korolev-2k') }}
+    </div>
+    <p class="text-sm text-gray-600 dark:text-gray-400">Адрес страницы: /apartments/&lt;слаг&gt;</p>
+    <h3 class="font-semibold">Карточка PDF</h3>
+    {% include 'components/file-picker.html' %}
+    <label class="flex min-h-11 items-center gap-3"><input name="isDraft" type="checkbox" class="h-5 w-5"><span>Черновик — не показывать на сайте</span></label>
+{% endcall %}
+
+{% call editor('apartment-image-modal', 'Изображение планировки') %}
+    <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        {{ field('category', 'Подпись вкладки', placeholder='Планировка') }}
+        {{ field('order', 'Порядок вкладки', 'number', min='0', step='1') }}
+    </div>
+    {% include 'components/image-picker.html' %}
+{% endcall %}
+
+{% call editor('apartment-floor-modal', 'Квартира') %}
+    <p name="layout-context" class="break-words text-sm text-gray-600 dark:text-gray-400"></p>
+    <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        {{ field('number', 'Номер квартиры', 'number', min='0', step='1') }}
+        {{ field('floor', 'Этаж', 'number', min='0', step='1') }}
+    </div>
+    {{ field('cost', 'Цена, ₽', 'number', min='0', step='1', placeholder='6500000') }}
+{% endcall %}
+
+<template id="file-option-template"><option></option></template>

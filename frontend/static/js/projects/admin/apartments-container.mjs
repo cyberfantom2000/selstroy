@@ -8,6 +8,7 @@ export class AdminApartmentsContainer {
         this.container = element.querySelector('[name="items-container"]');
         this.addButton = element.querySelector('[name="create-button"]');
         this.items = new Map()
+        this.empty = element.querySelector('[name="empty"]');
 
         this.createClicked = null;
 
@@ -15,6 +16,7 @@ export class AdminApartmentsContainer {
     }
 
     update(aparts) {
+        this.empty.classList.toggle('hidden', aparts.length > 0);
         const newIds = new Set(aparts.map(i => i.id));
         for (const id of this.items.keys()) {
             if (!newIds.has(id))

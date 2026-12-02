@@ -21,7 +21,10 @@ export class AdminApartmentDescription {
         this.totalFloors.textContent = data.totalFloors ?? '';
         this.slug.textContent = data.slug ?? '';
 
-        this.pdfUrl.href = data.pdfUrl ?? '';
-        this.pdfUrl.textContent = data.pdfUrl ? "Карточка PDF" : "Карточка PDF (Не задана)"
+        this.pdfUrl.classList.toggle('hidden', !data.pdfUrl);
+        if (data.pdfUrl)
+            this.pdfUrl.href = data.pdfUrl;
+        else
+            this.pdfUrl.removeAttribute('href');
     }
 }

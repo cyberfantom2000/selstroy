@@ -1,6 +1,6 @@
 import { ApiUrls } from "../api/base-urls.mjs";
 import { PromoEvents, ModelErrorType } from "../core/events.mjs";
-import { denormalize } from "./common.mjs";
+import { denormalize, normalizeImages } from "./common.mjs";
 
 
 function normalizePromo(data) {
@@ -21,25 +21,40 @@ function denormalizePromo(data) {
 
 
 export class PromoStore {
-    constructor({api, bus}) {
+    constructor({api, bus, mediaApi = null}) {
         this.api = api;
         this.bus = bus;
+        this.mediaApi = mediaApi;
         this.promos = [];
         this.requestId = 0;
+        this.imagesRequestId = 0;
     }
 
     async load() {
         const requestId = ++this.requestId;
         try {
             const data = await this.api.requestAll();
-            if (requestId !== this.requestId) return;
-
-            this.promos = data.map(normalizePromo);
-            this.bus.emit(PromoEvents.Update, this.promos);
+            if (requestId === this.requestId) {
+                this.promos = data.map(normalizePromo);
+                this.bus.emit(PromoEvents.Update, this.promos);
+            }
         } catch(err) {
-            if (requestId !== this.requestId) return;
-            this.bus.emit(PromoEvents.Error, ModelErrorType.Load, err.toString());
-            console.log(err);
+            if (requestId === this.requestId) {
+                this.bus.emit(PromoEvents.Error, ModelErrorType.Load, err.toString());
+                console.log(err);
+            }
+        }
+    }
+
+    async loadImages() {
+        const requestId = ++this.imagesRequestId;
+        try {
+            const data = await this.mediaApi.requestAllFilesDescriptors();
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(PromoEvents.Images, normalizeImages(data));
+        } catch (error) {
+            if (requestId === this.imagesRequestId)
+                this.bus.emit(PromoEvents.Error, 'images', error.toString());
         }
     }
 

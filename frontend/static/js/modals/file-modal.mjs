@@ -1,68 +1,24 @@
-import { ModalWithTwoButtons } from "./modal.mjs";
-import { isEmpty, toggleOutlineRed } from "../utils/utils.mjs";
-import { ModalEvents } from "../core/events.mjs";
+import { FormModal } from './form-modal.mjs';
+import { FilePicker } from '../components/file-picker.mjs';
+import { ModalEvents, ProjectEvents } from '../core/events.mjs';
 
 
-const tooltips = {
-    'id-tooltip': 'Уникальный идентификатор файла из медиатеки.'
-};
-
-
-export class EditableFileModal extends ModalWithTwoButtons {
+export class EditableFileModal extends FormModal {
     constructor({registry, bus}) {
-        super(registry.get('editable-file-modal'));
-
-        this.bus = bus;
-        this.payload = null;
-
-        this.windowTitle = this.element.querySelector('[name="title"]');
-        this.id = this.element.querySelector('[name="id-input"]');
-
-        this.id.addEventListener('input', () => toggleOutlineRed(this.id, isEmpty(this.id.value)));
-
-        for (const button of this.element.querySelectorAll('[role="tooltip"]'))
-            button.onclick = () => this.bus.emit(ModalEvents.Tooltip.Open, tooltips[button.name]);
-
-        this.bus.on(ModalEvents.EditableFile.Open, (payload) => this.openFile(payload));
-
-        this.submitClicked = (data) => {
-            if (this.payload)
-                this.bus.emit(ModalEvents.EditableFile.Confirmed, {...this.payload, data});
-            this.payload = null;
-        };
-
-        this.rejectClicked = () => {
-            if (this.payload)
-                this.bus.emit(ModalEvents.EditableFile.Rejected, this.payload);
-            this.payload = null;
-            this.resetInputOutline();
-        };
+        super({element: registry.get('editable-file-modal'), bus});
+        this.picker = new FilePicker({element: this.element.querySelector('[name="file-picker"]'), registry});
+        this.inputs['media-file'].required = true;
+        bus.on(ModalEvents.EditableFile.Open, payload => this.open(payload));
+        bus.on(ProjectEvents.Media, files => this.picker.setFiles(files.filter(file => /^(html?|svg)$/i.test(file.ext.replace(/^\./, '')))));
+        this.submitClicked = data => bus.emit(ModalEvents.EditableFile.Confirmed, {...this.payload, data});
     }
 
-    openFile(payload) {
-        this.payload = payload;
-
-        this.setTitle(payload.title ?? 'Изменить файл');
-        this.id.value = payload.data?.id ?? '';
-        this.resetInputOutline();
-        this.show();
-    }
-
-    setTitle(text) {
-        this.windowTitle.textContent = text;
+    update(data) {
+        this.picker.setFiles([]);
+        this.picker.setFile(data.id ? data : null);
     }
 
     data() {
-        return {id: this.id.value.trim()};
-    }
-
-    validate() {
-        const empty = isEmpty(this.id.value);
-        toggleOutlineRed(this.id, empty);
-        return !empty;
-    }
-
-    resetInputOutline() {
-        toggleOutlineRed(this.id, false);
+        return this.picker.data();
     }
 }

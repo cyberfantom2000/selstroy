@@ -1,0 +1,16 @@
+<div name="photo-picker" class="flex min-w-0 flex-col gap-3">
+    <h3 class="font-semibold">Фотографии</h3>
+    <p name="selected-empty" class="text-sm text-gray-600 dark:text-gray-400">Фотографии не выбраны.</p>
+    <div name="selected-images" class="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3"></div>
+    {% include 'components/image-library.html' %}
+</div>
+
+<template id="selected-image-template">
+    <div class="min-w-0 rounded-xl bg-gray-100 p-2 dark:bg-gray-800">
+        <img alt="Выбранная фотография" class="aspect-video w-full rounded-lg object-cover">
+        <div class="mt-1 flex items-center justify-between gap-2">
+            <span name="position" class="text-xs text-gray-500 dark:text-gray-400"></span>
+            <button name="remove" type="button" aria-label="Убрать фотографию" class="admin-action px-2 hover:text-red-500"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/trash.svg#icon"></use></svg></button>
+        </div>
+    </div>
+</template>
