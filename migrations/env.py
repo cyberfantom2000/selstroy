@@ -16,6 +16,7 @@ from backend.repository.models.apartment import Apartment, ApartElement, ApartIm
 from backend.repository.models.project import *
 from backend.repository.models.gallery import *
 from backend.repository.models.settings import SiteSettings
+from backend.repository.models.news import NewsPost, NewsPostImageLink
 
 
 log = get_logger(settings, 'Migrations', store=False)

@@ -22,6 +22,7 @@ from .repository.managers import (
     ApartmentManager,
     AuthModelManager,
     ModelManager,
+    NewsPostManager,
     ProjectDetailsManager,
     ProjectManager,
     PromotionManager,
@@ -31,6 +32,7 @@ from .repository.models.promotion import *
 from .repository.models.common import *
 from .repository.models.gallery import *
 from .repository.models.settings import SiteSettings
+from .repository.models.news import NewsPostPublic, NewsPostCreate, NewsPostUpdate
 from .repository.database import AsyncRepository
 from .repository.localstorage import LocalStorage
 from .repository.redis import RedisLocal, RedisRemote, RedisFacade
@@ -76,6 +78,9 @@ def register(app, lifespan) -> None:
                 (ModelManager(GalleryItem, repo),
                  ModelCollection(public=GalleryItemPublic, create=GalleryItemCreate, update=GalleryItemUpdate),
                  {'prefix': '/api/gallery', 'tags': ['Gallery']}),
+                (NewsPostManager(repo),
+                 ModelCollection(public=NewsPostPublic, create=NewsPostCreate, update=NewsPostUpdate),
+                 {'prefix': '/api/news', 'tags': ['News']}),
                 ]
 
     routers = [create_model_router(manager, collection, **kwargs) for manager, collection, kwargs in elements]

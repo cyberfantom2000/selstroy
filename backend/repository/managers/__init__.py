@@ -6,3 +6,4 @@ from .projectdetails import ProjectDetailsManager
 from .promotion import PromotionManager
 from .authmanager import AuthModelManager
 from .settings import SiteSettingsManager
+from .news import NewsPostManager
