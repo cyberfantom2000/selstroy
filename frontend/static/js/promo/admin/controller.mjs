@@ -1,4 +1,5 @@
 import { Timer } from "../../utils/timer.mjs";
+import { EditorController } from '../../core/editor-controller.mjs';
 import { PromoEvents, ModalEvents, PopupEvents, ModelErrorType } from "../../core/events.mjs";
 
 
@@ -6,6 +7,7 @@ export class AdminPromoController {
     constructor({bus, store}) {
         this.bus = bus;
         this.store = store;
+        this.editor = new EditorController(bus);
         this.retryTimer = new Timer({delay: 10000, singleshot: true});
 
         this.bus.on(PromoEvents.Error, (type, error) => this.onError(type, error));
@@ -45,10 +47,7 @@ export class AdminPromoController {
         });
 
         this.bus.on(ModalEvents.Promo.Confirmed, (data) => {
-            if (data.id)
-                this.store.update(data);
-            else
-                this.store.create(data);
+            this.editor.run('promo-modal', () => data.id ? this.store.update(data) : this.store.create(data));
         });
     }
 

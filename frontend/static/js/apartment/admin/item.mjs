@@ -2,6 +2,7 @@ import { ImagesContainer } from "../../components/images-container.mjs";
 import { ApartmentEvents } from "../../core/events.mjs";
 import { apartmentTypeLabel } from '../type.mjs';
 import { AdminApartmentDescription } from "./description.mjs";
+import { AdminApartmentFloorsContainer } from "./floors-container.mjs";
 
 
 export class AdminApartmentItem {
@@ -9,10 +10,13 @@ export class AdminApartmentItem {
         this.bus = bus;
         this.element =  registry.getTemplate('apartment-item-admin-template');
 
-        this.removeBtn = this.element.querySelector('[name="remove-button"]');
-        this.draftBtn = this.element.querySelector('[name="draft-button"]');
-        this.previewBtn = this.element.querySelector('[name="preview-button"]');
+        const actions = this.element.querySelector('[name="layout-actions"]');
+        this.removeBtn = actions.querySelector('[name="remove-button"]');
+        this.draftBtn = actions.querySelector('[name="draft-button"]');
+        this.previewBtn = actions.querySelector('[name="preview-button"]');
+        this.pdfUrl = actions.querySelector('[name="pdf-url"]');
 
+        actions.querySelector('[name="edit-button"]').onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.Edit, this.data);
         this.removeBtn.onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.Remove, this.data);
         this.draftBtn.onclick = () => this.bus.emit(ApartmentEvents.Request.Apartment.ToggleDraft, this.data);
 
@@ -28,28 +32,40 @@ export class AdminApartmentItem {
 
         this.description = new AdminApartmentDescription(this.element.querySelector('[name="description"]'));
 
-        this.description.editClicked = () => this.bus.emit(ApartmentEvents.Request.Apartment.Edit, this.data);
-
+        this.floorsCount = this.element.querySelector('[name="floors-count"]');
+        this.floors = new AdminApartmentFloorsContainer({
+            element: this.element.querySelector('[name="floors-container"]'),
+            registry,
+        });
+        this.floors.addClicked = () => this.bus.emit(ApartmentEvents.Request.Floor.Create, this.floorContext);
+        this.floors.itemEditClicked = floor => this.bus.emit(ApartmentEvents.Request.Floor.Edit, {...floor, ...this.floorContext});
+        this.floors.itemRemoveClicked = floor => this.bus.emit(ApartmentEvents.Request.Floor.Remove, floor);
     }
 
     update(data) {
         this.data = data;
-        this.element.querySelector('[name="layout-title"]').textContent = `${apartmentTypeLabel(data.type)} · ${data.square} м² · ${data.slug}${data.isDraft ? ' · Черновик' : ''}`;
+        const layoutTitle = `${apartmentTypeLabel(data.type)} · ${data.square} м² · ${data.slug}`;
+        this.element.querySelector('[name="layout-title"]').textContent = layoutTitle + (data.isDraft ? ' · Черновик' : '');
+        this.floorContext = {apartmentId: data.id, totalFloors: data.totalFloors, layoutTitle};
+        this.floorsCount.textContent = data.floors.length;
+        this.floors.update(data.floors);
         this.previewBtn.href = data.url;
         this.previewBtn.classList.toggle('hidden', data.isDraft);
+        this.pdfUrl.classList.toggle('hidden', !data.pdfUrl);
+        if (data.pdfUrl)
+            this.pdfUrl.href = data.pdfUrl;
+        else
+            this.pdfUrl.removeAttribute('href');
+
         this.images.update(data.images);
         this.description.update(data);
         this.setDraftButtonSelect(data.isDraft);
     }
 
-    setDraftButtonSelect(select) {
-        this.draftBtn.textContent = select ? 'Опубликовать' : 'В черновики';
-        if (select) {
-            this.draftBtn.title = 'Опубликовать'
-            this.draftBtn.classList.add('text-primary-500', 'dark:text-primary-500');
-        } else {
-            this.draftBtn.title = 'Сделать черновиком'
-            this.draftBtn.classList.remove('text-primary-500', 'dark:text-primary-500');
-        }
+    setDraftButtonSelect(isDraft) {
+        this.draftBtn.title = isDraft ? 'Опубликовать' : 'В черновики';
+        this.draftBtn.setAttribute('aria-label', this.draftBtn.title);
+        this.draftBtn.classList.toggle('text-primary-500', isDraft);
+        this.draftBtn.classList.toggle('dark:text-primary-500', isDraft);
     }
 }

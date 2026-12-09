@@ -12,7 +12,14 @@ export class AdminNewsSubpage extends Page {
             registry: registry,
             bus: bus,
         });
-        this.pageContainer.querySelector('[name="create-button"]').onclick = () => this.bus.emit(NewsEvents.Request.Create);
+        const createButton = this.pageContainer.querySelector('#create-news-button');
+        createButton.onclick = () => this.bus.emit(NewsEvents.Request.Create);
+        this.bus.on(NewsEvents.State, ({busy}) => {
+            this.pageContainer.setAttribute('aria-busy', String(busy));
+            createButton.disabled = busy;
+            for (const button of this.pageContainer.querySelectorAll('[name="actions"] button'))
+                button.disabled = busy;
+        });
     }
 
     show() {

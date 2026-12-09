@@ -13,7 +13,8 @@ export class ImagesContainer {
         this.imageRemoveClicked = null;
         this.imageEditClicked = null;
 
-        this.addButton.onclick = () => { if (this.imageAddClicked) this.imageAddClicked(); };
+        if (this.addButton)
+            this.addButton.onclick = () => { if (this.imageAddClicked) this.imageAddClicked(); };
     }
 
     update(images) {

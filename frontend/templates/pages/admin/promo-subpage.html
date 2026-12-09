@@ -1,104 +1,50 @@
-<div id="promo-subpage" class="flex flex-col w-full h-full p-4 hidden">
-    <div class="flex justify-start">
-        <button id="create-promo-button" class="flex items-center justify-center py-2 text-gray-500 dark:text-gray-400 hover:text-primary-500 peer-checked:text-primary-500">
-            <svg class="h-8 w-8">
-                <use href="/static/svg/plus.svg#icon"></use>
-            </svg>
-            <span>Создать</span>
-        </button>
-    </div>
-    <div id="promo-container" class="flex flex-col gap-4">
-    </div>
-</div>
+{% from 'components/admin-actions.html' import action, create_button %}
+{% from 'components/form-modal.html' import editor %}
 
-{% include 'components/templates/promo-item.html' %}
+<section id="promo-subpage" aria-label="Акции" class="hidden w-full min-w-0 p-4 text-gray-800 dark:text-gray-200">
+    {{ create_button('create-promo-button', 'Создать акцию') }}
+    <p name="empty" role="status" class="hidden text-sm text-gray-600 dark:text-gray-400">Акций пока нет.</p>
+    <div id="promo-container" class="flex min-w-0 flex-col gap-6"></div>
+</section>
 
 <template id="promo-item-admin-template">
-    <div class="flex flex-col gap-1 w-full bg-gray-240 dark:bg-gray-840 rounded-3xl">
-        
-        <div name="item-container" class="flex w-full">
-
+    <article aria-label="Акция" class="min-w-0 rounded-3xl bg-gray-240 p-3 dark:bg-gray-840 sm:p-4">
+        <header class="mb-2 flex flex-wrap items-center justify-end gap-2">
+            <span name="publication" class="rounded-lg bg-gray-300 p-2 text-sm text-gray-600 dark:bg-gray-700 dark:text-gray-300"></span>
+            <div role="group" aria-label="Действия с акцией" class="flex gap-1">
+                {{ action('edit-button', 'Редактировать акцию', 'edit') }}
+                {{ action('draft-button', 'В черновики', 'eye-blocked') }}
+                {{ action('delete-button', 'Удалить акцию', 'trash') }}
+            </div>
+        </header>
+        <div class="grid min-w-0 items-start gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
+                <img name="image" alt="Фотография акции" class="hidden h-full w-full object-contain">
+                <span name="image-empty" class="p-3 text-center text-sm text-gray-600 dark:text-gray-400">Фотография не выбрана</span>
+            </div>
+            <div name="description" class="news-content min-w-0 overflow-x-auto whitespace-pre-line [&>:first-child]:mt-0 [&>:last-child]:mb-0"></div>
         </div>
-
-        <div class="flex flex-row gap-2 justify-end pb-4 pr-4">
-            <button name="edit-button" title="Изменить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95">
-                <svg class="h-5 w-5">
-                    <use href="/static/svg/edit.svg#icon"></use>
-                </svg>
-            </button>
-            <button name="draft-button" title="Сделать черновиком" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500  active:scale-95">
-                <svg class="h-5 w-5">
-                    <use href="/static/svg/eye-blocked.svg#icon"></use>
-                </svg>
-            </button>
-            <button name="delete-button" title="Удалить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500  active:scale-95">
-                <svg class="h-5 w-5">
-                    <use href="/static/svg/trash.svg#icon"></use>
-                </svg>
-            </button>
-        </div>
-    </div>
+    </article>
 </template>
 
-<div id="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title" class="fixed inset-0 z-50 hidden">
-    <div name="background" class="absolute inset-0 bg-black/50"></div>
-
-    <div class="flex items-center justify-center min-h-screen p-4">
-        <div class="relative w-full max-w-3xl bg-gray-200 dark:bg-gray-800 rounded-3xl shadow-xl max-h-[90vh] flex flex-col">
-            <div class="p-4 shrink-0">
-                <h2 id="promo-modal-title" name="title" class="text-lg font-semibold text-gray-800 dark:text-gray-300"></h2>
-            </div>
-
-            <div class="overflow-y-auto flex-1 p-4">
-                <div class="flex flex-col gap-4">
-                    <div class="flex flex-col w-full p-1">
-                        <div class="flex flex-row justify-between">
-                            <span class="text-sm text-gray-800 dark:text-gray-300">ID</span>
-                            <button role="tooltip" name="id-tooltip" class="flex items-center justify-center text-gray-400 hover:text-primary-500">
-                                <svg class="h-4 w-4">
-                                    <use href="/static/svg/question.svg#icon"></use>
-                                </svg>
-                            </button>
-                        </div>
-                        <span name="id-input" class="text-gray-700 dark:text-gray-400 outline-2 outline outline-gray-100 dark:outline-gray-700 px-2 rounded-xl"></span>
-                    </div>
-                    <div class="flex flex-col w-full p-1">
-                        <div class="flex flex-row justify-between">
-                            <span class="text-sm text-gray-800 dark:text-gray-300">Черновик</span>
-                            <button role="tooltip" name="is-draft-tooltip" class="flex items-center justify-center text-gray-400 hover:text-primary-500">
-                                <svg class="h-4 w-4">
-                                    <use href="/static/svg/question.svg#icon"></use>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="flex w-full justify-start">
-                            <input type="checkbox" name="is-draft-input" class="rounded-xl">
-                        </div>
-                    </div>
-                    <div class="flex flex-col w-full p-1">
-                        <div class="flex flex-row justify-between">
-                            <span class="text-sm text-gray-800 dark:text-gray-300">Описание, текст с html разеткой *</span>
-                            <button role="tooltip" name="description-tooltip" class="flex items-center justify-center text-gray-400 hover:text-primary-500">
-                                <svg class="h-4 w-4">
-                                    <use href="/static/svg/question.svg#icon"></use>
-                                </svg>
-                            </button>
-                        </div>
-                        <textarea name="description-input" class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-400 focus:text-gray-800 dark:focus:text-gray-300 placeholder-gray-400 outline-none active:outline-none p-2 rounded-xl min-h-64 resize-none"></textarea>
-                    </div>
-                    {% include 'components/image-picker.html' %}
-                </div>
-            </div>
-
-            <div class="p-4 flex justify-end gap-3">
-                <button name="reject-button" class="bg-gray-300 hover:bg-gray-350  dark:bg-gray-600 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-300 rounded-xl p-2 transition-all active:scale-95">
-                    Отменить
-                </button>
-
-                <button name="submit-button" class="bg-primary-600 hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 text-white dark:text-gray-300 dark:hover:text-gray-100 rounded-xl p-2 transition-all active:scale-95">
-                    Подтвердить
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+{% call editor('promo-modal', 'Создать акцию') %}
+    <section class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <label class="flex min-w-0 flex-col gap-2">
+            <span class="project-panel-heading">Описание акции *</span>
+            <textarea name="description-input" required rows="6" aria-describedby="promo-text-help" class="admin-input resize-y"></textarea>
+        </label>
+        <p id="promo-text-help" class="text-sm text-gray-600 dark:text-gray-400">Для оформления текста можно использовать HTML и классы Tailwind.</p>
+    </section>
+    <section aria-label="Фотография акции" class="min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        {% include 'components/image-picker.html' %}
+    </section>
+    <section class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <h3 class="project-panel-heading">Публикация</h3>
+        <label class="flex items-center gap-2">
+            <input name="is-draft-input" type="checkbox" aria-describedby="promo-draft-help">
+            <span>Черновик</span>
+        </label>
+        <p id="promo-draft-help" class="text-sm text-gray-600 dark:text-gray-400">Черновик виден только в админке.</p>
+        <p name="identifier" class="hidden break-all text-xs text-gray-500 dark:text-gray-400">ID: <span name="id-input"></span></p>
+    </section>
+{% endcall %}

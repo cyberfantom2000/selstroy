@@ -1,5 +1,6 @@
+{% from 'components/admin-actions.html' import create_button, preview_actions %}
 <div id="projects-subpage" class="hidden w-full min-w-0 flex-col gap-4 p-4 text-gray-800 dark:text-gray-200">
-    <button id="create-project-button" type="button" class="admin-action mb-4 self-start"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/plus.svg#icon"></use></svg>Создать проект</button>
+    {{ create_button('create-project-button', 'Создать проект') }}
     <div id="projects-container" class="flex min-w-0 flex-col gap-6"></div>
 </div>
 
@@ -21,20 +22,14 @@
 
 <template id="editable-image-template">
     <div class="relative flex aspect-video h-20 min-w-0">
-        <div class="absolute right-1 top-1 z-30 flex gap-1 rounded-xl bg-gray-800/90 p-1">
-            <button name="edit-button" type="button" title="Изменить" aria-label="Изменить изображение" class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-300 hover:text-primary-400"><svg class="h-4 w-4" aria-hidden="true"><use href="/static/svg/edit.svg#icon"></use></svg></button>
-            <button name="remove-button" type="button" title="Удалить" aria-label="Снять изображение" class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-300 hover:text-red-400 disabled:pointer-events-none disabled:opacity-30"><svg class="h-4 w-4" aria-hidden="true"><use href="/static/svg/trash.svg#icon"></use></svg></button>
-        </div>
+        {{ preview_actions('Изменить изображение', 'Снять изображение') }}
         {% include 'components/dynamic-image.html' %}
     </div>
 </template>
 
 <template id="editable-html-template">
     <div class="relative flex aspect-video h-20 min-w-0">
-        <div class="absolute right-1 top-1 z-30 flex gap-1 rounded-xl bg-gray-800/90 p-1">
-            <button name="edit-button" type="button" title="Изменить" aria-label="Изменить файл" class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-300 hover:text-primary-400"><svg class="h-4 w-4" aria-hidden="true"><use href="/static/svg/edit.svg#icon"></use></svg></button>
-            <button name="remove-button" type="button" title="Удалить" aria-label="Снять файл" class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-300 hover:text-red-400 disabled:pointer-events-none disabled:opacity-30"><svg class="h-4 w-4" aria-hidden="true"><use href="/static/svg/trash.svg#icon"></use></svg></button>
-        </div>
+        {{ preview_actions('Изменить файл', 'Снять файл') }}
         <iframe name="preview" title="Превью файла" class="pointer-events-none absolute inset-0 hidden h-full w-full rounded-xl border-0 bg-white"></iframe>
         <div name="placeholder" class="absolute inset-0 flex items-center justify-center rounded-xl bg-gray-300 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-400">Файл не задан</div>
     </div>

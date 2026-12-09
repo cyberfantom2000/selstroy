@@ -1,7 +1,6 @@
 import { AdminProjectItem } from "./item.mjs";
 import { AdminApartmentsContainer } from "./apartments-container.mjs";
-import { ApartmentEvents } from "../../core/events.mjs";
-import { AdminProjectUnitsContainer } from './units-container.mjs';
+import { ApartmentEvents, ProjectEvents } from "../../core/events.mjs";
 
 
 export class AdminProjectGroup {
@@ -9,7 +8,7 @@ export class AdminProjectGroup {
         this.registry = registry;
         this.bus = bus;
         this.element = registry.getTemplate('project-group-admin-template');
-        this.tabs = ['project', 'layouts', 'units'];
+        this.tabs = ['project', 'layouts'];
         for (const [index, name] of this.tabs.entries()) {
             const tab = this.element.querySelector(`[name="${name}-tab"]`);
             tab.onclick = () => this.selectPanel(name);
@@ -38,6 +37,11 @@ export class AdminProjectGroup {
 
         this.project = new AdminProjectItem({registry: registry, bus: bus});
         this.element.querySelector('[name="project-container"]').appendChild(this.project.element);
+        this.previewButton = this.element.querySelector('[name="preview-button"]');
+        this.draftButton = this.element.querySelector('[name="draft-button"]');
+        this.draftButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.ToggleDraft, this.project.data);
+        const deleteButton = this.element.querySelector('[name="delete-button"]');
+        deleteButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.Remove, this.project.data);
 
         this.apartments = new AdminApartmentsContainer({
             element: this.element.querySelector('[name="apartments-container"]'),
@@ -46,11 +50,6 @@ export class AdminProjectGroup {
         });
 
         this.apartments.createClicked = () => this.bus.emit(ApartmentEvents.Request.Apartment.Create, {projectId: this.project.data.id});
-        this.units = new AdminProjectUnitsContainer({
-            element: this.element.querySelector('[name="units-container"]'),
-            registry: registry,
-            bus: bus,
-        });
         this.updateApartments([]);
     }
 
@@ -67,6 +66,13 @@ export class AdminProjectGroup {
     updateProject(data) {
         this.element.querySelector('[name="project-title"]').textContent = data.title;
         this.element.querySelector('[name="publication"]').textContent = data.isDraft ? 'Черновик' : 'Опубликован';
+        this.previewButton.href = data.url;
+        this.previewButton.classList.toggle('hidden', data.isDraft);
+        this.draftButton.title = data.isDraft ? 'Опубликовать' : 'В черновики';
+        this.draftButton.setAttribute('aria-label', this.draftButton.title);
+        this.draftButton.classList.toggle('text-primary-500', data.isDraft);
+        this.draftButton.classList.toggle('dark:text-primary-500', data.isDraft);
+
         for (const name of this.tabs) {
             const tab = this.element.querySelector(`[name="${name}-tab"]`);
             const panel = this.element.querySelector(`[name="${name}-panel"]`);
@@ -80,9 +86,6 @@ export class AdminProjectGroup {
 
     updateApartments(data) {
         this.apartments.update(data);
-        this.units.update(data);
         this.element.querySelector('[name="layouts-count"]').textContent = `(${data.length})`;
-        this.element.querySelector('[name="units-count"]').textContent = `(${data.reduce((sum, layout) => sum + layout.floors.length, 0)})`;
-        this.element.querySelector('[name="units-empty"]').classList.toggle('hidden', data.length > 0);
     }
 };

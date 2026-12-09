@@ -63,6 +63,7 @@ export class PromoStore {
             const reply = normalizePromo(await this.api.create(denormalizePromo(data)));
             this.promos = [reply, ...this.promos];
             this.bus.emit(PromoEvents.Update, this.promos);
+            return reply;
         } catch(err) {
             this.bus.emit(PromoEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
@@ -73,8 +74,12 @@ export class PromoStore {
         try {
             const reply = normalizePromo(await this.api.update(denormalizePromo(data)));
             const index = this.promos.findIndex(el => reply.id === el.id);
-            this.promos[index] = reply;
+            if (index >= 0)
+                this.promos[index] = reply;
+            else
+                this.promos.unshift(reply);
             this.bus.emit(PromoEvents.Update, this.promos);
+            return reply;
         } catch(err) {
             this.bus.emit(PromoEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);

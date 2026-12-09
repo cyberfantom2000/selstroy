@@ -10,13 +10,6 @@ export class AdminProjectItem {
         this.bus = bus;
         this.element = registry.getTemplate('project-item-admin-template');
 
-        this.previewButton = this.element.querySelector('[name="preview-button"]');
-        this.draftButton = this.element.querySelector('[name="draft-button"]');
-        this.deleteButton = this.element.querySelector('[name="delete-button"]');
-
-        this.draftButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.ToggleDraft, this.data);
-        this.deleteButton.onclick = () => this.bus.emit(ProjectEvents.Request.Project.Remove, this.data);
-
         this.parameters = new AdminProjectParameters(this.element.querySelector('[name="description-container"]'));
 
         this.parameters.editClicked = () => this.bus.emit(ProjectEvents.Request.Project.Edit, this.data);
@@ -31,11 +24,6 @@ export class AdminProjectItem {
             this.bus.emit(ProjectEvents.Request.ProjectDetail.Edit, {...detailData, type: ProjectDetailType.Description});
         };
         this.description.detailImageClicked = (url) => this.bus.emit(ProjectEvents.Request.File.Open, {url: url, type: ProjectFileType.Description});
-        this.description.detailImageAddClicked = (detailData) => {
-            this.bus.emit(ProjectEvents.Request.File.Create, {
-                context: {...detailData, type: ProjectFileType.Description, request: ProjectEvents.Request.File.Create}
-            });
-        };
         this.description.detailImageEditClicked = (detailData, imgData) => {
             this.bus.emit(ProjectEvents.Request.File.Edit, {
                 context: {...detailData, type: ProjectFileType.Description, request: ProjectEvents.Request.File.Edit},
@@ -60,11 +48,6 @@ export class AdminProjectItem {
         };
         this.details.detailRemoveClicked = (detailData) => this.bus.emit(ProjectEvents.Request.ProjectDetail.Remove, detailData);
         this.details.detailImageClicked = (url) => this.bus.emit(ProjectEvents.Request.File.Open, {url: url, type: ProjectFileType.Detail});
-        this.details.detailImageAddClicked = (detailData) => {
-            this.bus.emit(ProjectEvents.Request.File.Create, {
-                context: {...detailData, type: ProjectFileType.Detail, request: ProjectEvents.Request.File.Create}
-            });
-        };
         this.details.detailImageEditClicked = (detailData, imgData) => {
             this.bus.emit(ProjectEvents.Request.File.Edit, {
                 context: {...detailData, type: ProjectFileType.Detail, request: ProjectEvents.Request.File.Edit},
@@ -150,8 +133,6 @@ export class AdminProjectItem {
 
     update(data) {
         this.data = data;
-        this.previewButton.href = data.url;
-        this.previewButton.classList.toggle('hidden', data.isDraft);
         this.parameters.update(data);
         this.description.update([data.description]);
         this.details.update(data.details);
@@ -159,17 +140,5 @@ export class AdminProjectItem {
         this.masterPlane.update(data.masterPlaneImage);
         this.floorPlan.update(data.floorPlan);
         this.liveMap.update(data.liveMap);
-        this.setDraftButtonSelect(data.isDraft);
-    }
-
-    setDraftButtonSelect(select) {
-        this.draftButton.querySelector('[name="draft-label"]').textContent = select ? 'Опубликовать' : 'В черновики';
-        if (select) {
-            this.draftButton.title = 'Опубликовать'
-            this.draftButton.classList.add('text-primary-500', 'dark:text-primary-500');
-        } else {
-            this.draftButton.title = 'Сделать черновиком'
-            this.draftButton.classList.remove('text-primary-500', 'dark:text-primary-500');
-        }
     }
 }

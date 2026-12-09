@@ -182,7 +182,6 @@ function createPromoSubpage(bus, registry) {
         registry.register('promo-subpage-container', '#promo-container');
         registry.register('create-promo-button', '#create-promo-button');
         registry.register('promo-item-admin-template', '#promo-item-admin-template');
-        registry.register('promo-item-base-template', '#promo-item-template');
         return new AdminPromoSubpage({registry: registry, bus: bus});
     } catch (err) {
         bus.emit(PopupEvents.Message.Err.Show, err);
@@ -243,7 +242,6 @@ function createProjectsSubpage(bus, registry) {
         registry.register('projects-subpage-container', '#projects-container');
         registry.register('create-project-button', '#create-project-button');
         registry.register('project-group-admin-template', '#project-group-admin-template');
-        registry.register('project-units-template', '#project-units-template');
         registry.register('project-item-template', '#project-item-template');
         registry.register('project-item-admin-template', '#admin-project-item-template');
         registry.register('project-tag-template', '#project-tag-template');

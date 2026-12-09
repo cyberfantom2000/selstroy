@@ -1,47 +1,34 @@
-import { PromoItem } from "../item.mjs";
 import { PromoEvents } from "../../core/events.mjs";
 
 
 export class AdminPromoItem {
-    constructor({data, registry, bus}) {
-        this.bus = bus;
-
+    constructor({registry, bus}) {
         this.element = registry.getTemplate('promo-item-admin-template');
-        this.container = this.element.querySelector('[name="item-container"]');
-        this.editButton = this.element.querySelector('[name="edit-button"]');
+        this.image = this.element.querySelector('[name="image"]');
+        this.imageEmpty = this.element.querySelector('[name="image-empty"]');
+        this.description = this.element.querySelector('[name="description"]');
+        this.publication = this.element.querySelector('[name="publication"]');
         this.draftButton = this.element.querySelector('[name="draft-button"]');
-        this.deleteButton = this.element.querySelector('[name="delete-button"]');
 
-        this.baseItem = new PromoItem(registry);
-        this.baseItem.update(data);
-        this.container.appendChild(this.baseItem.element);
-
-        this.editButton.onclick = () => { this.bus.emit(PromoEvents.Request.Edit, this.data); };
-        this.draftButton.onclick = () => { this.bus.emit(PromoEvents.Request.Draft, this.data); };
-        this.deleteButton.onclick = () => { this.bus.emit(PromoEvents.Request.Remove, this.data); };
-
-        this.update(data);
+        this.element.querySelector('[name="edit-button"]').onclick = () => bus.emit(PromoEvents.Request.Edit, this.data);
+        this.draftButton.onclick = () => bus.emit(PromoEvents.Request.ToggleDraft, this.data);
+        this.element.querySelector('[name="delete-button"]').onclick = () => bus.emit(PromoEvents.Request.Remove, this.data);
     }
 
     update(data) {
         this.data = data;
-        this.baseItem.update(data);
-        this.setDraftButtonSelect(data.isDraft);
-    }
+        this.description.innerHTML = data.text;
+        this.image.classList.toggle('hidden', !data.imageUrl);
+        this.imageEmpty.classList.toggle('hidden', Boolean(data.imageUrl));
+        if (data.imageUrl)
+            this.image.src = data.imageUrl;
+        else
+            this.image.removeAttribute('src');
 
-    setDraftButtonSelect(select) {
-        if (select) {
-            this.draftButton.title = 'Опубликовать'
-            this.draftButton.classList.add('text-primary-500', 'dark:text-primary-500');
-        } else {
-            this.draftButton.title = 'Сделать черновиком'
-            this.draftButton.classList.remove('text-primary-500', 'dark:text-primary-500');
-        }
-    }
-
-    setButtonsEnabled(enaled) {
-        this.editButton.enaled = enaled;
-        this.draftButton.enaled = enaled;
-        this.deleteButton.enabled = enaled;
+        this.publication.textContent = data.isDraft ? 'Черновик' : 'Опубликована';
+        this.draftButton.title = data.isDraft ? 'Опубликовать' : 'В черновики';
+        this.draftButton.setAttribute('aria-label', this.draftButton.title);
+        this.draftButton.classList.toggle('text-primary-500', data.isDraft);
+        this.draftButton.classList.toggle('dark:text-primary-500', data.isDraft);
     }
 }

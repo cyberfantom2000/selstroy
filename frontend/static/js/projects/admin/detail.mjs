@@ -26,11 +26,9 @@ export class AdminProjectDetail {
         this.removeButton.onclick = () => { if (this.removeClicked) this.removeClicked(); };
 
         this.imageClicked = null;
-        this.imageAddClicked = null;
         this.imageEditClicked = null;
         this.imageRemoveClicked = null;
         this.imagesContainer.imageClicked = (url) => { if (this.imageClicked) this.imageClicked(url); };
-        this.imagesContainer.imageAddClicked = () => { if (this.imageAddClicked) this.imageAddClicked(); };
         this.imagesContainer.imageEditClicked = (imgData) => { if (this.imageEditClicked) this.imageEditClicked(imgData); };
         this.imagesContainer.imageRemoveClicked = (imgData) => { if (this.imageRemoveClicked) this.imageRemoveClicked(imgData); };
     }

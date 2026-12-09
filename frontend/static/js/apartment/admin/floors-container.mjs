@@ -6,6 +6,7 @@ export class AdminApartmentFloorsContainer {
     constructor({element, registry}) {
         this.registry = registry;
         this.container = element.querySelector('[name="items-container"]');
+        this.empty = element.querySelector('[name="empty"]');
         this.addButton = element.querySelector('[name="add-button"]');
         this.items = new Map()
 
@@ -17,6 +18,7 @@ export class AdminApartmentFloorsContainer {
     }
 
     update(floors) {
+        this.empty.classList.toggle('hidden', floors.length > 0);
         const newIds = new Set(floors.map(i => i.id));
         for (const id of this.items.keys()) {
             if (!newIds.has(id))

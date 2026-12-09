@@ -22,6 +22,32 @@
 }
 
 @layer components {
+  [name="details-container"] .project-description-card {
+    @apply rounded-xl bg-gray-100 p-3 dark:bg-gray-800;
+  }
+
+  [name="details-container"] .description-actions {
+    /* Center the 44px buttons on the first 24px line of the title. */
+    @apply -my-2.5;
+  }
+
+  .project-panel-heading {
+    @apply text-lg font-medium;
+  }
+
+  .project-panel-heading,
+  .layout-card-heading {
+    text-box: trim-start cap alphabetic;
+    padding-block-start: 1.5px;
+  }
+
+  @supports not (text-box: trim-start cap alphabetic) {
+    .project-panel-heading,
+    .layout-card-heading {
+      margin-top: -0.4em;
+    }
+  }
+
   .admin-input {
     @apply min-h-11 w-full min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 text-gray-800 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200;
   }

@@ -27,19 +27,22 @@ export class FormModal extends ModalWithTwoButtons {
         }
 
         bus.on(EditorEvents.State, ({editor, busy}) => {
-            if (editor === this.element.id) {
-                this.busy = busy;
-                this.element.setAttribute('aria-busy', String(busy));
-                this.fields.disabled = busy;
-                this.submitButton.disabled = busy;
-                this.rejectButton.disabled = busy;
-                this.closeButton.disabled = busy;
-            }
+            if (editor === this.element.id)
+                this.setBusy(busy);
         });
         bus.on(EditorEvents.Saved, editor => {
             if (editor === this.element.id)
                 this.hide();
         });
+    }
+
+    setBusy(busy) {
+        this.busy = busy;
+        this.element.setAttribute('aria-busy', String(busy));
+        this.fields.disabled = busy;
+        this.submitButton.disabled = busy;
+        this.rejectButton.disabled = busy;
+        this.closeButton.disabled = busy;
     }
 
     open(payload) {

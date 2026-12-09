@@ -3,30 +3,12 @@
         <div class="flex min-w-0 flex-col gap-2">
             <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                 <time name="date"></time>
-                <span name="status" class="hidden rounded-lg bg-gray-200 dark:bg-gray-800 px-2 py-1"></span>
             </div>
             <h2 name="title" class="min-w-0 break-words text-3xl font-medium text-gray-800 dark:text-gray-300"></h2>
         </div>
         <div name="text" class="news-content min-w-0 overflow-x-auto whitespace-pre-line text-gray-800 dark:text-gray-400"></div>
         <div name="carousel" class="hidden h-[240px] w-full min-w-0 sm:h-[360px] lg:h-[440px]">
             {% include 'components/carousel.html' %}
-        </div>
-        <div name="actions" class="hidden flex flex-row justify-end gap-2">
-            <button type="button" name="edit-button" data-news-action title="Изменить" aria-label="Изменить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95 disabled:opacity-50">
-                <svg class="h-5 w-5" aria-hidden="true">
-                    <use href="/static/svg/edit.svg#icon"></use>
-                </svg>
-            </button>
-            <button type="button" name="draft-button" data-news-action title="Сделать черновиком" aria-label="Сделать черновиком" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95 disabled:opacity-50">
-                <svg class="h-5 w-5" aria-hidden="true">
-                    <use href="/static/svg/eye-blocked.svg#icon"></use>
-                </svg>
-            </button>
-            <button type="button" name="delete-button" data-news-action title="Удалить" aria-label="Удалить" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 active:scale-95 disabled:opacity-50">
-                <svg class="h-5 w-5" aria-hidden="true">
-                    <use href="/static/svg/trash.svg#icon"></use>
-                </svg>
-            </button>
         </div>
     </article>
 </template>

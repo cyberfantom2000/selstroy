@@ -12,11 +12,6 @@ export class NewsList {
         this.empty = element.querySelector('[name="news-empty"]');
 
         this.bus.on(NewsEvents.Update, posts => this.update(posts));
-        this.bus.on(NewsEvents.State, ({busy}) => {
-            this.element.setAttribute('aria-busy', String(busy));
-            for (const button of this.element.querySelectorAll('[data-news-action]'))
-                button.disabled = busy;
-        });
     }
 
     createItem() {

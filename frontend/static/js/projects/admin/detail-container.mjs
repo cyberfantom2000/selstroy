@@ -13,7 +13,6 @@ export class AdminProjectDetailsContainer {
         this.detailEditClicked = null;
         this.detailRemoveClicked = null;
         this.detailImageClicked = null;
-        this.detailImageAddClicked = null;
         this.detailImageEditClicked = null;
         this.detailImageRemoveClicked = null;
 
@@ -43,7 +42,6 @@ export class AdminProjectDetailsContainer {
         detail.editClicked = () => { if (this.detailEditClicked) this.detailEditClicked(detail.data); };
         detail.removeClicked = () => { if (this.detailRemoveClicked) this.detailRemoveClicked(detail.data); };
         detail.imageClicked = (url) => { if (this.detailImageClicked) this.detailImageClicked(url); };
-        detail.imageAddClicked = () => { if (this.detailImageAddClicked) this.detailImageAddClicked(detail.data); };
         detail.imageEditClicked = (imgData) => { if (this.detailImageEditClicked) this.detailImageEditClicked(detail.data, imgData); };
         detail.imageRemoveClicked = (imgData) => { if (this.detailImageRemoveClicked) this.detailImageRemoveClicked(detail.data, imgData); };
         return detail;

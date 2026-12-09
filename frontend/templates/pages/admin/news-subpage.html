@@ -1,17 +1,36 @@
-<section id="news-subpage" class="hidden w-full min-w-0 p-4">
-    <div class="flex justify-start">
-        <button name="create-button" type="button" data-news-action aria-label="Создать новость" class="flex items-center justify-center py-2 text-gray-500 dark:text-gray-400 hover:text-primary-500 disabled:opacity-50">
-            <svg class="h-8 w-8" aria-hidden="true">
-                <use href="/static/svg/plus.svg#icon"></use>
-            </svg>
-            <span>Создать</span>
-        </button>
-    </div>
-    <p name="news-empty" role="status" class="hidden text-gray-600 dark:text-gray-400">Новостей пока нет.</p>
-    <div name="news-list" class="flex min-w-0 flex-col gap-4"></div>
+{% from 'components/admin-actions.html' import action, create_button %}
+
+<section id="news-subpage" aria-label="Новости" class="hidden w-full min-w-0 p-4 text-gray-800 dark:text-gray-200">
+    {{ create_button('create-news-button', 'Создать новость') }}
+    <p name="news-empty" role="status" class="hidden text-sm text-gray-600 dark:text-gray-400">Новостей пока нет.</p>
+    <div name="news-list" class="flex min-w-0 flex-col gap-6"></div>
 </section>
 
-{% include 'components/templates/news-item.html' %}
+<template id="news-item-template">
+    <article class="min-w-0 rounded-3xl bg-gray-240 p-3 dark:bg-gray-840 sm:p-4">
+        <header class="mb-2 flex flex-wrap items-center justify-end gap-2">
+            <time name="date" class="mr-auto text-sm text-gray-600 dark:text-gray-400"></time>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <span name="status" class="rounded-lg bg-gray-300 p-2 text-sm text-gray-600 dark:bg-gray-700 dark:text-gray-300"></span>
+                <div name="actions" role="group" aria-label="Действия с новостью" class="flex gap-1">
+                    {{ action('edit-button', 'Редактировать новость', 'edit') }}
+                    {{ action('draft-button', 'В черновики', 'eye-blocked') }}
+                    {{ action('delete-button', 'Удалить новость', 'trash') }}
+                </div>
+            </div>
+        </header>
+        <div class="grid min-w-0 items-start gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div name="carousel" class="peer hidden aspect-square w-full min-w-0">
+                {% include 'components/carousel.html' %}
+            </div>
+            <div class="min-w-0 space-y-2 md:peer-[.hidden]:col-span-full">
+                <h2 name="title" class="project-panel-heading break-words"></h2>
+                <div name="text" class="news-content min-w-0 overflow-x-auto whitespace-pre-line [&>:first-child]:mt-0 [&>:last-child]:mb-0"></div>
+            </div>
+        </div>
+    </article>
+</template>
+
 {% include 'components/templates/carousel.html' %}
 {% include 'components/templates/gallery-preview.html' %}
 {% include 'components/news-editor.html' %}

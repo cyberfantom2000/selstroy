@@ -3,7 +3,7 @@ import { normalizeFile, normalizeImages, denormalize } from "./common.mjs";
 
 
 function normalizeGalleryItem(data) {
-    return {id: data.id, image: normalizeFile(data.image)};
+    return {id: data.id, image: data.image ? normalizeFile(data.image) : null};
 }
 
 
@@ -60,6 +60,7 @@ export class GalleryStore {
             const reply = normalizeGalleryItem(await this.api.createItem(denormalizeGalleryItem(data)));
             this.items = [reply, ...this.items];
             this.bus.emit(GalleryEvents.Update, this.items);
+            return reply;
         } catch(err) {
             this.bus.emit(GalleryEvents.Error, ModelErrorType.Create, err.toString());
             console.log(err);
@@ -70,8 +71,12 @@ export class GalleryStore {
         try {
             const reply = normalizeGalleryItem(await this.api.updateItem(denormalizeGalleryItem(data)));
             const index = this.items.findIndex(el => reply.id === el.id);
-            this.items[index] = reply;
+            if (index >= 0)
+                this.items[index] = reply;
+            else
+                this.items.unshift(reply);
             this.bus.emit(GalleryEvents.Update, this.items);
+            return reply;
         } catch(err) {
             this.bus.emit(GalleryEvents.Error, ModelErrorType.Update, err.toString());
             console.log(err);

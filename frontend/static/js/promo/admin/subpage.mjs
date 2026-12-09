@@ -10,6 +10,7 @@ export class AdminPromoSubpage extends Page {
         this.registry = registry;
         this.bus = bus;
         this.items = new Map();
+        this.empty = this.pageContainer.querySelector('[name="empty"]');
 
         this.createButton = this.registry.get('create-promo-button');
         this.createButton.onclick = () => this.bus.emit(PromoEvents.Request.Create);
@@ -19,6 +20,7 @@ export class AdminPromoSubpage extends Page {
     }
 
     promosChanged(promos) {
+        this.empty.classList.toggle('hidden', promos.length > 0);
         const newIds = new Set(promos.map(i => i.id));
         for (const [id, item] of this.items.entries()) {
             if (!newIds.has(id)) {
@@ -29,11 +31,17 @@ export class AdminPromoSubpage extends Page {
 
         for (const data of promos) {
             if (!this.items.has(data.id)) {
-                const item = new AdminPromoItem({data: data, registry: this.registry, bus: this.bus});
+                const item = new AdminPromoItem({registry: this.registry, bus: this.bus});
                 this.items.set(data.id, item);
                 this.pushItemToFront(item.element);
             }
             this.items.get(data.id).update(data);
         }
+    }
+
+    clear() {
+        super.clear();
+        this.items.clear();
+        this.empty.classList.add('hidden');
     }
 }

@@ -51,6 +51,8 @@ export class GalleryContainer {
         this.items = [];
 
         for (const data of galleryItems) {
+            if (!data.image) continue;
+
             const item = new GalleryItem(this.registry);
             item.clicked = () => this.sendOpenRequest(item);
             this.itemsContainer.prepend(item.element);

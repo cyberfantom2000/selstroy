@@ -1,44 +1,39 @@
-<div id="news-editor" role="dialog" aria-modal="true" aria-labelledby="news-editor-title" class="fixed inset-0 z-50 hidden">
-    <div name="background" class="absolute inset-0 bg-black/50"></div>
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-2 sm:p-4">
-        <div class="pointer-events-auto relative flex max-h-full w-full max-w-3xl flex-col rounded-3xl bg-gray-200 shadow-xl dark:bg-gray-800">
-            <h2 id="news-editor-title" class="shrink-0 px-4 pt-4 text-xl font-semibold text-gray-800 dark:text-gray-200">Создать новость</h2>
-            <form name="news-form" class="min-h-0 overflow-y-auto p-4">
-                <fieldset class="flex min-w-0 flex-col gap-4 disabled:opacity-60">
-                    <label class="flex min-w-0 flex-col gap-1 text-gray-800 dark:text-gray-300">
-                        <span>Заголовок *</span>
-                        <input name="title" type="text" required class="min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700">
-                    </label>
-                    <label class="flex min-w-0 flex-col gap-1 text-gray-800 dark:text-gray-300">
-                        <span>Текст с HTML-разметкой *</span>
-                        <textarea name="text" required rows="6" class="min-h-40 w-full min-w-0 resize-y rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700"></textarea>
-                    </label>
-                    <label class="flex min-h-11 items-center gap-3 text-gray-800 dark:text-gray-300">
-                        <input name="is-draft" type="checkbox" class="h-5 w-5">
-                        <span>Черновик — не показывать на сайте</span>
-                    </label>
-                    <div name="photo-picker" class="flex min-w-0 flex-col gap-3">
-                        <h3 class="font-semibold text-gray-800 dark:text-gray-300">Фотографии и их порядок</h3>
-                        <p name="selected-empty" class="text-sm text-gray-600 dark:text-gray-400">Фотографии не выбраны. Новость можно сохранить без них.</p>
-                        <div name="selected-images" class="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3"></div>
-                        {% include 'components/image-library.html' %}
-                    </div>
-                </fieldset>
-            </form>
-            <div class="flex shrink-0 justify-end gap-3 px-4 pb-4">
-                <button name="reject-button" type="button" class="min-h-11 rounded-xl bg-gray-300 px-4 py-2 text-gray-800 hover:bg-gray-350 dark:bg-gray-600 dark:text-gray-200 dark:hover:bg-gray-500 disabled:opacity-50">Отменить</button>
-                <button name="submit-button" type="button" class="min-h-11 rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Сохранить</button>
-            </div>
-        </div>
-    </div>
-</div>
+{% from 'components/form-modal.html' import editor %}
+
+{% call editor('news-editor', 'Создать новость') %}
+    <section class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <label class="flex min-w-0 flex-col gap-2">
+            <span class="project-panel-heading">Заголовок *</span>
+            <input name="title" type="text" required class="admin-input">
+        </label>
+        <label class="flex min-w-0 flex-col gap-2">
+            <span class="project-panel-heading">Текст новости *</span>
+            <textarea name="text" required rows="6" aria-describedby="news-text-help" class="admin-input resize-y"></textarea>
+        </label>
+        <p id="news-text-help" class="text-sm text-gray-600 dark:text-gray-400">Для оформления текста можно использовать HTML и классы Tailwind.</p>
+    </section>
+    <section name="photo-picker" class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <h3 class="project-panel-heading">Фотографии и их порядок</h3>
+        <p name="selected-empty" class="text-sm text-gray-600 dark:text-gray-400">Фотографии не выбраны. Новость можно сохранить без них.</p>
+        <div name="selected-images" class="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3"></div>
+        {% include 'components/image-library.html' %}
+    </section>
+    <section class="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
+        <h3 class="project-panel-heading">Публикация</h3>
+        <label class="flex items-center gap-2">
+            <input name="is-draft" type="checkbox" aria-describedby="news-draft-help">
+            <span>Черновик</span>
+        </label>
+        <p id="news-draft-help" class="text-sm text-gray-600 dark:text-gray-400">Черновик виден только в админке.</p>
+    </section>
+{% endcall %}
 
 <template id="news-selected-image-template">
     <div class="flex min-w-0 flex-col gap-1 rounded-xl bg-gray-300 p-2 dark:bg-gray-700">
         <img alt="" class="aspect-square w-full rounded-lg object-cover">
         <span name="position" class="text-center text-sm text-gray-800 dark:text-gray-300"></span>
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center">
-            <div class="col-start-2 flex gap-1">
+        <div class="flex items-center justify-between">
+            <div class="flex gap-1">
                 <button name="previous" type="button" aria-label="Переместить раньше" class="min-h-11 w-8 shrink-0 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">←</button>
                 <button name="next" type="button" aria-label="Переместить позже" class="min-h-11 w-8 shrink-0 rounded-lg text-gray-800 hover:bg-gray-350 dark:text-gray-200 dark:hover:bg-gray-600 disabled:opacity-30">→</button>
             </div>
