@@ -153,6 +153,19 @@ async def test_apartments_cost_filters_exclude_sold_out(searcher: Searcher):
 
 
 @pytest.mark.asyncio
+async def test_price_range_requires_one_available_unit_in_range(searcher: Searcher):
+    project = make_project()
+    outside = attach_project(make_apartment(ApartmentType.TWO_ROOM, costs=(4_000_000, 8_000_000)), project)
+    exact = attach_project(make_apartment(ApartmentType.STUDIO, costs=(0, 6_000_000)), project)
+    sold_out = attach_project(make_apartment(ApartmentType.ONE_ROOM), project)
+    searcher.apartment_manager.get.return_value = [outside, sold_out, exact]
+
+    assert await searcher.apartments(None, ApartmentFilters(cost_min=5_000_000, cost_max=7_000_000)) == [exact]
+    assert await searcher.apartments(None, ApartmentFilters(cost_min=6_000_000, cost_max=6_000_000)) == [exact]
+    assert await searcher.apartments(None, ApartmentFilters(cost_max=0)) == [exact]
+
+
+@pytest.mark.asyncio
 async def test_apartments_release_sale_and_square_filters(searcher: Searcher):
     first_project = make_project(release_date='2026', sale_status='open')
     second_project = make_project(release_date='2025', sale_status='sold')

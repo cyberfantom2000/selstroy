@@ -80,15 +80,14 @@ class Searcher:
             if filters.square_max is not None and apartment.square > filters.square_max:
                 continue
 
-            costs = [item.cost for item in (apartment.items or [])]
-            if costs:
-                if filters.cost_min is not None and max(costs) < filters.cost_min:
+            if has_cost_filter:
+                matching_price = any(
+                    (filters.cost_min is None or item.cost >= filters.cost_min)
+                    and (filters.cost_max is None or item.cost <= filters.cost_max)
+                    for item in (apartment.items or [])
+                )
+                if not matching_price:
                     continue
-
-                if filters.cost_max is not None and min(costs) > filters.cost_max:
-                    continue
-            elif has_cost_filter:
-                continue
 
             result.append(apartment)
 
