@@ -3,6 +3,7 @@ import hashlib
 from uuid import UUID
 from datetime import datetime, UTC, timedelta
 from pydantic import BaseModel
+from jose import JWTError
 
 from common import settings
 from ..repository.models.common import User, UserCreate
@@ -98,10 +99,10 @@ class AuthSystem:
 
         await self._reset_attempts(username)
 
-        code = self.token_manager.generate_simple_token()
+        code = self.token_manager.create_simple_token()
         code_data = CodeData(user_id=user.id, privilege=user.privilege, challenge=code_challenge, state=state)
         topic = AUTH_CODE_TEMPLATE.format(code)
-        await self.redis.add_dict(topic=topic, data=code_data.model_dump(), ttl_secs=settings.code_ttl_secs)
+        await self.redis.add_dict(topic=topic, data=code_data.model_dump(mode='json'), ttl_secs=settings.code_ttl_secs)
 
         return code, state
 
@@ -127,13 +128,13 @@ class AuthSystem:
         if not code_data or code_data.state != state:
             raise InvalidCode()
 
-        if not await self.redis.set_unique(topic=f'{topic}:used', value=True, ttl_secs=settings.code_ttl_secs):
+        if not await self.redis.set_unique(topic=f'{topic}:used', value=1, ttl_secs=settings.code_ttl_secs):
             raise CodeAlreadyUsed()
 
         if not self._verify_pkce(code_verifier, code_data.challenge):
             raise PkceFailed()
 
-        await self.redis.add_dict(topic=topic, data=code_data.model_dump(), ttl_secs=settings.code_ttl_secs)
+        await self.redis.add_dict(topic=topic, data=code_data.model_dump(mode='json'), ttl_secs=settings.code_ttl_secs)
 
         token_family = self._create_token_family(str(code_data.user_id), code_data.privilege)
 
@@ -246,8 +247,13 @@ class AuthSystem:
 
         :raises UserNotFound: if user not found by token payload
         """
-        payload = self.token_manager.decode(token)
-        user = await self.repo.get_user(session, uid=UUID(payload.sub))
+        try:
+            payload = self.token_manager.decode(token)
+            uid = UUID(payload.sub)
+        except (JWTError, ValueError, TypeError) as error:
+            raise CouldNotValidateCredentials() from error
+
+        user = await self.repo.get_user(session, uid=uid)
         if not user:
             raise UserNotFound()
         return user

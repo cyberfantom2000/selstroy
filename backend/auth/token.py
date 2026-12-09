@@ -19,7 +19,7 @@ class TokenConfig:
 @dataclass
 class TokenPayload:
     sub: str
-    ext: datetime
+    exp: int
     extra: dict = None
 
 
@@ -40,8 +40,8 @@ class TokenManager:
         :return: access token string
         """
         expire = datetime.now(timezone.utc) + timedelta(minutes=self.config.access_ttl_minutes)
-        payload = TokenPayload(sub=user_id, ext=expire, extra=data)
-        return jwt.encode(self._serialize_payload(payload), self.secrets.key, algorithm=self.secrets.algorithm)
+        claims = {**(data or {}), 'sub': user_id, 'exp': expire}
+        return jwt.encode(claims, self.secrets.key, algorithm=self.secrets.algorithm)
 
     @staticmethod
     def create_simple_token() -> str:
@@ -53,19 +53,6 @@ class TokenManager:
         :param token: token string
         :return: TokenPayload
         """
-        data = jwt.decode(token, self.secrets.key, algorithms=[self.secrets.algorithm])
-        return self._deserialize_payload(data)
-
-    @staticmethod
-    def _serialize_payload(payload: TokenPayload) -> dict:
-        data = {'sub': payload.sub, 'ext': payload.ext}
-        data.update(payload.extra)
-        return data
-
-    @staticmethod
-    def _deserialize_payload(data: dict) -> TokenPayload:
-        payload = TokenPayload(sub=data['sub'], ext=data['ext'])
-        data.pop('sub')
-        data.pop('ext')
-        payload.extra = data
-        return payload
+        data = jwt.decode(token, self.secrets.key, algorithms=[self.secrets.algorithm],
+                          options={'require_exp': True, 'require_sub': True})
+        return TokenPayload(sub=data.pop('sub'), exp=data.pop('exp'), extra=data)

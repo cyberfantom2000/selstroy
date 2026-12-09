@@ -10,7 +10,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from common import settings, get_logger, DatabaseDSN
 
 from .api import create_model_router, ModelCollection, FileRouter, AuthRouter, FeedbackRouter, SearchRouter, SiteSettingsRouter
-from .api.middlewares import HttpExceptionMapper, DatabaseSessionMiddleware, OAuthMiddleware
+from .api.middlewares import HttpExceptionMapper, DatabaseSessionMiddleware, OAuthMiddleware, OAuthRoutes
 from .api.openapi import custom_openapi
 from .auth import AuthSystem, Hasher, TokenManager, AuthSecrets, TokenConfig
 from .auth.secrets import SECRET_KEY
@@ -84,6 +84,7 @@ def register(app, lifespan) -> None:
                 ]
 
     routers = [create_model_router(manager, collection, **kwargs) for manager, collection, kwargs in elements]
+    public_queries = {router.router.prefix + '/query' for router in routers}
     routers.append(SiteSettingsRouter(SiteSettingsManager(repo), prefix='/api/settings', tags=['Site Settings']))
 
     smtp = SmtpClient()
@@ -129,24 +130,23 @@ def register(app, lifespan) -> None:
 
     db_allowed_routes = [router.router.prefix for router in routers]
     db_allowed_routes.extend(['/projects/', '/apartments/'])
+    oauth_routes = None
+    if settings.with_auth:
+        public_routers = (feedback_router, auth_router, search_router)
+        prefixes = [router.router.prefix for router in routers if router not in public_routers]
+        oauth_routes = OAuthRoutes(prefixes, public_queries)
+        log.info('adding oauth middleware')
+        app.add_middleware(OAuthMiddleware, auth_system=auth_system, routes=oauth_routes)
+
+    # Starlette runs the last registered middleware first.
     log.info('adding session middleware')
     app.add_middleware(DatabaseSessionMiddleware, session=async_session, allowed_routes=db_allowed_routes)
-
-    exclude_auth_routes = []
-    if settings.with_auth:
-        allowed_methods = ['post', 'put', 'patch', 'delete']
-        skip_routers = [feedback_router, auth_router, search_router]
-        oauth_allowed_routes = {router.router.prefix: allowed_methods for router in routers if router not in skip_routers}
-        log.info('adding oauth middleware')
-        app.add_middleware(OAuthMiddleware, auth_system=auth_system, allowed_routes=oauth_allowed_routes)
-        for el in skip_routers:
-            exclude_auth_routes.extend([route.path for route in el.router.routes])
 
     log.info('creating http exception mapper')
     _ = HttpExceptionMapper(app)
 
     log.info('customize openapi schema')
-    app.openapi = custom_openapi(app, exclude_auth_routes)
+    app.openapi = custom_openapi(app, oauth_routes)
 
     log.info('creating scheduler')
     scheduler = AsyncIOScheduler()

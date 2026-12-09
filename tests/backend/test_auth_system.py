@@ -191,7 +191,7 @@ async def test_authorize_successfully(auth_system: AuthSystem):
     """
     auth_system.redis.get_dict.return_value = None
     auth_system.hasher.verify.return_value = True
-    auth_system.token_manager.generate_simple_tolen.return_value = str(uuid4())
+    auth_system.token_manager.create_simple_token.return_value = str(uuid4())
     user = User(login='Username', password_hash=str(uuid4()))
     auth_system.repo.get_user.return_value = user
 
@@ -200,7 +200,7 @@ async def test_authorize_successfully(auth_system: AuthSystem):
     assert code
     assert state == 'state'
     auth_system.redis.delete_dict.assert_awaited_once_with(topic=LOGIN_BLOCKS_TEMPLATE.format('Username'))
-    expected_data = {'user_id': user.id, 'privilege': user.privilege.name, 'challenge': 'code_challenge', 'state': 'state'}
+    expected_data = {'user_id': str(user.id), 'privilege': user.privilege.name, 'challenge': 'code_challenge', 'state': 'state'}
     topic = AUTH_CODE_TEMPLATE.format(code)
     auth_system.redis.add_dict.assert_awaited_once_with(topic=topic, data=expected_data, ttl_secs=settings.code_ttl_secs)
 

@@ -75,14 +75,14 @@ class AuthRouter:
         """ Request token family """
         token_family = await self.auth_system.token(request.state.db_session,
                                                     code=data.code,
-                                                    code_verifier=data.code_verifier,
+                                                      code_verifier=data.verifier,
                                                     state=data.state)
 
         self._add_refresh_cookie(token_family.refresh, response)
         self._add_csrf_cookie(token_family.csrf, response)
 
         return TokenResponse(token_type=self.auth_type,
-                             access_token=token_family.access_token,
+                             access_token=token_family.access,
                              expires_in=token_family.access_expires_in_secs)
 
     async def refresh(self, request: Request, response: Response):
@@ -101,7 +101,7 @@ class AuthRouter:
         self._add_csrf_cookie(token_family.csrf, response)
 
         return TokenResponse(token_type=self.auth_type,
-                             access_token=token_family.access_token,
+                             access_token=token_family.access,
                              expires_in=token_family.access_expires_in_secs)
 
     async def revoke(self, request: Request, data: RevokeRequest, response: Response):

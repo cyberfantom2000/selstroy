@@ -1,9 +1,10 @@
 from fastapi.openapi.utils import get_openapi
 
 from common import settings
+from .middlewares.oauth import OAuthRoutes
 
 
-def custom_openapi(app, exclude_auth_routes: list[str]):
+def custom_openapi(app, oauth_routes: OAuthRoutes | None):
     """ Customized openapi scheme """
     def generator() -> dict:
         if app.openapi_schema:
@@ -14,7 +15,7 @@ def custom_openapi(app, exclude_auth_routes: list[str]):
                                      description=settings.api_description,
                                      routes=app.routes)
 
-        if settings.with_auth:
+        if oauth_routes is not None:
             openapi_schema['components']['securitySchemes'] = {
                 'BearerAuth': {
                     'type': 'http',
@@ -25,10 +26,9 @@ def custom_openapi(app, exclude_auth_routes: list[str]):
             }
 
             for path, methods in openapi_schema['paths'].items():
-                if path not in exclude_auth_routes and path.startswith('/api/'):
-                    for method, method_descr in methods.items():
-                        if method.upper() in ['POST', 'PUT', 'PATCH', 'DELETE']:
-                            method_descr['security'] = [{'BearerAuth': []}]
+                for method, operation in methods.items():
+                    if oauth_routes.requires_token(path, method):
+                        operation['security'] = [{'BearerAuth': []}]
 
         return openapi_schema
 

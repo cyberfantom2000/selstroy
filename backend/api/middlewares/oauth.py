@@ -1,36 +1,44 @@
+from fastapi import Request, status
+from starlette._utils import get_route_path
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from fastapi import Request, HTTPException, status
+from starlette.responses import JSONResponse
+
+from ...auth.exceptions import CouldNotValidateCredentials, UserNotFound
+
+
+class OAuthRoutes:
+    """Write operations requiring a bearer token, shared with OpenAPI."""
+    def __init__(self, prefixes, public_queries):
+        self.prefixes = set(prefixes)
+        self.public_queries = set(public_queries)
+
+    def requires_token(self, path: str, method: str) -> bool:
+        path = path.rstrip('/')
+        method = method.upper()
+        if method not in {'POST', 'PUT', 'PATCH', 'DELETE'}:
+            return False
+        if method == 'POST' and path in self.public_queries:
+            return False
+        return any(path == prefix or path.startswith(prefix + '/') for prefix in self.prefixes)
 
 
 class OAuthMiddleware(BaseHTTPMiddleware):
-    """ Middleware for oauth handling.
-    While dispatching a request, it waits for an open DB session in the request.state.db_session
-    """
-    def __init__(self, app, auth_system, allowed_routes: dict = None):
-        """ Initializer
-        :param app: fastapi application
-        :param allowed_routes: handled routes
-        """
-        BaseHTTPMiddleware.__init__(self, app)
+    def __init__(self, app, auth_system, routes: OAuthRoutes):
+        super().__init__(app)
         self.auth_system = auth_system
-        self.routes = allowed_routes if allowed_routes is not None else []
+        self.routes = routes
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
-        """ Route handler. If request path in routes then extract user from token payload """
-        for route, methods in self.routes.items():
-            if request.url.path.startswith(route) and request.method.lower() in methods:
-                auth = request.headers.get('authorization')
-                if not auth:
-                    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-
-                scheme, _, token = auth.partition(' ')
-
+        if self.routes.requires_token(get_route_path(request.scope), request.method):
+            scheme, _, token = request.headers.get('Authorization', '').partition(' ')
+            try:
                 if scheme.lower() != 'bearer' or not token:
-                    raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid authorization header')
-
-                request.state.user = await self.auth_system.get_user_by_token(request.state.db_session, token)
-                return await call_next(request)
-            else:
-                return await call_next(request)
-
+                    raise CouldNotValidateCredentials()
+                request.state.user = await self.auth_system.user_by_token(request.state.db_session, token)
+            except (CouldNotValidateCredentials, UserNotFound):
+                return JSONResponse(
+                    {'detail': 'Invalid or missing bearer token'},
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    headers={'WWW-Authenticate': 'Bearer'},
+                )
         return await call_next(request)
