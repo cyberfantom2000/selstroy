@@ -1,65 +1,75 @@
 from ..exceptions import BackendException
 
 
-class InvalidCredentials(BackendException):
+class AuthException(BackendException):
+    """Base exception for authentication and authorization."""
+
+    def __init__(self, message: str | None = None, *, public_message: str = 'Internal Server Error'):
+        self.public_message = public_message
+        super().__init__(public_message if message is None else message)
+
+
+class InvalidCredentials(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Invalid username or password')
+        super().__init__(public_message='Invalid username or password')
 
 
-class InvalidCode(BackendException):
+class InvalidCode(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Invalid code')
+        super().__init__(message='Invalid code', public_message='Invalid authorization code')
 
 
-class CodeAlreadyUsed(BackendException):
+class CodeAlreadyUsed(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Code already used')
+        super().__init__(message='Code already used', public_message='Invalid authorization code')
 
 
-class PkceFailed(BackendException):
+class PkceFailed(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'PKCE failed')
+        super().__init__(message='PKCE failed', public_message='Invalid authorization code')
 
 
-class RefreshUnknownToken(BackendException):
+class RefreshUnknownToken(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Refresh token unknown')
+        super().__init__(message='Refresh token unknown', public_message='Invalid session')
 
 
-class RefreshReuseDetected(BackendException):
+class RefreshReuseDetected(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Reuse refresh token detected')
+        super().__init__(message='Reuse refresh token detected', public_message='Invalid session')
 
 
-class RefreshTokenExpired(BackendException):
+class RefreshTokenExpired(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Refresh token expired')
+        super().__init__(message='Refresh token expired', public_message='Invalid session')
 
 
-class CsrfFailed(BackendException):
+class CsrfFailed(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'CSRF failed')
+        super().__init__(message='CSRF failed', public_message='Invalid CSRF token')
 
 
-class CouldNotValidateCredentials(BackendException):
+class CouldNotValidateCredentials(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Could not validate credentials')
+        super().__init__('Could not validate credentials')
 
 
-class RegistrationError(BackendException):
+class RegistrationError(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Invalid login or password')
+        super().__init__('Invalid login or password')
 
 
-class LoginAlreadyUsed(BackendException):
+class LoginAlreadyUsed(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'Login already used')
+        super().__init__('Login already used')
 
 
-class TooManyAttempts(BackendException):
-    def __init__(self, date):
-        BackendException.__init__(self, f'Too many attempts. You are blocked until {date}')
+class TooManyAttempts(AuthException):
+    def __init__(self, blocked_until):
+        self.blocked_until = blocked_until
+        super().__init__(message='Too many attempts', public_message='Too many login attempts')
 
-class UserNotFound(BackendException):
+
+class UserNotFound(AuthException):
     def __init__(self):
-        BackendException.__init__(self, 'User not found')
+        super().__init__('User not found')

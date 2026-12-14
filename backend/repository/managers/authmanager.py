@@ -1,5 +1,6 @@
-import uuid
 from uuid import UUID
+from sqlalchemy import update
+from sqlmodel import select
 from sqlmodel import SQLModel
 
 from ..models.auth import RefreshToken
@@ -45,15 +46,36 @@ class AuthModelManager:
         items = await self.token_manager.get(session=session, filters={'token': token})
         return items[0] if items else None
 
-    async def get_user_tokens_for_update(self, session, user_id: uuid.UUID) -> list[SQLModel]:
-        return await self.token_manager.get_for_update(session=session, filters={'user_id': user_id})
-
     async def get_token_for_update(self, session, token: str) -> SQLModel | None:
+        """Load a refresh token and its user under the caller's transaction.
+        Lock the user before the token to serialize rotation and revocation for that user.
+
+        :param session: Open database session with an active transaction
+        :param token: Refresh token to look up
+        :return: The refresh token with its user loaded, or None if no token was found
+        """
+        lock_user = select(User.id).join(RefreshToken).where(RefreshToken.token == token).with_for_update(of=User)
+        if (await session.exec(lock_user)).first() is None:
+            return None
+
         items = await self.token_manager.get_for_update(session=session, filters={'token': token}, relationships=[RefreshToken.user])
         return items[0] if items else None
 
+    async def revoke_user_tokens(self, session, user_id: UUID) -> None:
+        """Mark all refresh tokens for the user as revoked within the caller's transaction.
+
+        :param session: Open database session holding the user's lock
+        :param user_id: ID of the user whose refresh tokens are being revoked
+        """
+        statement = update(RefreshToken).where(RefreshToken.user_id == user_id, RefreshToken.revoked.is_(False))
+        await session.exec(statement.values(revoked=True))
+
     async def create_token(self, session, token: RefreshToken) -> None:
-        """Persist the token within the caller's transaction."""
+        """Persist the token and flush it within the caller's transaction.
+
+        :param session: Open database session with an active transaction
+        :param token: Refresh token to persist
+        """
         session.add(token)
         await session.flush()
 

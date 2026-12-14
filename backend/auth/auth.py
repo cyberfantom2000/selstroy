@@ -1,5 +1,6 @@
 import base64
 import hashlib
+from secrets import compare_digest
 from uuid import UUID
 from datetime import datetime, UTC, timedelta
 from pydantic import BaseModel
@@ -92,7 +93,7 @@ class AuthSystem:
         if blocked:
             raise TooManyAttempts(blocked.blocked_until)
 
-        user = await self.repo.get_user(session, login=username)
+        user = await self.repo.get_user(session=session, login=username)
         if not user or not await self.hasher.verify(password, user.password_hash):
             await self._fail_attempt(username)
             raise InvalidCredentials()
@@ -125,16 +126,14 @@ class AuthSystem:
         """
         topic = AUTH_CODE_TEMPLATE.format(code)
         code_data = self._model_or_none(CodeData, await self.redis.get_dict(topic=topic))
-        if not code_data or code_data.state != state:
+        if not code_data or code_data.state != state or code_data.user_id is None:
             raise InvalidCode()
-
-        if not await self.redis.set_unique(topic=f'{topic}:used', value=1, ttl_secs=settings.code_ttl_secs):
-            raise CodeAlreadyUsed()
 
         if not self._verify_pkce(code_verifier, code_data.challenge):
             raise PkceFailed()
 
-        await self.redis.add_dict(topic=topic, data=code_data.model_dump(mode='json'), ttl_secs=settings.code_ttl_secs)
+        if not await self.redis.set_unique(topic=f'{topic}:used', value=1, ttl_secs=settings.code_ttl_secs):
+            raise CodeAlreadyUsed()
 
         token_family = self._create_token_family(str(code_data.user_id), code_data.privilege)
 
@@ -144,76 +143,65 @@ class AuthSystem:
 
         return token_family
 
-    async def refresh(self, session, token: str, csrf_cookie: str, csrf_header: str) -> TokenFamily:
-        """ Exchange a valid refresh token for a new token family using refresh token
-        rotation and CSRF protection. Detect reuse of revoked tokens and invalidate all user sessions on reuse attempt.
+    async def refresh(self, session, token: str | None, csrf_cookie: str | None, csrf_header: str | None) -> TokenFamily:
+        """Exchange a valid refresh token for a new token family using refresh token
+        rotation and CSRF protection. If a revoked, unexpired token is reused with valid CSRF,
+        commit the revocation of all the user's refresh tokens before reporting reuse.
 
-        :param session: opened database session
-        :param token: refresh token used to obtain a new access token
-        :param csrf_cookie: CSRF token from cookie bound to the refresh token and required to confirm the refresh request
-        :param csrf_header: CSRF token from header bound to the refresh token and required to confirm the refresh request
-
+        :param session: Open database session
+        :param token: Refresh token used to obtain a new access token
+        :param csrf_cookie: CSRF token from the browser cookie
+        :param csrf_header: CSRF token from the X-CSRF-Token header
         :return: TokenFamily containing a new access token, refresh token, and CSRF token
-
-        :raises RefreshUnknownToken: if the refresh token does not exist
-        :raises RefreshReuseDetected: if the refresh token has already been revoked;
-        indicates refresh token reuse and triggers revocation of all user refresh tokens
-        :raises RefreshTokenExpired: if the refresh token has expired
-        :raises CsrfFailed: if the provided CSRF token does not match the stored one
+        :raises RefreshUnknownToken: If the refresh token is missing or unknown
+        :raises CsrfFailed: If the cookie and header do not both match the stored CSRF token
+        :raises RefreshTokenExpired: If the refresh token has expired
+        :raises RefreshReuseDetected: If a revoked, unexpired token was presented with valid CSRF
         """
+        if not token:
+            raise RefreshUnknownToken()
+
         async with session.begin():
             rec = await self.repo.get_token_for_update(session=session, token=token)
             if not rec:
                 raise RefreshUnknownToken()
 
-            if rec.revoked:
-                self._mark_as_revoked(rec.user.refresh_tokens)
-                raise RefreshReuseDetected()
-
+            self._check_csrf(expected=rec.csrf, cookie=csrf_cookie, header=csrf_header)
             if rec.expires <= datetime.now(UTC):
                 raise RefreshTokenExpired()
 
-            if not csrf_cookie or not csrf_header or csrf_cookie != csrf_header or csrf_cookie != rec.csrf:
-                raise CsrfFailed()
+            if not rec.revoked:
+                rec.revoked = True
+                token_family = self._create_token_family(str(rec.user_id), rec.user.privilege)
+                new_token = RefreshToken(token=token_family.refresh, csrf=token_family.csrf, user_id=rec.user_id)
+                await self.repo.create_token(session=session, token=new_token)
+                return token_family
 
-            self._mark_as_revoked([rec])
+            await self.repo.revoke_user_tokens(session=session, user_id=rec.user_id)
 
-            token_family = self._create_token_family(str(rec.user_id), rec.user.privilege)
+        raise RefreshReuseDetected()
 
-            new_token = RefreshToken(token=token_family.refresh, csrf=token_family.csrf, user_id=rec.user_id)
-            await self.repo.create_token(session=session, token=new_token)
+    async def logout(self, session, token: str | None, csrf_cookie: str | None, csrf_header: str | None) -> None:
+        """Revoke the browser's refresh token after verifying CSRF.
+        Repeating logout with the same valid CSRF credentials leaves that token revoked.
 
-        return token_family
-
-    async def revoke_one(self, session, token: str) -> None:
-        """ Revoke a single refresh token by marking it as revoked. The operation is idempotent: calling it
-        multiple times for the same token produces the same final state.
-
-        :param session: opened database session
-        :param token: refresh token to revoke
-
-        :return: None
+        :param session: Open database session
+        :param token: Refresh token from the browser cookie
+        :param csrf_cookie: CSRF token from the browser cookie
+        :param csrf_header: CSRF token from the X-CSRF-Token header
+        :raises RefreshUnknownToken: If the refresh token is missing or unknown
+        :raises CsrfFailed: If the cookie and header do not both match the stored CSRF token
         """
+        if not token:
+            raise RefreshUnknownToken()
+
         async with session.begin():
             rec = await self.repo.get_token_for_update(session=session, token=token)
-            if rec:
-                self._mark_as_revoked([rec])
+            if not rec:
+                raise RefreshUnknownToken()
 
-    async def revoke_all(self, session, token: str) -> None:
-        """ Revoke all refresh tokens belonging to the user associated with the given token.
-        This is typically used when a token reuse is detected or the user performs a global logout.
-        The operation is idempotent: multiple calls will produce the same final state.
-
-        :param session: opened database session
-        :param token: any refresh token belonging to the user; all tokens for this user will be revoked
-
-        :return: None
-        """
-        async with session.begin():
-            rec = await self.repo.get_token(session, token)
-            if rec:
-                tokens = await self.repo.get_user_tokens_for_update(session=session, user_id=rec.user_id)
-                self._mark_as_revoked(tokens)
+            self._check_csrf(expected=rec.csrf, cookie=csrf_cookie, header=csrf_header)
+            rec.revoked = True
 
     async def registration(self, session, new_user: User | UserCreate) -> User:
         """ Register a new user by creating an account with a unique login and hashed password.
@@ -284,31 +272,40 @@ class AuthSystem:
 
     async def _fail_attempt(self, username: str) -> None:
         """ Record a failed login attempt for a user and apply temporary blocking if
-        the number of consecutive failed attempts exceeds the configured threshold.
+        the number of consecutive failed attempts reaches the configured threshold.
 
         :param username: User login identifier
+        :raises TooManyAttempts: If the user is already blocked or this attempt starts a block
         """
         topic = LOGIN_BLOCKS_TEMPLATE.format(username)
         block = self._model_or_none(UserBlock, await self.redis.get_dict(topic=topic))
-        if block is None:
+        now = datetime.now(UTC)
+        if block and block.blocked_until and block.blocked_until > now:
+            raise TooManyAttempts(block.blocked_until)
+        if block is None or block.blocked_until is not None:
             block = UserBlock()
 
         block.attempts += 1
         if block.attempts >= settings.login_attempts_before_block:
-            block.blocked_until = datetime.now(UTC) + timedelta(minutes=settings.login_block_time_minutes)
+            block.blocked_until = now + timedelta(minutes=settings.login_block_time_minutes)
             block.attempts = 0
 
-        await self.redis.add_dict(topic=topic, data=block.model_dump(), ttl=settings.login_block_time_minutes * 60)
+        block_data = block.model_dump(mode='json', exclude_none=True)
+        await self.redis.add_dict(topic=topic, data=block_data, ttl_secs=settings.login_block_time_minutes * 60)
+        if block.blocked_until:
+            raise TooManyAttempts(block.blocked_until)
 
     async def _reset_attempts(self, username: str) -> None:
         """ Reset user login attempts """
         await self.redis.delete_dict(topic=LOGIN_BLOCKS_TEMPLATE.format(username))
 
     @staticmethod
-    def _mark_as_revoked(tokens: list[RefreshToken]) -> None:
-        """ Mark all tokens as revoked """
-        for token in tokens:
-            token.revoked = True
+    def _check_csrf(expected: str, cookie: str | None, header: str | None) -> None:
+        """Require both browser-provided CSRF values to match the token stored for the session."""
+        if not cookie or not header or not compare_digest(cookie.encode(), header.encode()):
+            raise CsrfFailed()
+        if not compare_digest(expected.encode(), cookie.encode()):
+            raise CsrfFailed()
 
     @staticmethod
     def _verify_pkce(verifier: str, challenge: str) -> bool:

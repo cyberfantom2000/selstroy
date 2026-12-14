@@ -180,8 +180,8 @@ async def test_authorize_invalid_credentials(auth_system: AuthSystem):
         await auth_system.authorize(None, 'Username', 'Password1', 'code_challenge', 'state')
 
     auth_system.redis.add_dict.assert_awaited_once_with(topic=LOGIN_BLOCKS_TEMPLATE.format('Username'),
-                                                        data={'attempts': 1, 'blocked_until': None},
-                                                        ttl=settings.login_block_time_minutes * 60)
+                                                        data={'attempts': 1},
+                                                        ttl_secs=settings.login_block_time_minutes * 60)
 
 
 @pytest.mark.asyncio
@@ -226,7 +226,8 @@ async def test_token_invalid_code(auth_system: AuthSystem):
     with pytest.raises(InvalidCode):
         await auth_system.token(session, code, verifier, state)
 
-    auth_system.redis.get_dict.return_value = {'state': state}
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
+    auth_system.redis.get_dict.return_value = {'state': state, 'challenge': challenge, 'user_id': str(uuid4())}
     auth_system.redis.set_unique.return_value = False
     with pytest.raises(CodeAlreadyUsed):
         await auth_system.token(session, code, verifier, state)
@@ -242,7 +243,7 @@ async def test_token_pkce_failed(auth_system: AuthSystem):
     verifier = str(uuid4())
     state = 'state'
 
-    auth_system.redis.get_dict.return_value = {'state': state, 'challenge': challenge}
+    auth_system.redis.get_dict.return_value = {'state': state, 'challenge': challenge, 'user_id': str(uuid4())}
     auth_system.redis.set_unique.return_value = True
 
     with pytest.raises(PkceFailed):
@@ -285,56 +286,40 @@ async def test_token_successfully(auth_system: AuthSystem, async_session: Mock):
 
 
 @pytest.mark.asyncio
-async def test_refresh_failed(auth_system: AuthSystem, async_session: Mock):
-    """ Test refresh method. Bad token passed
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
+async def test_refresh_rejects_unknown_and_expired_tokens(auth_system: AuthSystem, async_session: Mock):
     auth_system.repo.get_token_for_update.return_value = None
-
     with pytest.raises(RefreshUnknownToken):
-        await auth_system.refresh(async_session, 'test', 'csrf_cookie', 'csrf_header')
+        await auth_system.refresh(session=async_session, token='missing', csrf_cookie='csrf', csrf_header='csrf')
 
-    token = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), revoked=True)
-    token.user = User(login='Username', password_hash=str(uuid4()), privilege='test')
+    token = RefreshToken(token='expired', csrf='csrf', expires=datetime.now(UTC) - timedelta(minutes=1))
     auth_system.repo.get_token_for_update.return_value = token
-
-    with pytest.raises(RefreshReuseDetected):
-        await auth_system.refresh(async_session, 'test', 'csrf_cookie', 'csrf_header')
-
-    token.revoked = False
-    token.expires = datetime.now(UTC) - timedelta(minutes=1)
-
     with pytest.raises(RefreshTokenExpired):
-        await auth_system.refresh(async_session, 'test', 'csrf_cookie', 'csrf_header')
-
-    token.expires = datetime.now(UTC) + timedelta(minutes=1)
-    with pytest.raises(CsrfFailed):
-        await auth_system.refresh(async_session, 'test', '', 'csrf_header')
-
-    with pytest.raises(CsrfFailed):
-        await auth_system.refresh(async_session, 'test', 'csrf_cookie', '')
-
-    with pytest.raises(CsrfFailed):
-        await auth_system.refresh(async_session, 'test', 'csrf', 'csrf')
+        await auth_system.refresh(session=async_session, token=token.token, csrf_cookie=token.csrf, csrf_header=token.csrf)
 
 
 @pytest.mark.asyncio
-async def test_refresh_revoked_all_sessions(auth_system: AuthSystem, async_session: Mock):
-    """ Test refresh method. If RefreshReuseDetected then revoke all user sessions
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
-    token = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), revoked=True)
-    other_token = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), revoked=False)
-    token.user = User(login='Username', password_hash=str(uuid4()), privilege='test')
-    token.user.refresh_tokens = [token, other_token]
+@pytest.mark.parametrize(argnames='cookie, header', argvalues=[('', 'csrf'), ('csrf', ''), ('wrong', 'wrong')])
+async def test_refresh_requires_csrf_even_for_revoked_tokens(auth_system: AuthSystem, async_session: Mock, cookie, header):
+    token = RefreshToken(token='revoked', csrf='csrf', revoked=True)
     auth_system.repo.get_token_for_update.return_value = token
 
-    with pytest.raises(RefreshReuseDetected):
-        await auth_system.refresh(async_session, token.user.login, 'csrf_cookie', 'csrf_header')
+    with pytest.raises(CsrfFailed):
+        await auth_system.refresh(session=async_session, token=token.token, csrf_cookie=cookie, csrf_header=header)
 
-    assert all([t.revoked for t in token.user.refresh_tokens])
+    auth_system.repo.revoke_user_tokens.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_refresh_reuse_revokes_sessions_before_raising(auth_system: AuthSystem, async_session: Mock):
+    token = RefreshToken(token='revoked', csrf='csrf', user_id=uuid4(), revoked=True)
+    auth_system.repo.get_token_for_update.return_value = token
+    transaction = async_session.begin.return_value
+
+    with pytest.raises(RefreshReuseDetected):
+        await auth_system.refresh(session=async_session, token=token.token, csrf_cookie=token.csrf, csrf_header=token.csrf)
+
+    auth_system.repo.revoke_user_tokens.assert_awaited_once_with(session=async_session, user_id=token.user_id)
+    transaction.__aexit__.assert_awaited_once_with(None, None, None)
 
 
 @pytest.mark.asyncio
@@ -360,7 +345,12 @@ async def test_refresh_successfully(auth_system: AuthSystem, async_session: Mock
     auth_system.token_manager.create_access_token.return_value = access
     auth_system.token_manager.create_simple_token.side_effect = [refresh, csrf]
 
-    token_family = await auth_system.refresh(async_session, refresh_token.token, refresh_token.csrf, refresh_token.csrf)
+    token_family = await auth_system.refresh(
+        session=async_session,
+        token=refresh_token.token,
+        csrf_cookie=refresh_token.csrf,
+        csrf_header=refresh_token.csrf,
+    )
 
     auth_system.repo.get_token_for_update.assert_called_once_with(session=async_session, token=refresh_token.token)
     assert refresh_token.revoked == True
@@ -371,60 +361,17 @@ async def test_refresh_successfully(auth_system: AuthSystem, async_session: Mock
 
 
 @pytest.mark.asyncio
-async def test_revoke_one_drain(auth_system: AuthSystem, async_session: Mock):
-    """ Test revoke_one method. Try to revoke token but token not found. Method mus be idempotent
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
-    auth_system.repo.get_token_for_update.return_value = None
-    await auth_system.revoke_one(async_session, 'test')
-    auth_system.repo.get_token_for_update.assert_awaited_once_with(session=async_session, token='test')
+async def test_logout_requires_bound_csrf_and_revokes_only_current_token(auth_system: AuthSystem, async_session: Mock):
+    token = RefreshToken(token='current', csrf='csrf')
+    auth_system.repo.get_token_for_update.return_value = token
 
+    with pytest.raises(CsrfFailed):
+        await auth_system.logout(session=async_session, token=token.token, csrf_cookie='wrong', csrf_header='wrong')
+    assert not token.revoked
 
-@pytest.mark.asyncio
-async def test_revoke_one_successful(auth_system: AuthSystem, async_session: Mock):
-    """ Test revoke_one method. Successful revoke one token
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
-    refresh_token = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), user_id=str(uuid4()))
-    auth_system.repo.get_token_for_update.return_value = refresh_token
-
-    await auth_system.revoke_one(async_session, refresh_token.token)
-
-    auth_system.repo.get_token_for_update.assert_awaited_once_with(session=async_session, token=refresh_token.token)
-    assert refresh_token.revoked == True
-
-
-@pytest.mark.asyncio
-async def test_revoke_all_drain(auth_system: AuthSystem, async_session: Mock):
-    """ Test revoke_all method. Try to revoke all user's tokens but token not found. Method mus be idempotent
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
-    auth_system.repo.get_token.return_value = None
-    await auth_system.revoke_all(async_session, 'test')
-    auth_system.repo.get_token.assert_awaited_once_with(async_session, 'test')
-
-
-@pytest.mark.asyncio
-async def test_revoke_all_successful(auth_system: AuthSystem, async_session: Mock):
-    """ Test revoke_all method. Successful revoke all user's tokens
-    :param auth_system: fixture of an AuthSystem
-    :param async_session: fixture of an async session
-    """
-    token1 = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), user_id=str(uuid4()))
-    token2 = RefreshToken(token=str(uuid4()), csrf=str(uuid4()))
-
-    auth_system.repo.get_token.return_value = token1
-    auth_system.repo.get_user_tokens_for_update.return_value = [token1, token2]
-
-    await auth_system.revoke_all(async_session, token1.token)
-
-    auth_system.repo.get_token.assert_awaited_once_with(async_session, token1.token)
-    auth_system.repo.get_user_tokens_for_update.assert_awaited_once_with(session=async_session, user_id=token1.user_id)
-    assert token1.revoked == True
-    assert token2.revoked == True
+    await auth_system.logout(session=async_session, token=token.token, csrf_cookie=token.csrf, csrf_header=token.csrf)
+    assert token.revoked
+    auth_system.repo.revoke_user_tokens.assert_not_awaited()
 
 
 @pytest.mark.asyncio

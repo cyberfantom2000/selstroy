@@ -1,4 +1,4 @@
-from fastapi import Request, APIRouter, Response
+from fastapi import APIRouter, Request, Response, status
 from pydantic import BaseModel
 
 from common import settings
@@ -7,6 +7,7 @@ from ..auth.auth import AuthSystem
 
 REFRESH_TOKEN_COOKIE = 'refresh_token'
 CSRF_TOKEN_COOKIE = 'csrf_token'
+NO_STORE = {'Cache-Control': 'no-store'}
 
 
 class AuthorizeRequest(BaseModel):
@@ -33,15 +34,6 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
-class RevokeRequest(BaseModel):
-    token: str
-    all: bool
-
-
-class RevokeResponse(BaseModel):
-    revoked: bool
-
-
 class AuthRouter:
     def __init__(self, auth_system: AuthSystem, *args, **kwargs):
         self.router = APIRouter(*args, **kwargs)
@@ -50,7 +42,7 @@ class AuthRouter:
         self.router.add_api_route(path='/code', endpoint=self.code, methods=['POST'], response_model=AuthorizeResponse)
         self.router.add_api_route(path='/token', endpoint=self.token, methods=['POST'], response_model=TokenResponse)
         self.router.add_api_route(path='/refresh', endpoint=self.refresh, methods=['POST'], response_model=TokenResponse)
-        self.router.add_api_route(path='/revoke', endpoint=self.revoke, methods=['POST'], response_model=RevokeResponse)
+        self.router.add_api_route(path='/logout', endpoint=self.logout, methods=['POST'], status_code=204)
 
         self.auth_type = 'bearer'
 
@@ -63,7 +55,8 @@ class AuthRouter:
             code_challenge=data.code_challenge,
             state=data.state,
         )
-        response.headers['Cache-Control'] = 'no-store'
+
+        response.headers.update(NO_STORE)
         return AuthorizeResponse(code=code, state=state)
 
     async def token(self, request: Request, data: TokenRequest, response: Response):
@@ -85,16 +78,11 @@ class AuthRouter:
 
     async def refresh(self, request: Request, response: Response):
         """ Request for refresh token family """
-        csrf_cookie = request.cookies.get(CSRF_TOKEN_COOKIE)
-        csrf_header = request.headers.get('X-CSRF-Token')
-
-        refresh_token = request.cookies.get(REFRESH_TOKEN_COOKIE)
-
         token_family = await self.auth_system.refresh(
             session=request.state.db_session,
-            token=refresh_token,
-            csrf_cookie=csrf_cookie,
-            csrf_header=csrf_header,
+            token=request.cookies.get(REFRESH_TOKEN_COOKIE),
+            csrf_cookie=request.cookies.get(CSRF_TOKEN_COOKIE),
+            csrf_header=request.headers.get('X-CSRF-Token'),
         )
 
         self._set_session_cookies(response=response, refresh=token_family.refresh, csrf=token_family.csrf)
@@ -105,20 +93,28 @@ class AuthRouter:
             expires_in=token_family.access_expires_in_secs,
         )
 
-    async def revoke(self, request: Request, data: RevokeRequest, response: Response):
-        """ Request for revoke one or all tokens """
-        if data.all:
-            await self.auth_system.revoke_all(request.state.db_session, data.token)
-        else:
-            await self.auth_system.revoke_one(request.state.db_session, data.token)
+    async def logout(self, request: Request) -> Response:
+        """Revoke the current browser session and clear its cookies after CSRF validation."""
+        await self.auth_system.logout(
+            session=request.state.db_session,
+            token=request.cookies.get(REFRESH_TOKEN_COOKIE),
+            csrf_cookie=request.cookies.get(CSRF_TOKEN_COOKIE),
+            csrf_header=request.headers.get('X-CSRF-Token'),
+        )
 
+        response = Response(status_code=status.HTTP_204_NO_CONTENT, headers=NO_STORE)
         for name in (REFRESH_TOKEN_COOKIE, CSRF_TOKEN_COOKIE):
-            response.delete_cookie(key=name, path='/')
-
-        return RevokeResponse(revoked=True)
+            response.delete_cookie(
+                key=name,
+                path='/',
+                httponly=name == REFRESH_TOKEN_COOKIE,
+                samesite='strict',
+                secure=not settings.debug,
+            )
+        return response
 
     def _set_session_cookies(self, response: Response, refresh: str, csrf: str):
-        response.headers['Cache-Control'] = 'no-store'
+        response.headers.update(NO_STORE)
         for name, value in ((REFRESH_TOKEN_COOKIE, refresh), (CSRF_TOKEN_COOKIE, csrf)):
             is_http_only = name == REFRESH_TOKEN_COOKIE
             response.set_cookie(
