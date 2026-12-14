@@ -52,13 +52,10 @@ class AuthModelManager:
         items = await self.token_manager.get_for_update(session=session, filters={'token': token}, relationships=[RefreshToken.user])
         return items[0] if items else None
 
-    async def create_token(self, session, token: RefreshToken) -> SQLModel:
-        """ Create new token and return it
-        :param session: opened database session
-        :param token: token to create
-        :return created token
-        """
-        return await self.token_manager.create(session=session, new_model=token)
+    async def create_token(self, session, token: RefreshToken) -> None:
+        """Persist the token within the caller's transaction."""
+        session.add(token)
+        await session.flush()
 
     async def update_token(self, session, token: RefreshToken) -> SQLModel:
         """ Update existing RefreshToken

@@ -26,7 +26,6 @@ class MainViewRouter:
         self.router.add_api_route('/about', self.about, include_in_schema=False)
         self.router.add_api_route('/renovation', self.renovation, include_in_schema=False)
         self.router.add_api_route('/news', self.news, include_in_schema=False)
-        self.router.add_api_route('/admin', self.admin, include_in_schema=False)
 
     async def index(self, request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
@@ -92,12 +91,6 @@ class MainViewRouter:
         return templates.TemplateResponse(
             request=request,
             name='pages/news.html',
-        )
-
-    async def admin(self, request: Request) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request=request,
-            name='pages/admin/admin.html'
         )
 
     async def not_found(self, request: Request, exc: HTTPException | None = None) -> Response:

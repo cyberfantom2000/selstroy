@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from common import settings, get_logger
 
@@ -21,9 +21,16 @@ class ClearTokenTask:
     async def execute(self) -> None:
         log.info('starting')
         async with self.session() as session:
-            days_ago = datetime.now() - timedelta(days=self.ttl_days)
-            items = await self.repo.get(session, RefreshToken, conditions=[RefreshToken.expires < days_ago],
-                                        limit=None, offset=None, options=None, for_update=None)
+            days_ago = datetime.now(UTC) - timedelta(days=self.ttl_days)
+            items = await self.repo.get(
+                RefreshToken,
+                session=session,
+                conditions=[RefreshToken.expires < days_ago],
+                limit=None,
+                offset=None,
+                options=None,
+                for_update=None,
+            )
             log.info(f'expired tokens found: {len(items) if items else 0}')
             if items:
                 await self.repo.delete(session, items)

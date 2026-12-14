@@ -138,7 +138,9 @@ class AuthSystem:
 
         token_family = self._create_token_family(str(code_data.user_id), code_data.privilege)
 
-        await self.repo.create_token(session, RefreshToken(token=token_family.refresh, csrf=token_family.csrf, user_id=code_data.user_id))
+        async with session.begin():
+            refresh_token = RefreshToken(token=token_family.refresh, csrf=token_family.csrf, user_id=code_data.user_id)
+            await self.repo.create_token(session=session, token=refresh_token)
 
         return token_family
 
@@ -168,7 +170,7 @@ class AuthSystem:
                 self._mark_as_revoked(rec.user.refresh_tokens)
                 raise RefreshReuseDetected()
 
-            if rec.expires < datetime.now():
+            if rec.expires <= datetime.now(UTC):
                 raise RefreshTokenExpired()
 
             if not csrf_cookie or not csrf_header or csrf_cookie != csrf_header or csrf_cookie != rec.csrf:
@@ -178,9 +180,8 @@ class AuthSystem:
 
             token_family = self._create_token_family(str(rec.user_id), rec.user.privilege)
 
-            await self.repo.create_token(session, RefreshToken(token=token_family.refresh,
-                                                               csrf=token_family.csrf,
-                                                               user_id=rec.user_id))
+            new_token = RefreshToken(token=token_family.refresh, csrf=token_family.csrf, user_id=rec.user_id)
+            await self.repo.create_token(session=session, token=new_token)
 
         return token_family
 
@@ -238,6 +239,17 @@ class AuthSystem:
         user.password_hash = await self.hasher.hash(new_user.password)
         return await self.repo.create_user(session=session, new_user=user)
 
+    async def has_browser_session(self, session, token: str | None) -> bool:
+        """Check the refresh session without rotating it on page navigation."""
+        if not token:
+            return False
+
+        record = await self.repo.get_token(session, token)
+        if record is None or record.revoked or record.expires <= datetime.now(UTC):
+            return False
+
+        return await self.repo.get_user(session=session, uid=record.user_id) is not None
+
     async def user_by_token(self, session, token: str) -> User:
         """ Get user model by token
         :param session: opened database session
@@ -253,7 +265,7 @@ class AuthSystem:
         except (JWTError, ValueError, TypeError) as error:
             raise CouldNotValidateCredentials() from error
 
-        user = await self.repo.get_user(session, uid=uid)
+        user = await self.repo.get_user(session=session, uid=uid)
         if not user:
             raise UserNotFound()
         return user

@@ -250,11 +250,11 @@ async def test_token_pkce_failed(auth_system: AuthSystem):
 
 
 @pytest.mark.asyncio
-async def test_token_successfully(auth_system: AuthSystem):
+async def test_token_successfully(auth_system: AuthSystem, async_session: Mock):
     """ Test token method. Token request successful.
     :param auth_system: fixture of an AuthSystem
     """
-    session = None
+    session = async_session
     code = str(uuid4())
     verifier = str(uuid4())
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
@@ -281,7 +281,7 @@ async def test_token_successfully(auth_system: AuthSystem):
     assert token_family.csrf == csrf
     auth_system.token_manager.create_access_token.assert_called_once_with(user_id, {'privilege': privilege})
     assert auth_system.token_manager.create_simple_token.call_count == 2
-    auth_system.repo.create_token.assert_awaited_once_with(session, ANY)
+    auth_system.repo.create_token.assert_awaited_once_with(session=session, token=ANY)
 
 
 @pytest.mark.asyncio
@@ -303,12 +303,12 @@ async def test_refresh_failed(auth_system: AuthSystem, async_session: Mock):
         await auth_system.refresh(async_session, 'test', 'csrf_cookie', 'csrf_header')
 
     token.revoked = False
-    token.expires = datetime.now() - timedelta(minutes=1)
+    token.expires = datetime.now(UTC) - timedelta(minutes=1)
 
     with pytest.raises(RefreshTokenExpired):
         await auth_system.refresh(async_session, 'test', 'csrf_cookie', 'csrf_header')
 
-    token.expires = datetime.now() + timedelta(minutes=1)
+    token.expires = datetime.now(UTC) + timedelta(minutes=1)
     with pytest.raises(CsrfFailed):
         await auth_system.refresh(async_session, 'test', '', 'csrf_header')
 
@@ -345,7 +345,12 @@ async def test_refresh_successfully(auth_system: AuthSystem, async_session: Mock
     :param auth_system: fixture of an AuthSystem
     :param async_session: fixture of an async session
     """
-    refresh_token = RefreshToken(token=str(uuid4()), csrf=str(uuid4()), user_id=str(uuid4()), expires=datetime.now() + timedelta(minutes=1))
+    refresh_token = RefreshToken(
+        token=str(uuid4()),
+        csrf=str(uuid4()),
+        user_id=str(uuid4()),
+        expires=datetime.now(UTC) + timedelta(minutes=1),
+    )
     refresh_token.user = User(login='Username', password_hash=str(uuid4()), privilege='test')
     auth_system.repo.get_token_for_update.return_value = refresh_token
 
@@ -359,7 +364,7 @@ async def test_refresh_successfully(auth_system: AuthSystem, async_session: Mock
 
     auth_system.repo.get_token_for_update.assert_called_once_with(session=async_session, token=refresh_token.token)
     assert refresh_token.revoked == True
-    auth_system.repo.create_token.assert_awaited_once_with(async_session, ANY)
+    auth_system.repo.create_token.assert_awaited_once_with(session=async_session, token=ANY)
     assert token_family.access == access
     assert token_family.refresh == refresh
     assert token_family.csrf == csrf
@@ -452,4 +457,4 @@ async def test_get_user_by_token_successful(auth_system: AuthSystem):
 
     assert result == user
     auth_system.token_manager.decode.assert_called_once_with(token)
-    auth_system.repo.get_user.assert_awaited_once_with(None, uid=UUID(payload.sub))
+    auth_system.repo.get_user.assert_awaited_once_with(session=None, uid=UUID(payload.sub))
