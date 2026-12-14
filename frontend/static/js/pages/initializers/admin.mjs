@@ -385,6 +385,7 @@ function initializeAdminTabs(bus, registry) {
         api: promoApi,
         bus: bus,
         mediaApi: mediaApi,
+        includeDrafts: true,
     });
     const promoController = new AdminPromoController({bus: bus, store: promoStore});
 

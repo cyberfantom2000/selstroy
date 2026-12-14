@@ -21,16 +21,17 @@ function createPromoCarousel(registry, bus) {
         registry.register('carousel-dot-template', '#carousel-dot-template');
         registry.register('carousel-slide-template', '#carousel-slide-template');
         registry.register('promo-carousel-container', '#promo-carousel');
-        const carousel = new ImageCarousel({container: registry.get('promo-carousel-container'), registry: registry});
+        const container = registry.get('promo-carousel-container');
+        const carousel = new ImageCarousel({container, registry});
 
         bus.on(PromoEvents.Update, (items) => {
-            const slides = items.map((el) => {
-                return { url: el.imageUrl, href: '/promo' };
-            });
+            const slides = items.filter(item => item.imageUrl).map(item => ({url: item.imageUrl, href: '/promo'}));
+            container.classList.toggle('hidden', slides.length === 0);
 
             carousel.clear();
             carousel.append(slides);
-            carousel.play(10);
+            if (slides.length > 0)
+                carousel.play(10);
         });
 
         bus.on(PromoEvents.Error, (err) => {

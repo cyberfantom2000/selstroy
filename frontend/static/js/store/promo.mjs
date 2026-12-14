@@ -21,10 +21,11 @@ function denormalizePromo(data) {
 
 
 export class PromoStore {
-    constructor({api, bus, mediaApi = null}) {
+    constructor({api, bus, mediaApi = null, includeDrafts = false}) {
         this.api = api;
         this.bus = bus;
         this.mediaApi = mediaApi;
+        this.includeDrafts = includeDrafts;
         this.promos = [];
         this.requestId = 0;
         this.imagesRequestId = 0;
@@ -33,7 +34,7 @@ export class PromoStore {
     async load() {
         const requestId = ++this.requestId;
         try {
-            const data = await this.api.requestAll();
+            const data = this.includeDrafts ? await this.api.requestAll() : await this.api.query({is_draft: false});
             if (requestId === this.requestId) {
                 this.promos = data.map(normalizePromo);
                 this.bus.emit(PromoEvents.Update, this.promos);

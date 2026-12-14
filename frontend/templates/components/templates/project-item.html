@@ -1,19 +1,21 @@
 <template id="project-item-template">
-    <a class="relative h-[200px] w-full">
-        <div name="tags-container" class="absolute z-30 left-4 top-4 flex flex-wrap gap-2">
+    <a class="relative isolate grid h-[300px] w-full min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-4 rounded-3xl p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600">
+        <div name="tags-container" class="relative z-10 flex min-h-0 min-w-0 flex-wrap content-start justify-end gap-2 overflow-hidden">
 
         </div>
 
-        <div class="absolute z-30 left-4 bottom-4">
-            <span name="title" class="text-5xl text-white"></span>
+        <div class="relative z-10 min-w-0 justify-self-start rounded-xl bg-black/70 px-3 py-1.5">
+            <span name="title" class="line-clamp-3 break-words text-3xl text-white md:text-5xl"></span>
         </div>
 
-        {% include 'components/dynamic-image.html' %}
+        <div class="absolute inset-0">
+            {% include 'components/dynamic-image.html' %}
+        </div>
     </a>
 </template>
 
 <template id="project-tag-template">
-    <div class="flex items-center bg-black/50 px-2 rounded-xl">
-        <span class="text-sm text-gray-100 dark:text-gray-300"></span>
+    <div class="flex min-w-0 items-center rounded-xl bg-black/80 px-2 py-1">
+        <span class="min-w-0 break-words text-sm text-gray-100 dark:text-gray-300"></span>
     </div>
 </template>

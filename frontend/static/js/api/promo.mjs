@@ -1,4 +1,4 @@
-import { requestModels, requestAllModels, updateModel, createModel, removeModel } from "./model.mjs";
+import { requestModels, requestAllModels, queryModels, updateModel, createModel, removeModel } from "./model.mjs";
 import { ApiUrls } from "./base-urls.mjs";
 
 
@@ -9,6 +9,10 @@ export class PromoApi {
 
     async requestAll(fields=[]) {
         return await requestAllModels(this.request, fields);
+    }
+
+    async query(filters) {
+        return await queryModels(ApiUrls.promo, filters);
     }
 
     async update(data) {

@@ -31,6 +31,8 @@ export class Project {
         this.detailsContainer = registry.get('project-details-container');
         this.additionalDescriptions = [];
 
+        this.apartmentsTitle = registry.get('apartments-title');
+        this.filters = [registry.get('apartments-filter-container'), registry.get('apartments-filter-bottom-container')];
         this.apartments = new ApartmentsContainer({
             container: registry.get('apartments-container'),
             registry: registry
@@ -47,6 +49,10 @@ export class Project {
                 return;
 
             this.initialResultApplied = true;
+            const hasApartments = apartments.some(apartment => apartment.floors.length > 0);
+            for (const filter of this.filters)
+                filter.classList.toggle('hidden', !hasApartments);
+            this.apartmentsTitle.textContent = hasApartments ? 'Выберите квартиру' : 'Распродано';
             this.apartments.update(apartments);
         });
 
@@ -56,10 +62,6 @@ export class Project {
 
             this.apartments.update(apartments);
             this.scrollToApartments();
-        });
-
-        this.bus.on(SearchEvents.Error, () => {
-            this.initialResultApplied = true;
         });
     }
 
