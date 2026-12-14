@@ -1,6 +1,11 @@
-import { PopupEvents } from "../../core/events.mjs";
+import { AuthEvents, PopupEvents } from "../../core/events.mjs";
 import { EventBus } from "../../core/event-bus.mjs";
 import { DomRegistry } from "../../core/dom-registry.mjs";
+
+import { AuthApi } from '../../api/auth.mjs';
+import { enableAdminRequests } from '../../api/client.mjs';
+import { AuthSession } from '../../store/auth-session.mjs';
+import { AdminSessionController } from '../admin/session-controller.mjs';
 
 import { TooltipModal } from "../../modals/tooltip-modal.mjs";
 import { ConfirmModal } from "../../modals/confirm-modal.mjs";
@@ -353,17 +358,12 @@ function createSubpageNavigator(bus, registry) {
 }
 
 
-document.addEventListener("DOMContentLoaded", () => {
-    const bus = new EventBus();
-    const registry = new DomRegistry();
+function initializeAdminTabs(bus, registry) {
     registry.register('editable-image-template', '#editable-image-template');
     registry.register('image-library-item-template', '#image-library-item-template');
     registry.register('selected-image-template', '#selected-image-template');
     registry.register('news-selected-image-template', '#news-selected-image-template');
     registry.register('file-option-template', '#file-option-template');
-
-    const popupContainer = createPopupContainer(bus, registry);
-    const popupController = new PopupController(bus);
 
     const tooltipModal = createTooltipModal(bus, registry);
     const confirmModal = createConfirmModal(bus, registry);
@@ -445,4 +445,26 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const pageController = new SubpageController(bus);
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    const bus = new EventBus();
+    const registry = new DomRegistry();
+    const popupContainer = createPopupContainer(bus, registry);
+    const popupController = new PopupController(bus);
+    registry.register('admin-session', '#admin-session');
+    const element = registry.get('admin-session');
+    if (!element) {
+        initializeAdminTabs(bus, registry);
+        return;
+    }
+
+    const api = new AuthApi();
+    const session = new AuthSession({api, bus});
+    enableAdminRequests(session);
+    bus.on(AuthEvents.Ready, () => initializeAdminTabs(bus, registry));
+
+    const controller = new AdminSessionController({element, session, bus});
+    controller.start();
 });

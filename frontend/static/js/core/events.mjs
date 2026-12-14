@@ -308,6 +308,8 @@ export const AuthEvents = {
     },
     Success: 'auth:login:success',
     Error: 'auth:login:error',
+    Ready: 'auth:session:ready',
+    Ended: 'auth:session:ended',
 };
 
 

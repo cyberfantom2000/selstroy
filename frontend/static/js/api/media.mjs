@@ -1,5 +1,6 @@
 import { requestModels, requestAllModels, removeModel } from "./model.mjs";
 import { ApiUrls } from "./base-urls.mjs";
+import { requestApi } from './client.mjs';
 
 
 export class MediaApi {
@@ -15,7 +16,7 @@ export class MediaApi {
         const formData = new FormData();
         formData.append("file", file);
 
-        const resp = await fetch(ApiUrls.media, {
+        const resp = await requestApi(ApiUrls.media, {
             method: 'POST',
             body: formData
         });

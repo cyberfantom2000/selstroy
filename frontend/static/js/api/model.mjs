@@ -1,3 +1,6 @@
+import { requestApi } from './client.mjs';
+
+
 export async function extractErrorMessage(resp) {
     const base = `HTTP Error: ${resp.status} ${resp.statusText}`;
 
@@ -39,7 +42,7 @@ export function isJsonContent(resp) {
 
 
 export async function requestModel(url) {
-    const resp = await fetch(url, {
+    const resp = await requestApi(url, {
         method: 'GET',
         headers: {'accept': 'application/json'}
     });
@@ -63,7 +66,7 @@ export async function requestModels(baseUrl, limit=100, offset=0, fields=[]){
     if(fields.length)
         url += '&fields=' + fields.join(',');
 
-    const resp = await fetch(url,{
+    const resp = await requestApi(url, {
         method: 'GET',
         headers: {'accept': 'application/json'}
     });
@@ -99,7 +102,7 @@ export async function requestAllModels(requestFunction, fields=[]){
 }
 
 export async function removeModel(baseUrl, id){
-    const resp = await fetch(baseUrl + '/' + id, {
+    const resp = await requestApi(baseUrl + '/' + id, {
         method: "DELETE",
         headers: { 'accept': 'application/json' }
     });
@@ -118,7 +121,7 @@ export async function removeModel(baseUrl, id){
 }
 
 export async function postJson(url, data){
-    const resp = await fetch(url, {
+    const resp = await requestApi(url, {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
@@ -145,7 +148,7 @@ export async function createModel(baseUrl, data){
 }
 
 export async function updateModel(baseUrl, data){
-    const resp = await fetch(baseUrl, {
+    const resp = await requestApi(baseUrl, {
         method: "PATCH",
         body: JSON.stringify(data),
         headers: {

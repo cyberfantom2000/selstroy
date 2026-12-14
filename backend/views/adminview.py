@@ -21,7 +21,12 @@ class AdminViewRouter:
         if self.auth_system is not None and not await self._has_session(request):
             return RedirectResponse(url=request.url_for('admin_login').path, headers=ADMIN_HEADERS)
 
-        return templates.TemplateResponse(request=request, name='pages/admin/admin.html', headers=ADMIN_HEADERS)
+        return templates.TemplateResponse(
+            request=request,
+            name='pages/admin/admin.html',
+            context={'with_auth': self.auth_system is not None},
+            headers=ADMIN_HEADERS,
+        )
 
     async def admin_login(self, request: Request) -> Response:
         if self.auth_system is None or await self._has_session(request):
