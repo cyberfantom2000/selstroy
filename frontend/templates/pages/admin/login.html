@@ -1,10 +1,37 @@
 {% extends 'layout.html' %}
 
 {% block body %}
-<main class="flex flex-1 items-center justify-center p-4">
-    <section class="w-full max-w-md rounded-3xl bg-white p-6 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
-        <h1 class="text-xl font-semibold">Вход в админку</h1>
-        <p class="mt-2">Форма входа появится после подключения авторизации в браузере.</p>
-    </section>
-</main>
+    <header class="shrink-0 bg-white shadow dark:bg-gray-900">
+        <div class="flex items-center justify-between px-4 py-2.5">
+            <a href="/" aria-label="Новгородсельстрой — главная" class="rounded-xl focus-visible:outline-primary-500">
+                <svg class="h-16 w-16 sm:h-24 sm:w-24" aria-hidden="true">
+                    <use href="/static/svg/logo_color.svg#logo"></use>
+                </svg>
+            </a>
+            {% include 'components/theme-switch.html' %}
+        </div>
+    </header>
+
+    <main class="flex flex-1 items-center justify-center p-4">
+        <section aria-labelledby="admin-login-title" class="w-full max-w-md rounded-3xl bg-white p-4 text-gray-800 dark:bg-gray-900 dark:text-gray-200 sm:p-6">
+            <h1 id="admin-login-title" class="text-xl font-semibold">Вход в админку</h1>
+            <form id="admin-login-form" method="post" class="mt-4">
+                <fieldset class="flex min-w-0 flex-col gap-4">
+                    <label class="flex min-w-0 flex-col gap-1">
+                        <span>Логин</span>
+                        <input class="admin-input" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                    </label>
+                    <label class="flex min-w-0 flex-col gap-1">
+                        <span>Пароль</span>
+                        <input class="admin-input" type="password" name="password" autocomplete="current-password" required>
+                    </label>
+                    <p name="error" role="alert" class="empty:sr-only text-sm text-red-700 dark:text-red-400"></p>
+                    <button type="submit" disabled class="min-h-11 self-end rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 focus-visible:outline-primary-500 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Войти</button>
+                </fieldset>
+                <noscript><p class="mt-4 text-sm">Для входа включите JavaScript.</p></noscript>
+            </form>
+        </section>
+    </main>
+
+    <script type="module" src="/static/js/pages/initializers/admin-login.mjs"></script>
 {% endblock %}

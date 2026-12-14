@@ -302,6 +302,15 @@ export const PopupEvents = {
 };
 
 
+export const AuthEvents = {
+    Request: {
+        Login: 'auth:login:request',
+    },
+    Success: 'auth:login:success',
+    Error: 'auth:login:error',
+};
+
+
 export const FeedbackEvents = {
     Message: {
         Success: 'feedback:message:success',

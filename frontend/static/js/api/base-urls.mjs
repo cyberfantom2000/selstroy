@@ -1,5 +1,6 @@
 
 export const ApiUrls = {
+    auth: '/api/auth',
     media: '/api/file',
     project: '/api/project',
     projectDetails: '/api/project/details',
