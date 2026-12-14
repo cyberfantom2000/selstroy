@@ -4,14 +4,15 @@ from unittest.mock import AsyncMock, call
 
 from redis.asyncio import RedisError
 
-from backend.repository.redis.facade import RedisFacade
+from backend.repository.redis.facade import RedisFacade, State
+from backend.repository.redis.local import RedisLocal
 from common import settings
 
 
 @pytest.fixture
 def local_redis_mock() -> AsyncMock:
     """ Fixture for create async local redis mock """
-    return AsyncMock()
+    return AsyncMock(spec=RedisLocal)
 
 
 @pytest.fixture
@@ -113,9 +114,8 @@ async def test_sync_done(redis: RedisFacade):
     await asyncio.sleep(settings.redis_healthcheck_timeout_secs + 1)
 
     redis.remote.ping.assert_awaited_once_with()
-    redis.remote.add_dict.assert_has_awaits([call(topic, data, None),
-                                             call(topic, data, None)],
-                                             call(unique_topic, unique_data, None))
+    redis.remote.add_dict.assert_has_awaits([call(topic, data, None), call(topic=topic, data=data, ttl_secs=None)])
+    redis.remote.set_unique.assert_awaited_once_with(topic=unique_topic, value=unique_data, ttl_secs=None)
     redis.local.clear.assert_called_once()
 
     redis.remote.get_dict.return_value = data
@@ -123,3 +123,22 @@ async def test_sync_done(redis: RedisFacade):
 
     redis.remote.get_dict.assert_awaited_once_with(topic, None)
     assert data == value
+
+
+@pytest.mark.asyncio
+async def test_redis_retries_when_remote_fails_after_ping(redis: RedisFacade):
+    data = {'key': 'value'}
+    redis.state = State.DOWN
+    redis.local.dicts = {'topic': data}
+    redis.local.uniques = {}
+    redis.local.ttls = {}
+    redis.remote.add_dict.side_effect = [RedisError('Lost connection while syncing'), None]
+
+    await redis._healthcheck(0)
+    assert redis.state is State.DOWN
+    redis.local.clear.assert_not_called()
+
+    await redis.healthcheck_task
+    assert redis.state is State.UP
+    assert redis.remote.ping.await_count == 2
+    redis.local.clear.assert_called_once_with()

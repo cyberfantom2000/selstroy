@@ -2,7 +2,6 @@ import aiosmtplib
 from email.message import EmailMessage
 
 from common import settings, get_logger
-from .exceptions import SmtpError
 from .models import Recall, Message
 
 
@@ -61,15 +60,13 @@ class SmtpClient:
 
     @staticmethod
     async def send(message):
-        try:
-            log.info(f'Sending message from {message["From"]} to {message["To"]}')
-            await aiosmtplib.send(message,
-                                  hostname=settings.smtp_host,
-                                  port=settings.smtp_port,
-                                  username=settings.smtp_username,
-                                  password=settings.smtp_password,
-                                  start_tls=True)
-            log.info('Message was sent')
-        except aiosmtplib.SMTPException as err:
-            log.error(f'Failed to send message: {err}')
-            raise SmtpError(err.message)
+        log.info(f'Sending message from {message["From"]} to {message["To"]}')
+        await aiosmtplib.send(
+            message,
+            hostname=settings.smtp_host,
+            port=settings.smtp_port,
+            username=settings.smtp_username,
+            password=settings.smtp_password,
+            start_tls=True,
+        )
+        log.info('Message was sent')

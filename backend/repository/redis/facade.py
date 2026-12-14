@@ -154,7 +154,9 @@ class RedisFacade:
             self.healthcheck_task = None
         except RedisError as exc:
             log.error(f'healthcheck error: {exc}. Retry')
-            self.healthcheck_task = asyncio.create_task(self._healthcheck(timeout_secs))
+            async with self.state_lock:
+                self.state = State.DOWN
+                self.healthcheck_task = asyncio.create_task(self._healthcheck(timeout_secs))
 
     async def _make_sync(self) -> None:
         """ Load data from local storage to redis server.
@@ -169,11 +171,13 @@ class RedisFacade:
             self.state = State.SYNCING
 
         async with self.sync_lock:
-            for topic, data in self.local.dicts.items():
-                await self.remote.add_dict(topic, data, self.local.ttls.get(topic, None))
+            for topic, data in list(self.local.dicts.items()):
+                if topic in self.local.dicts:
+                    await self.remote.add_dict(topic=topic, data=data, ttl_secs=self.local.ttls.get(topic))
 
-            for topic, data in self.local.uniques.items():
-                await self.remote.set_unique(topic, data, self.local.ttls.get(topic, None))
+            for topic, data in list(self.local.uniques.items()):
+                if topic in self.local.uniques:
+                    await self.remote.set_unique(topic=topic, value=data, ttl_secs=self.local.ttls.get(topic))
 
             self.local.clear()
 

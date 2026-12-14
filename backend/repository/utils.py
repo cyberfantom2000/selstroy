@@ -10,5 +10,5 @@ def raise_for_invalid_slug(slug: str) -> None:
     """ Slug validate helper. Check slug and raise InvalidSlug for bad slug
     :raises InvalidSlug: if slug is invalid
     """
-    if any([not isinstance(slug, str), not (1 <= len(slug) <= 100), not bool(SLUG_REGEX.fullmatch(slug))]):
+    if not isinstance(slug, str) or not 1 <= len(slug) <= 100 or not SLUG_REGEX.fullmatch(slug):
         raise InvalidSlug(slug)

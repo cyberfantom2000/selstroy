@@ -1,5 +1,3 @@
-from sqlmodel import SQLModel
-
 from .base import ModelManager
 
 from ..models.promotion import PromotionCreate, PromotionUpdate
@@ -11,24 +9,17 @@ class PromotionManager(ModelManager):
     to File models from an id
     """
     async def create(self, session, new_model: PromotionCreate):
-        new_item = await super().create(session, new_model)
+        promotion = self.model.model_validate(new_model)
+        if new_model.image_id is not None:
+            promotion.image = await ModelManager(File, self.repo).get_by_id(session, new_model.image_id)
 
-        if new_model.image_id:
-            new_item = await self._update_image_field(session, new_item, new_model.image_id)
-
-        return new_item
+        await self.repo.add_and_commit(session, promotion)
+        await self.repo.refresh(session, [promotion])
+        return promotion
 
     async def update(self, session, update_model: PromotionUpdate):
-        updated_item = await super().update(session, update_model)
+        promotion = await self.get_by_id(session, update_model.id)
+        if update_model.image_id is not None:
+            promotion.image = await ModelManager(File, self.repo).get_by_id(session, update_model.image_id)
 
-        if update_model.image_id:
-            updated_item = await self._update_image_field(session, updated_item, update_model.image_id)
-
-        return updated_item
-
-    async def _update_image_field(self, session, item: SQLModel, image_id):
-        """ Updating model links with image """
-        tmp_manager = ModelManager(File, self.repo)
-        item.image = await tmp_manager.get_by_id(session, image_id)
-        await self.commit(session)
-        return item
+        return await self.repo.update(session=session, updatable=promotion, model=update_model)

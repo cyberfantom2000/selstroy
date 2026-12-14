@@ -1,5 +1,5 @@
 from .base import ModelManager
-from ..exceptions import EntityNotFound
+from ..exceptions import DatabaseException
 from ..models.common import File
 from ..models.settings import SiteSettings, SiteSettingsUpdate
 
@@ -11,7 +11,7 @@ class SiteSettingsManager(ModelManager):
     async def current(self, session) -> SiteSettings:
         items = await self.repo.get_items(session, self.model, filters={'id': 1})
         if not items:
-            raise EntityNotFound(self.model)
+            raise DatabaseException('Required site settings row with id 1 is missing')
         return items[0]
 
     async def update(self, session, update_model: SiteSettingsUpdate) -> SiteSettings:

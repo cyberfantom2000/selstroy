@@ -1,7 +1,6 @@
-from sqlmodel import SQLModel
-
 from .base import ModelManager
 
+from ..exceptions import EntityNotFound
 from ..models.project import ProjectDetails, ProjectDetailsUpdate, ProjectDetailsCreate, ProjectDetailsType
 from ..models.common import File
 
@@ -11,30 +10,28 @@ class ProjectDetailsManager(ModelManager):
     to File models from an id
     """
     async def create(self, session, new_model: ProjectDetailsCreate):
-        dump = new_model.model_dump()
-        dump['type'] = ProjectDetailsType.DETAIL
-        new_item = await super().create(session, ProjectDetails(**dump))
-
+        detail = ProjectDetails.model_validate(new_model, update={'type': ProjectDetailsType.DETAIL})
         if new_model.images_ids:
-            new_item = await self._update_images(session, new_item, new_model.images_ids)
+            detail.images = await self._images(session, new_model.images_ids)
 
-        return new_item
+        await self.repo.add_and_commit(session, detail)
+        await self.repo.refresh(session, [detail])
+        return detail
 
     async def update(self, session, update_model: ProjectDetailsUpdate):
-        updated_item = await super().update(session, update_model)
-
+        detail = await self.get_by_id(session, update_model.id)
         if update_model.images_ids is not None:
-            updated_item = await self._update_images(session, updated_item, update_model.images_ids)
+            detail.images = await self._images(session, update_model.images_ids)
 
-        return updated_item
+        return await self.repo.update(session=session, updatable=detail, model=update_model)
 
-    async def _update_images(self, session, item: SQLModel, images_ids: list):
-        """ Updating model links with files """
-        item.images.clear()
+    async def _images(self, session, images_ids: list) -> list[File]:
+        """Resolve the selected files before changing the description."""
+        if not images_ids:
+            return []
 
-        if images_ids:
-            tmp_manager = ModelManager(File, self.repo)
-            images = await tmp_manager.get(session=session, filters={'id': images_ids})
-            item.images.extend(images)
-
-        return await super().update(session, item)
+        manager = ModelManager(File, self.repo)
+        images = await manager.get(session=session, filters={'id': images_ids})
+        if len(images) != len(set(images_ids)):
+            raise EntityNotFound(File)
+        return images

@@ -4,6 +4,7 @@ from typing import Union, Any
 from fastapi import APIRouter, UploadFile, Request, Query
 from fastapi.responses import FileResponse
 
+from .modelquery import parse_fields
 from ..repository.localstorage import LocalStorage
 from ..repository.managers import ModelManager
 from ..repository.models.common import FileCreate, FilePublic
@@ -26,9 +27,9 @@ class FileRouter:
         self.router.add_api_route('/{uid}', self.download, methods=['GET'], response_class=FileResponse)
         self.router.add_api_route('/{uid}', self.delete, methods=['DELETE'], response_model=FilePublic)
 
-    async def list(self, request: Request, limit: int = 100, offset: int = 0,
-                   fields: str = Query(default=None, description='Comma separated fields')):
-        requested_fields = fields.split(',') if fields else None
+    async def list(self, request: Request, limit: int = Query(default=100, ge=0), offset: int = Query(default=0, ge=0),
+                   fields: str | None = Query(default=None, description='Comma separated fields')):
+        requested_fields = parse_fields(fields, self.manager.model)
         return await self.manager.get(session=request.state.db_session, limit=limit, offset=offset, fields=requested_fields)
 
     async def upload(self, request: Request, file: UploadFile):
@@ -40,7 +41,8 @@ class FileRouter:
 
     async def download(self, request: Request, uid: UUID):
         record = await self.manager.get_by_id(session=request.state.db_session, uid=uid)
-        return FileResponse(self.storage.file_path(record.path))
+        path, file_stat = await self.storage.file_info(record.path)
+        return FileResponse(path=path, stat_result=file_stat)
 
     async def delete(self, request: Request, uid: UUID):
         record = await self.manager.get_by_id(session=request.state.db_session, uid=uid)

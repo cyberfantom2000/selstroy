@@ -16,6 +16,12 @@ def test_check_invalid_slug():
             raise_for_invalid_slug(slug)
 
 
+@pytest.mark.parametrize('slug', [None, 1, 'x' * 101])
+def test_invalid_slug_type_and_length_raise_domain_exception(slug):
+    with pytest.raises(InvalidSlug):
+        raise_for_invalid_slug(slug)
+
+
 def test_check_valid_slug():
     """ Test that valid slugs not raise exception """
     valid_slugs = ["a", "post", "hello-world", "hello-world-123", "post-1", "post-123-test", "a1", "a1-b2",

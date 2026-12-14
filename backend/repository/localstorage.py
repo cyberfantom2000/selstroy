@@ -1,3 +1,7 @@
+import asyncio
+from os import stat_result
+from stat import S_ISREG
+
 import aiofiles
 import uuid
 
@@ -42,11 +46,11 @@ class LocalStorage:
         :raises EntityNotFound: File not found"""
         path = self.base_path / rel_path
 
-        if not path.exists():
-            raise EntityNotFound(f'File not found: {path}')
-
-        async with aiofiles.open(path, mode='rb') as file:
-            return await file.read()
+        try:
+            async with aiofiles.open(path, mode='rb') as file:
+                return await file.read()
+        except FileNotFoundError as error:
+            raise EntityNotFound(f'File not found: {path}', public_message='File not found') from error
 
     async def delete(self, rel_path: Path) -> None:
         """ Delete file from local storage
@@ -56,5 +60,14 @@ class LocalStorage:
         if path.exists():
             path.unlink()
 
-    def file_path(self, rel_path: Path) -> Path:
-        return self.base_path / rel_path
+    async def file_info(self, rel_path: str | Path) -> tuple[Path, stat_result]:
+        """Return a regular file's path and metadata before starting a download."""
+        path = self.base_path / rel_path
+        try:
+            file_stat = await asyncio.to_thread(path.stat)
+        except FileNotFoundError as error:
+            raise EntityNotFound(f'File not found: {path}', public_message='File not found') from error
+
+        if not S_ISREG(file_stat.st_mode):
+            raise OSError(f'Not a regular file: {path}')
+        return path, file_stat
