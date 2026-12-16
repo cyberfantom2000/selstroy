@@ -5,24 +5,26 @@
             <div name="types" class="flex flex-row flex-wrap gap-1"></div>
         </div>
 
-        <div name="cost-block" class="hidden flex flex-col gap-1">
+        <div name="cost-block" class="hidden flex max-w-full flex-col gap-1">
             <span class="text-xs text-gray-600 dark:text-gray-500">Стоимость, млн ₽</span>
-            <div class="relative flex h-10 w-56 flex-col justify-center bg-gray-300 dark:bg-gray-600 rounded-2xl p-2">
-                <div class="flex items-center justify-between gap-2 px-2">
-                    <div class="flex items-center gap-1">
+            <div class="relative flex h-10 w-64 max-w-full flex-col justify-center rounded-2xl bg-gray-300 p-2 dark:bg-gray-600">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-sm">
+                    <div class="flex min-w-0 items-center gap-1">
                         <span class="text-gray-500 dark:text-gray-400">от</span>
-                        <input type="number" name="cost-min-input" step="0.1" class="w-14 outline-none bg-transparent no-spin text-black dark:text-gray-300">
+                        <input type="number" name="cost-min-input" aria-label="Цена от, млн ₽" step="0.1" class="no-spin w-full min-w-0 bg-transparent tabular-nums text-black outline-none dark:text-gray-300">
                     </div>
-                    <span class="text-gray-500 dark:text-gray-400">-</span>
-                    <div class="flex items-center gap-1">
+                    <span class="text-gray-500 dark:text-gray-400" aria-hidden="true">–</span>
+                    <div class="flex min-w-0 items-center gap-1">
                         <span class="text-gray-500 dark:text-gray-400">до</span>
-                        <input type="number" name="cost-max-input" step="0.1" class="w-14 outline-none bg-transparent no-spin text-black dark:text-gray-300">
+                        <input type="number" name="cost-max-input" aria-label="Цена до, млн ₽" step="0.1" class="no-spin w-full min-w-0 bg-transparent tabular-nums text-black outline-none dark:text-gray-300">
                     </div>
                 </div>
-                <div class="absolute left-1.5 right-1.5 bottom-0 h-6 translate-y-1/2">
-                    <div name="cost-track" style="left: 0; width: 100%" class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary-400"></div>
-                    <input type="range" name="cost-min-range" step="0.1" class="absolute left-0 top-0 h-full w-1/2 range-slider range-slider--bare bg-transparent appearance-none"/>
-                    <input type="range" name="cost-max-range" step="0.1" class="absolute right-0 top-0 h-full w-1/2 range-slider range-slider--bare bg-transparent appearance-none"/>
+                <div name="cost-sliders" class="cost-sliders absolute inset-x-1.5 bottom-0 h-6 translate-y-1/2">
+                    <div class="cost-rail pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-gray-400" aria-hidden="true">
+                        <div name="cost-track" class="absolute inset-0 rounded-full bg-primary-400"></div>
+                    </div>
+                    <input type="range" name="cost-min-range" aria-label="Нижняя граница цены, млн ₽" step="any" class="cost-slider absolute left-0 top-0 h-full w-1/2 touch-pan-y appearance-none bg-transparent"/>
+                    <input type="range" name="cost-max-range" aria-label="Верхняя граница цены, млн ₽" step="any" class="cost-slider absolute right-0 top-0 h-full w-1/2 touch-pan-y appearance-none bg-transparent"/>
                 </div>
             </div>
         </div>

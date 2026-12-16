@@ -6,6 +6,7 @@ import { Timer } from "../utils/timer.mjs";
 const MILLION = 1_000_000;
 const COST_STEP = 0.1;
 const LIVE_SEARCH_DELAY_MS = 500;
+const RANGE_KEY_STEPS = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1};
 
 
 function toMillions(value) {
@@ -106,6 +107,7 @@ class CostRange {
         this.maxInput = element.querySelector('[name="cost-max-input"]');
         this.minRange = element.querySelector('[name="cost-min-range"]');
         this.maxRange = element.querySelector('[name="cost-max-range"]');
+        this.sliders = element.querySelector('[name="cost-sliders"]');
         this.track = element.querySelector('[name="cost-track"]');
         
         this.onchange = null;
@@ -114,19 +116,8 @@ class CostRange {
         this.limitMaxM = null;
         this.midM = null;
 
-        this.minRange.oninput = () => {
-            const value = Number(this.minRange.value);
-            this.minInput.value = value <= this.limitMinM ? '' : value;
-            this.updateTrack();
-            this.changed();
-        };
-
-        this.maxRange.oninput = () => {
-            const value = Number(this.maxRange.value);
-            this.maxInput.value = value >= this.limitMaxM ? '' : value;
-            this.updateTrack();
-            this.changed();
-        };
+        this.bindRange(this.minRange, this.minInput);
+        this.bindRange(this.maxRange, this.maxInput);
 
         this.minInput.oninput = () => {
             const value = this.readInput(this.minInput);
@@ -162,10 +153,9 @@ class CostRange {
         }
 
         this.limitMinM = toMillions(costMin);
-        this.limitMaxM = Math.max(toMillions(costMax), this.limitMinM + COST_STEP);
-        this.midM = Number(
-            (Math.round(((this.limitMinM + this.limitMaxM) / 2) / COST_STEP) * COST_STEP).toFixed(2)
-        );
+        this.limitMaxM = toMillions(costMax);
+        this.midM = toMillions(Math.floor((costMin + costMax) / 2));
+        this.sliders.classList.toggle('hidden', costMin === costMax);
 
         this.configureControl(this.minInput, this.limitMinM, this.midM);
         this.configureControl(this.maxInput, this.midM, this.limitMaxM);
@@ -185,10 +175,10 @@ class CostRange {
         const hasMin = costMin !== null && costMin !== undefined;
         const hasMax = costMax !== null && costMax !== undefined;
 
-        this.minInput.value = hasMin ? costMin / MILLION : '';
-        this.maxInput.value = hasMax ? costMax / MILLION : '';
         this.minRange.value = hasMin ? clamp(costMin / MILLION, this.limitMinM, this.midM) : this.limitMinM;
         this.maxRange.value = hasMax ? clamp(costMax / MILLION, this.midM, this.limitMaxM) : this.limitMaxM;
+        this.minInput.value = hasMin ? this.minRange.value : '';
+        this.maxInput.value = hasMax ? this.maxRange.value : '';
 
         this.updateTrack();
     }
@@ -204,10 +194,39 @@ class CostRange {
         this.setValues(null, null);
     }
 
+    bindRange(range, input) {
+        range.oninput = () => this.updateFromRange(range, input);
+        range.onkeydown = event => {
+            const step = RANGE_KEY_STEPS[event.key];
+            if (!step)
+                return;
+
+            event.preventDefault();
+            const priceSteps = Math.round(Number(range.value) * MILLION) / (COST_STEP * MILLION);
+            const nextStep = step > 0 ? Math.floor(priceSteps) + 1 : Math.ceil(priceSteps) - 1;
+            range.value = nextStep * COST_STEP;
+            this.updateFromRange(range, input);
+        };
+    }
+
+    updateFromRange(range, input) {
+        const min = Number(range.min);
+        const max = Number(range.max);
+        const value = Number(range.value);
+        const rounded = Number((Math.round(value / COST_STEP) * COST_STEP).toFixed(1));
+        const selected = value === min || value === max ? value : clamp(rounded, min, max);
+        const limit = input === this.minInput ? this.limitMinM : this.limitMaxM;
+
+        range.value = selected;
+        input.value = selected === limit ? '' : selected;
+        this.updateTrack();
+        this.changed();
+    }
+
     configureControl(control, min, max) {
         control.min = min;
         control.max = max;
-        control.step = COST_STEP;
+        control.disabled = min === max;
     }
 
     normalizeInput(input, isMin) {
@@ -240,20 +259,14 @@ class CostRange {
         if (this.midM === null || !this.track)
             return;
 
-        const minValue = this.readInput(this.minInput) ?? this.limitMinM;
-        const maxValue = this.readInput(this.maxInput) ?? this.limitMaxM;
-
-        const minM = clamp(minValue, this.limitMinM, this.midM);
-        const maxM = clamp(maxValue, this.midM, this.limitMaxM);
-
         const leftRange = this.midM - this.limitMinM;
         const rightRange = this.limitMaxM - this.midM;
+        const leftProgress = leftRange > 0 ? (Number(this.minRange.value) - this.limitMinM) / leftRange : 0;
+        const rightProgress = rightRange > 0 ? (this.limitMaxM - Number(this.maxRange.value)) / rightRange : 0;
 
-        const leftPercent = leftRange > 0 ? ((minM - this.limitMinM) / leftRange) * 50 : 0;
-        const rightPercent = rightRange > 0 ? 50 + ((maxM - this.midM) / rightRange) * 50 : 100;
-
-        this.track.style.left = `${leftPercent}%`;
-        this.track.style.width = `${Math.max(rightPercent - leftPercent, 0)}%`;
+        // Each native thumb travels half the rail minus one thumb radius.
+        this.track.style.left = `calc(${leftProgress * 50}% - ${leftProgress} * var(--cost-thumb-radius))`;
+        this.track.style.right = `calc(${rightProgress * 50}% - ${rightProgress} * var(--cost-thumb-radius))`;
     }
 
     readInput(input) {
