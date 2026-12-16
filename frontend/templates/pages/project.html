@@ -7,32 +7,39 @@
                 <h1 id="project-title" class="absolute top-5 left-5 text-5xl text-center md:text-left text-white z-30 bg-black/40 rounded-xl px-3 py-1"></h1>
                 <div id="project-carousel" class="h-[400px]">{% include 'components/carousel.html' %}</div>
             </div>
-
-            <div id="project-description-container"></div>
         </div>
 
-        <div class="rounded-t-[2.5rem] bg-gray-200 dark:bg-gray-800">
+        <div class="rounded-t-[2.5rem] bg-gray-100 dark:bg-gray-840">
+            <div id="project-description-container" class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto px-4 pb-4"></div>
+
             <div class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto">
                 <div class="grid grid-cols-1 gap-4 md:grid-flow-col md:auto-cols-fr">
                     <div id="project-toggled-images-container" class="flex flex-1 flex-col"></div>
                     <div id="apartments-filter-container" class="hidden flex flex-1 flex-col"></div>
                 </div>
             </div>
-        </div>
 
-        <div class="bg-gray-200 dark:bg-gray-800">
-            <div class="rounded-t-[2.5rem] bg-gray-100 dark:bg-gray-840">
-                <div id="project-details-container" class="flex flex-col gap-2 max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto py-4"></div>
-            </div>
-        </div>
-
-        <div id="apartments-section" class="scroll-mt-32 rounded-t-[2.5rem] bg-gray-200 dark:bg-gray-800">
-            <div class="flex flex-col gap-2 max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto p-4">
-                <div class="flex w-full py-2">
-                    <h2 id="apartments-title" class="text-3xl font-medium text-gray-800 dark:text-gray-300">Выберите квартиру</h2>
+            <details id="project-details" class="project-details group mx-auto hidden flex max-w-xl flex-col px-4 pb-4 md:max-w-4xl lg:max-w-7xl">
+                <summary class="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-3xl bg-primary-600 px-4 py-3 text-gray-100 hover:bg-primary-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
+                    <span class="group-open:hidden">Узнать больше</span>
+                    <span class="hidden group-open:inline">Скрыть подробности</span>
+                    <svg class="size-4 shrink-0 group-open:rotate-180" aria-hidden="true">
+                        <use href="/static/svg/arrow-down.svg#icon"></use>
+                    </svg>
+                </summary>
+                <div class="min-h-0">
+                    <div id="project-details-container" class="flex flex-col gap-2 py-4"></div>
                 </div>
-                <div id="apartments-filter-bottom-container" class="hidden flex flex-col w-full"></div>
-                <div id="apartments-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </details>
+
+            <div id="apartments-section" class="scroll-mt-32 rounded-t-[2.5rem] bg-gray-200 dark:bg-gray-800">
+                <div class="flex flex-col gap-2 max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto p-4">
+                    <div class="flex w-full py-2">
+                        <h2 id="apartments-title" class="text-3xl font-medium text-gray-800 dark:text-gray-300">Выберите квартиру</h2>
+                    </div>
+                    <div id="apartments-filter-bottom-container" class="hidden flex flex-col w-full"></div>
+                    <div id="apartments-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
             </div>
         </div>
     </div>

@@ -15,8 +15,8 @@ export class ProjectDescription {
     }
 
     update({title, text, images}) {
-        this.title.textContent = title ?? '';
-        this.text.textContent = text ?? '';
+        this.title.textContent = title?.trimStart() ?? '';
+        this.text.textContent = text?.trimStart() ?? '';
 
         const slides = images ?? [];
         this.carousel.clear();

@@ -28,8 +28,11 @@ export class Project {
             bus: bus
         });
 
+        this.details = registry.get('project-details');
         this.detailsContainer = registry.get('project-details-container');
-        this.additionalDescriptions = [];
+        this.detailsScrollFrame = 0;
+        const detailsButton = this.details.querySelector('summary');
+        detailsButton.addEventListener('click', () => this.preserveDetailsScroll(detailsButton));
 
         this.apartmentsTitle = registry.get('apartments-title');
         this.filters = [registry.get('apartments-filter-container'), registry.get('apartments-filter-bottom-container')];
@@ -69,6 +72,32 @@ export class Project {
         document.getElementById('apartments-section')?.scrollIntoView({behavior: 'smooth', block: 'start'});
     }
 
+    preserveDetailsScroll(button) {
+        const root = document.documentElement;
+        const isClosing = this.details.open;
+        const buttonTop = button.getBoundingClientRect().top;
+
+        root.classList.add('project-details-toggling');
+        cancelAnimationFrame(this.detailsScrollFrame);
+
+        const followButton = () => {
+            if (isClosing) {
+                const offset = button.getBoundingClientRect().top - buttonTop;
+                if (offset)
+                    window.scrollBy({top: offset, behavior: 'instant'});
+            }
+
+            const isAnimating = this.details.getAnimations({subtree: true}).some(animation =>
+                animation.transitionProperty === 'grid-template-rows');
+            if (isAnimating)
+                this.detailsScrollFrame = requestAnimationFrame(followButton);
+            else
+                root.classList.remove('project-details-toggling');
+        };
+
+        this.detailsScrollFrame = requestAnimationFrame(followButton);
+    }
+
     update(project) {
         this.id = project.id;
 
@@ -91,9 +120,7 @@ export class Project {
     }
 
     updateDetails(details) {
-        for (const description of this.additionalDescriptions)
-            description.element.remove();
-        this.additionalDescriptions = [];
+        this.detailsContainer.replaceChildren();
 
         for (const detail of details) {
             const description = new ProjectDescription({registry: this.registry, bus: this.bus, enlarge: true});
@@ -102,8 +129,12 @@ export class Project {
                 text: detail.text,
                 images: detail.images ?? []
             });
-            this.additionalDescriptions.push(description);
             this.detailsContainer.appendChild(description.element);
         }
+
+        const hasDetails = details.length > 0;
+        this.details.classList.toggle('hidden', !hasDetails);
+        if (!hasDetails)
+            this.details.open = false;
     }
 }

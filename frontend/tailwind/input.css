@@ -22,6 +22,28 @@
 }
 
 @layer components {
+  .project-details-toggling {
+    overflow-anchor: none;
+  }
+
+  .project-details::details-content {
+    display: grid;
+    order: -1;
+    grid-template-rows: 0fr;
+    overflow: clip;
+    transition: grid-template-rows 300ms ease, content-visibility 300ms allow-discrete;
+  }
+
+  .project-details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-details::details-content {
+      transition: none;
+    }
+  }
+
   [name="details-container"] .project-description-card {
     @apply rounded-xl bg-gray-100 p-3 dark:bg-gray-800;
   }

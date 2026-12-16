@@ -22,6 +22,7 @@ function createProject(registry, bus, slug) {
         registry.register('project-carousel', '#project-carousel');
         registry.register('project-description-container', '#project-description-container');
         registry.register('project-toggled-images-container', '#project-toggled-images-container');
+        registry.register('project-details', '#project-details');
         registry.register('project-details-container', '#project-details-container');
         registry.register('apartments-title', '#apartments-title');
         registry.register('apartments-container', '#apartments-container');

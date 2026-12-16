@@ -12,9 +12,6 @@ export function apartmentImageTabs(apartment, project) {
     if (project?.floorPlanUrl)
         entries.push({key: 'floor', label: 'План этажа', type: 'floor', url: project.floorPlanUrl});
 
-    if (project?.masterPlaneImage?.url)
-        entries.push({key: 'master-plan', label: 'Генплан', type: 'image', url: project.masterPlaneImage.url});
-
     return entries;
 }
 
