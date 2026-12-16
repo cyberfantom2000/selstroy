@@ -76,8 +76,11 @@ export class ImageCarousel {
     play(delaySecs) {
         this.showFirst();
 
+        this.timer?.stop();
         this.timer = new Timer({delay: delaySecs * 1000, singleshot: false});
-        this.timer.start(() => this.swap(this.activeSlideIndex + 1));
+
+        if (this.slides.length > 1)
+            this.timer.start(() => this.next());
     }
 
     append(items) {
@@ -92,7 +95,13 @@ export class ImageCarousel {
 
             const slideIndex = this.slides.length - 1;
             dot.element.setAttribute('aria-label', `Изображение ${slideIndex + 1}`);
-            dot.onclick = () => { this.swap(slideIndex); };
+            dot.onclick = () => {
+                this.swap(slideIndex);
+                if (this.timer?.is_running()) {
+                    this.timer.stop();
+                    this.timer.start(() => this.next());
+                }
+            };
 
             if (this.enlarge && this.bus) {
                 const img = slide.element.querySelector('img');
@@ -163,5 +172,9 @@ export class ImageCarousel {
 
         while (this.dotsContainer.firstChild)
             this.dotsContainer.removeChild(this.dotsContainer.firstChild)
+    }
+
+    next() {
+        this.swap(this.activeSlideIndex + 1);
     }
 }

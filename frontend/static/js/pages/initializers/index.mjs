@@ -30,8 +30,7 @@ function createPromoCarousel(registry, bus) {
 
             carousel.clear();
             carousel.append(slides);
-            if (slides.length > 0)
-                carousel.play(10);
+            carousel.play(20);
         });
 
         bus.on(PromoEvents.Error, (err) => {
