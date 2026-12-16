@@ -76,20 +76,22 @@ export class Project {
         const root = document.documentElement;
         const isClosing = this.details.open;
         const buttonTop = button.getBoundingClientRect().top;
+        const transitionDuration = getComputedStyle(this.details, '::details-content').transitionDuration;
+        const durationMs = (Number.parseFloat(transitionDuration) || 0) * 1000;
+        let endTime;
 
         root.classList.add('project-details-toggling');
         cancelAnimationFrame(this.detailsScrollFrame);
 
-        const followButton = () => {
+        const followButton = (timestamp) => {
+            endTime ??= timestamp + durationMs;
             if (isClosing) {
                 const offset = button.getBoundingClientRect().top - buttonTop;
                 if (offset)
                     window.scrollBy({top: offset, behavior: 'instant'});
             }
 
-            const isAnimating = this.details.getAnimations({subtree: true}).some(animation =>
-                animation.transitionProperty === 'grid-template-rows');
-            if (isAnimating)
+            if (timestamp < endTime)
                 this.detailsScrollFrame = requestAnimationFrame(followButton);
             else
                 root.classList.remove('project-details-toggling');
