@@ -17,7 +17,9 @@ export class Project {
 
         this.slides = new ImageCarousel({
             container: registry.get('project-carousel'),
-            registry: registry
+            registry: registry,
+            bus: bus,
+            enlarge: true,
         });
 
         this.mainDescription = new ProjectDescription({registry: registry});
