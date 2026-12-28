@@ -3,7 +3,9 @@
        <div class="flex justify-center">
             <div class="aspect-video w-full max-w-[350px] max-h-[200px]">
                 <div class="relative w-full h-full">
-                    {% include 'components/covered-dynamic-image.html' %}
+                    {% with contain_image=true %}
+                        {% include 'components/covered-dynamic-image.html' %}
+                    {% endwith %}
                     <span name="sold-out-badge" class="hidden absolute inset-0 flex items-center justify-center rounded-3xl bg-black/40 text-white text-xl font-semibold">Распродано</span>
                 </div>
             </div>
