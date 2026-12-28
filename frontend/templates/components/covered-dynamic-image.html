@@ -1,8 +1,8 @@
 <div class="relative w-full h-full mx-auto overflow-hidden rounded-3xl">
-    <div class="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse transition-opacity duration-300"></div>
+    <div class="absolute inset-0 bg-gray-200 dark:bg-gray-700{% if not contain_image %} animate-pulse transition-opacity duration-300{% endif %}"></div>
 
     <img
         src=""
-        class="absolute inset-0 w-full h-full object-cover object-center"
+        class="absolute inset-0 w-full h-full object-center {% if contain_image %}object-contain{% else %}object-cover{% endif %}"
     />
 </div>

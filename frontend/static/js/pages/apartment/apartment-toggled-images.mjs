@@ -100,11 +100,23 @@ export class ApartmentToggledImages {
         button.setAttribute('aria-label', `Увеличить: ${entry.label}`);
         button.onclick = () => this.bus.emit(ModalEvents.ImageGallery.Open, entry.url, {navigable: false});
 
+        const isFloorImage = entry.label?.trim().toLowerCase() === 'на этаже';
         const placeholder = this.createPlaceholder('Загрузка изображения…');
         const image = document.createElement('img');
-        image.className = 'relative w-full h-full object-cover';
+        image.className = `relative w-full h-full ${isFloorImage ? 'object-cover' : 'object-contain p-2'}`;
         image.alt = entry.label;
-        image.onload = () => placeholder.remove();
+        image.onload = () => {
+            placeholder.remove();
+            if (isFloorImage)
+                return;
+
+            const background = document.createElement('img');
+            background.className = 'pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl dark:opacity-30';
+            background.alt = '';
+            background.setAttribute('aria-hidden', 'true');
+            background.src = image.src;
+            button.prepend(background);
+        };
         image.onerror = () => {
             button.disabled = true;
             button.replaceChildren(this.createPlaceholder('Не удалось загрузить изображение'));
