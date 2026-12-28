@@ -10,6 +10,7 @@ from ..utils import raise_for_invalid_slug
 PROJECT_FILES = {
     'master_plan_id': 'master_plan',
     'preview_image_id': 'preview_image',
+    'catalog_preview_image_id': 'catalog_preview_image',
     'floor_plan_id': 'floor_plan',
     'live_map_id': 'live_map',
 }

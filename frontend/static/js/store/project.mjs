@@ -41,6 +41,9 @@ function normalizeProject(data) {
     if (data.preview_image)
         result.previewImage = normalizeFile(data.preview_image);
 
+    if (data.catalog_preview_image)
+        result.catalogPreviewImage = normalizeFile(data.catalog_preview_image);
+
     if (data.master_plan)
         result.masterPlaneImage = normalizeFile(data.master_plan);
 
@@ -75,6 +78,9 @@ function denormalizeProject(data) {
 
     if (data.previewImage !== undefined)
         result.preview_image_id = data.previewImage ? data.previewImage.id : null;
+
+    if (data.catalogPreviewImage !== undefined)
+        result.catalog_preview_image_id = data.catalogPreviewImage ? data.catalogPreviewImage.id : null;
 
     if (data.masterPlaneImage !== undefined)
         result.master_plan_id = data.masterPlaneImage ? data.masterPlaneImage.id : null;

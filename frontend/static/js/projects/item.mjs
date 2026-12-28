@@ -19,7 +19,7 @@ export class ProjectItem {
     update(data) {
         this.id = data.id;
         this.title.textContent = data.title ?? 'unknown';
-        this.image.src = data.previewImage ? data.previewImage.url : '';
+        this.image.src = data.catalogPreviewImage ? data.catalogPreviewImage.url : '';
         this.element.href = data.url ?? '';
 
         this.tagsContainer.clear();

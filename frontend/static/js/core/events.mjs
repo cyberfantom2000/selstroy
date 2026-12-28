@@ -85,6 +85,7 @@ export const ProjectEvents = {
 
 export const ProjectFileType = {
     Preview: 'preview',
+    CatalogPreview: 'catalog-preview',
     MasterPlan: 'master-plan',
     FloorPlan: 'floor-plan',
     LiveMap: 'live-map',

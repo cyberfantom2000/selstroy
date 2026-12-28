@@ -58,11 +58,20 @@
         </section>
         <section class="mt-4 min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">
             <h3 class="project-panel-heading mb-3">Изображения и файлы</h3>
-            <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="min-w-0"><h4 class="mb-2 text-sm">Превью проекта</h4><div name="preview-image-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
-                <div class="min-w-0"><h4 class="mb-2 text-sm">Генплан</h4><div name="master-plane-image-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
-                <div class="min-w-0"><h4 class="mb-2 text-sm">Интерактивный план этажа</h4><div name="floor-plan-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
-                <div class="min-w-0"><h4 class="mb-2 text-sm">Интерактивная карта</h4><div name="interactive-map-container" class="[&>div]:h-36 [&>div]:w-full"></div></div>
+            <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div class="flex min-w-0 flex-col">
+                    <h4 class="text-sm">Превью для главной</h4>
+                    <p class="mb-2 text-xs text-gray-500 dark:text-gray-400">Рекомендуемый размер 1200 × 1200 px</p>
+                    <div name="preview-image-container" class="mt-auto [&>div]:h-36 [&>div]:w-full"></div>
+                </div>
+                <div class="flex min-w-0 flex-col">
+                    <h4 class="text-sm">Превью для каталога</h4>
+                    <p class="mb-2 text-xs text-gray-500 dark:text-gray-400">Рекомендуемый размер 1600 × 500 px</p>
+                    <div name="catalog-preview-image-container" class="mt-auto [&>div]:h-36 [&>div]:w-full"></div>
+                </div>
+                <div class="flex min-w-0 flex-col"><h4 class="mb-2 text-sm">Генплан</h4><div name="master-plane-image-container" class="mt-auto [&>div]:h-36 [&>div]:w-full"></div></div>
+                <div class="flex min-w-0 flex-col"><h4 class="mb-2 text-sm">Интерактивный план этажа</h4><div name="floor-plan-container" class="mt-auto [&>div]:h-36 [&>div]:w-full"></div></div>
+                <div class="flex min-w-0 flex-col"><h4 class="mb-2 text-sm">Интерактивная карта</h4><div name="interactive-map-container" class="mt-auto [&>div]:h-36 [&>div]:w-full"></div></div>
             </div>
         </section>
         <section name="details-container" class="mt-4 min-w-0 rounded-2xl bg-white p-4 dark:bg-gray-900">

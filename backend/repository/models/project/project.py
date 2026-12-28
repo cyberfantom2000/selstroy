@@ -19,6 +19,11 @@ class ProjectPreviewImageLink(SQLModel, table=True):
     image_id: UUID | None = Field(default=None, foreign_key='file.id', primary_key=True, ondelete='CASCADE')
 
 
+class ProjectCatalogPreviewImageLink(SQLModel, table=True):
+    project_id: UUID = Field(foreign_key='project.id', primary_key=True, ondelete='CASCADE')
+    image_id: UUID = Field(foreign_key='file.id', ondelete='CASCADE')
+
+
 class ProjectFloorPlanLink(SQLModel, table=True):
     project_id: UUID | None = Field(default=None, foreign_key='project.id', primary_key=True, ondelete='CASCADE')
     floor_plan_id: UUID | None = Field(default=None, foreign_key='file.id', primary_key=True, ondelete='CASCADE')
@@ -68,6 +73,10 @@ class Project(ProjectBase, table=True):
     live_map: File | None = Relationship(back_populates=None, link_model=ProjectLiveMapLink, sa_relationship_kwargs={'lazy': 'selectin'})
     apartments: list[Apartment] = Relationship(back_populates='project', cascade_delete=True, sa_relationship_kwargs={'lazy': 'selectin'})
     preview_image: File | None = Relationship(back_populates=None, link_model=ProjectPreviewImageLink, sa_relationship_kwargs={'lazy': 'selectin'})
+    catalog_preview_image: File | None = Relationship(
+        link_model=ProjectCatalogPreviewImageLink,
+        sa_relationship_kwargs={'lazy': 'selectin'},
+    )
 
 
 class ProjectPublic(ProjectBase):
@@ -79,6 +88,7 @@ class ProjectPublic(ProjectBase):
     details: list[ProjectDetailsPublic]
     apartments: list[ApartmentPublic]
     preview_image: FilePublic | None
+    catalog_preview_image: FilePublic | None
 
 
 class ProjectCreate(ProjectBase):
@@ -86,6 +96,7 @@ class ProjectCreate(ProjectBase):
     floor_plan_id: UUID | None = None
     live_map_id: UUID | None = None
     preview_image_id: UUID | None = None
+    catalog_preview_image_id: UUID | None = None
 
 
 class ProjectUpdate(ProjectBase):
@@ -102,3 +113,4 @@ class ProjectUpdate(ProjectBase):
     floor_plan_id: UUID | None = None
     live_map_id: UUID | None = None
     preview_image_id: UUID | None = None
+    catalog_preview_image_id: UUID | None = None

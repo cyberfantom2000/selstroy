@@ -4,12 +4,21 @@ import { ProjectEvents, ModalEvents, PopupEvents, ModelErrorType, ProjectFileTyp
 
 
 const fileModalTitles = {
-    [ProjectFileType.Preview]: 'Изменить превью',
+    [ProjectFileType.Preview]: 'Изменить превью для главной',
+    [ProjectFileType.CatalogPreview]: 'Изменить превью для каталога',
     [ProjectFileType.MasterPlan]: 'Изменить генплан',
     [ProjectFileType.FloorPlan]: 'Изменить файл этажа',
     [ProjectFileType.LiveMap]: 'Изменить файл карты',
     [ProjectFileType.Detail]: 'Изменить изображение',
     [ProjectFileType.Description]: 'Изменить изображение',
+};
+
+const projectFileFields = {
+    [ProjectFileType.Preview]: 'previewImage',
+    [ProjectFileType.CatalogPreview]: 'catalogPreviewImage',
+    [ProjectFileType.MasterPlan]: 'masterPlaneImage',
+    [ProjectFileType.FloorPlan]: 'floorPlan',
+    [ProjectFileType.LiveMap]: 'liveMap',
 };
 
 
@@ -123,17 +132,9 @@ export class AdminProjectController {
                     this.store.updateDescription({id: payload.context.id, images: images});
             }
 
-            if (payload.type === ProjectFileType.Preview)
-                this.store.updateProject({id: payload.context.id, previewImage: null});
-
-            if (payload.type === ProjectFileType.MasterPlan)
-                this.store.updateProject({id: payload.context.id, masterPlaneImage: null});
-
-            if (payload.type === ProjectFileType.FloorPlan)
-                this.store.updateProject({id: payload.context.id, floorPlan: null});
-
-            if (payload.type === ProjectFileType.LiveMap)
-                this.store.updateProject({id: payload.context.id, liveMap: null});
+            const field = projectFileFields[payload.type];
+            if (field)
+                this.store.updateProject({id: payload.context.id, [field]: null});
 
             if (payload.type === ProjectEvents.Request.Project.Remove)
                 this.store.removeProject(payload.data.id);
@@ -173,14 +174,9 @@ export class AdminProjectController {
     }
 
     saveFile(data, context) {
-        const fields = {
-            [ProjectFileType.Preview]: 'previewImage',
-            [ProjectFileType.MasterPlan]: 'masterPlaneImage',
-            [ProjectFileType.FloorPlan]: 'floorPlan',
-            [ProjectFileType.LiveMap]: 'liveMap',
-        };
-        if (fields[context.type])
-            return this.store.updateProject({id: context.id, [fields[context.type]]: data});
+        const field = projectFileFields[context.type];
+        if (field)
+            return this.store.updateProject({id: context.id, [field]: data});
 
         let images = [...context.images];
         if (context.request === ProjectEvents.Request.File.Create)

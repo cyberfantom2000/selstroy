@@ -61,39 +61,13 @@ export class AdminProjectItem {
             });
         };
 
-        this.previewImage = new EditableImage(registry.getTemplate('editable-image-template'));
-        this.element.querySelector('[name="preview-image-container"]').appendChild(this.previewImage.element);
-
-        this.previewImage.clicked = (url) => this.bus.emit(ProjectEvents.Request.File.Open, {url: url, type: ProjectFileType.Preview});
-        this.previewImage.editClicked = () => {
-            this.bus.emit(ProjectEvents.Request.File.Edit, {
-                context: {...this.data, type: ProjectFileType.Preview},
-                data: this.previewImage.data
-            });
-        };
-        this.previewImage.removeClicked = () => {
-            this.bus.emit(ProjectEvents.Request.File.Remove, {
-                context: {...this.data, type: ProjectFileType.Preview},
-                data: this.previewImage.data
-            });
-        };
-
-        this.masterPlane = new EditableImage(registry.getTemplate('editable-image-template'));
-        this.element.querySelector('[name="master-plane-image-container"]').appendChild(this.masterPlane.element);
-
-        this.masterPlane.clicked = (url) => this.bus.emit(ProjectEvents.Request.File.Open, {url: url, type: ProjectFileType.MasterPlan});
-        this.masterPlane.editClicked = () => {
-            this.bus.emit(ProjectEvents.Request.File.Edit, {
-                context: {...this.data, type: ProjectFileType.MasterPlan},
-                data: this.masterPlane.data
-            });
-        };
-        this.masterPlane.removeClicked = () => {
-            this.bus.emit(ProjectEvents.Request.File.Remove, {
-                context: {...this.data, type: ProjectFileType.MasterPlan},
-                data: this.masterPlane.data
-            });
-        };
+        this.previewImage = this.createImage({registry, containerName: 'preview-image-container', type: ProjectFileType.Preview});
+        this.catalogPreviewImage = this.createImage({
+            registry,
+            containerName: 'catalog-preview-image-container',
+            type: ProjectFileType.CatalogPreview,
+        });
+        this.masterPlane = this.createImage({registry, containerName: 'master-plane-image-container', type: ProjectFileType.MasterPlan});
 
         this.liveMap = new EditableHtml(registry.getTemplate('editable-html-template'));
         this.element.querySelector('[name="interactive-map-container"]').appendChild(this.liveMap.element);
@@ -131,12 +105,29 @@ export class AdminProjectItem {
 
     }
 
+    createImage({registry, containerName, type}) {
+        const image = new EditableImage(registry.getTemplate('editable-image-template'));
+        this.element.querySelector(`[name="${containerName}"]`).appendChild(image.element);
+
+        image.clicked = (url) => this.bus.emit(ProjectEvents.Request.File.Open, {url, type});
+        image.editClicked = () => this.bus.emit(ProjectEvents.Request.File.Edit, {
+            context: {...this.data, type},
+            data: image.data,
+        });
+        image.removeClicked = () => this.bus.emit(ProjectEvents.Request.File.Remove, {
+            context: {...this.data, type},
+            data: image.data,
+        });
+        return image;
+    }
+
     update(data) {
         this.data = data;
         this.parameters.update(data);
         this.description.update([data.description]);
         this.details.update(data.details);
         this.previewImage.update(data.previewImage);
+        this.catalogPreviewImage.update(data.catalogPreviewImage);
         this.masterPlane.update(data.masterPlaneImage);
         this.floorPlan.update(data.floorPlan);
         this.liveMap.update(data.liveMap);
