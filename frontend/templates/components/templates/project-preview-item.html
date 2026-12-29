@@ -1,7 +1,10 @@
 <template id="project-preview-item-template">
     <div class="flex-1 group">
         <a class="block">
-            <div class="h-[200px] lg:h-[400px] group-hover:h-[160px] lg:group-hover:h-[320px] transition-all duration-300 ease-in-out">
+            <div class="aspect-square w-full [&_img]:object-contain transition-[height] duration-300 ease-in-out
+                md:[@media(hover:hover)]:h-[200px] lg:[@media(hover:hover)]:h-[400px]
+                md:[@media(hover:hover)]:group-hover:h-[160px] lg:[@media(hover:hover)]:group-hover:h-[320px]
+                md:[@media(hover:hover)]:[&_img]:object-cover">
                 {% include 'components/covered-dynamic-image.html' %}
             </div>
 

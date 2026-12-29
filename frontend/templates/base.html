@@ -2,7 +2,7 @@
 
 {% block body %}
     <header id="site-header" class="sticky w-full top-0 shrink-0 z-50 shadow">
-        <div id="mobile-menu-overlay" class="fixed inset-0 bg-black/50 hidden lg:hidden" aria-hidden="true"></div>
+        <div id="mobile-menu-overlay" class="fixed inset-0 bg-black/50 lg:hidden" aria-hidden="true"></div>
         <nav aria-label="Основная навигация" class="relative bg-white border-gray-200 py-2.5 dark:bg-gray-900">
             <div class="flex items-center px-4 mx-auto">
                 <div class="shrink-0">
@@ -14,7 +14,7 @@
                 </div>
 
                 <div class="flex-1 flex justify-center">
-                    <div class="absolute top-full left-0 hidden w-full max-h-[calc(100dvh-84px)] overflow-y-auto bg-white px-4 pb-4 shadow-lg dark:bg-gray-900 lg:static lg:flex lg:w-auto lg:max-h-none lg:overflow-visible lg:p-0 lg:shadow-none" id="site-navigation">
+                    <div class="absolute top-full left-0 w-full max-h-[calc(100dvh-84px)] overflow-y-auto bg-white px-4 pb-4 shadow-lg dark:bg-gray-900 lg:static lg:flex lg:w-auto lg:max-h-none lg:overflow-visible lg:p-0 lg:shadow-none" id="site-navigation">
                         <ul class="flex flex-col font-medium lg:flex-row lg:space-x-8">
                             <li>
                                 <a id="menu-home" href="/" class="block py-2 pl-3 pr-4 text-gray-500 border-b border-gray-100 hover:bg-gray-50 lg:hover:bg-transparent lg:border-0 lg:hover:text-primary-600 lg:p-0 dark:text-gray-400 lg:dark:hover:text-primary-400 dark:hover:bg-gray-700 dark:hover:text-white lg:dark:hover:bg-transparent dark:border-gray-700 transition-all active:scale-95">Главная</a>
@@ -48,13 +48,13 @@
                 <div class="shrink-0">
                     <div class="flex items-center gap-2 lg:flex-col lg:items-end lg:gap-0 lg:order-2">
                         <div class="flex items-center gap-2 lg:flex-col lg:gap-1">
-                                <a href="https://max.ru/u/f9LHodD0cOLmM6jeCsfbJajrusYb9XXeBvMdpPh0z28y_nLKQifuO68rDt4" aria-label="Написать в MAX: +7(921)205-72-80" class="inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 space-x-2 text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition-all active:scale-95">
+                                <a href="https://max.ru/u/f9LHodD0cOLmM6jeCsfbJajrusYb9XXeBvMdpPh0z28y_nLKQifuO68rDt4" aria-label="Написать в MAX: +7(921)205-72-80" class="inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 space-x-2 text-gray-500 dark:text-gray-400 transition-all active:scale-95 [@media(hover:hover)]:hover:text-primary-600 [@media(hover:hover)]:dark:hover:text-primary-400">
                                     <svg class="h-6 w-6">
                                         <use href="/static/svg/max-messenger-logo-mono.svg#logo"></use>
                                     </svg>
                                     <span class="hidden lg:flex">+7(921)205-72-80</span>
                                 </a>
-                                <a href="tel:+78162774400" aria-label="Позвонить: +7(8162)77-44-00" class="inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 space-x-2 text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition-all active:scale-95">
+                                <a href="tel:+78162774400" aria-label="Позвонить: +7(8162)77-44-00" class="inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-0 lg:min-w-0 space-x-2 text-gray-500 dark:text-gray-400 transition-all active:scale-95 [@media(hover:hover)]:hover:text-primary-600 [@media(hover:hover)]:dark:hover:text-primary-400">
                                     <svg class="h-6 w-6">
                                         <use href="/static/svg/phone.svg#icon-phone"></use>
                                     </svg>
@@ -63,7 +63,7 @@
                         </div>
                         {% include 'components/theme-switch.html' %}
                         <div class="flex items-center lg:hidden">                    
-                            <button id="mobile-menu-toggle" type="button" class="inline-flex items-center justify-center h-11 w-11 text-sm rounded-lg text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600" aria-label="Открыть меню" aria-controls="site-navigation" aria-expanded="false">
+                            <button id="mobile-menu-toggle" type="button" class="inline-flex items-center justify-center h-11 w-11 text-sm rounded-lg text-gray-500 dark:text-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 [@media(hover:hover)]:hover:text-primary-600 [@media(hover:hover)]:dark:hover:text-primary-400" aria-label="Открыть меню" aria-controls="site-navigation" aria-expanded="false">
                                 <svg name="burger-icon" class="h-7 w-7" aria-hidden="true">
                                     <use href="/static/svg/burger.svg#burger"></use>
                                 </svg>

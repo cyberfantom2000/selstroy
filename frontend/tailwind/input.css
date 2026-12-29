@@ -22,6 +22,40 @@
 }
 
 @layer components {
+  @media not all and (min-width: 1024px) {
+    #site-navigation,
+    #mobile-menu-overlay {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #site-navigation {
+      transform: translateY(-8px);
+    }
+
+    #site-header:has(#mobile-menu-toggle[aria-expanded="true"]) :is(#site-navigation, #mobile-menu-overlay) {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #site-header:has(#mobile-menu-toggle[aria-expanded="true"]) #site-navigation {
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #site-navigation,
+      #mobile-menu-overlay {
+        transition: opacity 200ms ease-out, visibility 200ms;
+      }
+
+      #site-navigation {
+        transition-property: opacity, visibility, transform;
+      }
+    }
+  }
+
   .project-details-toggling {
     overflow-anchor: none;
   }

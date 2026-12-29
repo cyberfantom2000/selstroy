@@ -11,6 +11,7 @@ export class MobileMenu {
 
         this.desktop = window.matchMedia('(min-width: 1024px)');
         this.isOpen = false;
+        this.panel.inert = !this.desktop.matches;
 
         this.button.addEventListener('click', () => this.setOpen(!this.isOpen));
         this.overlay.addEventListener('click', () => this.setOpen(false));
@@ -23,6 +24,8 @@ export class MobileMenu {
         this.desktop.addEventListener('change', () => {
             if (this.desktop.matches)
                 this.setOpen(false);
+
+            this.panel.inert = !this.desktop.matches && !this.isOpen;
         });
 
         document.addEventListener('keydown', (event) => this.onKeyDown(event));
@@ -33,9 +36,6 @@ export class MobileMenu {
         if (open === this.isOpen || (open && this.desktop.matches)) return;
 
         this.isOpen = open;
-
-        this.panel.classList.toggle('hidden', !open);
-        this.overlay.classList.toggle('hidden', !open);
 
         this.burgerIcon.classList.toggle('hidden', open);
         this.closeIcon.classList.toggle('hidden', !open);
@@ -63,6 +63,8 @@ export class MobileMenu {
             if (this.panel.contains(document.activeElement) && !this.desktop.matches)
                 this.button.focus();
         }
+
+        this.panel.inert = !this.desktop.matches && !open;
     }
 
     onKeyDown(event) {
