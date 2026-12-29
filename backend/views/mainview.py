@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import Request, APIRouter
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import HTMLResponse, Response
@@ -9,11 +11,11 @@ from ..repository.utils import RESERVED_PROJECT_SLUGS
 from .templates import templates
 
 
-class ApartmentProjectConvertor(StringConvertor):
+class ProjectSlugConvertor(StringConvertor):
     regex = rf"(?!(?:{'|'.join(sorted(RESERVED_PROJECT_SLUGS))})(?:/|$))[^/]+"
 
 
-register_url_convertor('apartment_project', ApartmentProjectConvertor())
+register_url_convertor('project_slug', ProjectSlugConvertor())
 
 
 class MainViewRouter:
@@ -29,14 +31,14 @@ class MainViewRouter:
 
         self.router.add_api_route('/', self.index, include_in_schema=False)
         self.router.add_api_route('/projects', self.projects, include_in_schema=False)
-        self.router.add_api_route('/projects/{slug}', self.project, include_in_schema=False)
         self.router.add_api_route('/promo', self.promo, include_in_schema=False)
         self.router.add_api_route('/gallery', self.gallery, include_in_schema=False)
         self.router.add_api_route('/contacts', self.contacts, include_in_schema=False)
         self.router.add_api_route('/about', self.about, include_in_schema=False)
         self.router.add_api_route('/renovation', self.renovation, include_in_schema=False)
         self.router.add_api_route('/news', self.news, include_in_schema=False)
-        self.router.add_api_route('/{project_slug:apartment_project}/{apartment_slug}', self.apartment, include_in_schema=False)
+        self.router.add_api_route('/{slug:project_slug}', self.project, include_in_schema=False)
+        self.router.add_api_route('/{project_slug:project_slug}/{apartment_slug}', self.apartment, include_in_schema=False)
 
     async def index(self, request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
@@ -51,8 +53,11 @@ class MainViewRouter:
         )
 
     async def project(self, slug: str, request: Request) -> HTMLResponse:
-        if not await self._published_entity_exists(request, self.project_manager, slug):
-            return await self.not_found(request)
+        if self.session_factory is None:
+            raise HTTPException(status_code=404)
+
+        async with self.session_factory() as session:
+            await self._published_project_id(session, slug)
 
         return templates.TemplateResponse(
             request=request,
@@ -64,16 +69,7 @@ class MainViewRouter:
             raise HTTPException(status_code=404)
 
         async with self.session_factory() as session:
-            projects = await self.project_manager.get(
-                session=session,
-                filters={'slug': project_slug, 'is_draft': False},
-                fields=['id'],
-                limit=1,
-            )
-            if not projects:
-                raise HTTPException(status_code=404)
-
-            project_id = projects[0]['id']
+            project_id = await self._published_project_id(session, project_slug)
             apartments = await self.apartment_manager.get(
                 session=session,
                 filters={'project_id': project_id, 'slug': apartment_slug, 'is_draft': False},
@@ -136,18 +132,15 @@ class MainViewRouter:
             status_code=404,
         )
 
-    @staticmethod
-    async def _published_entity_exists(request: Request, manager: ModelManager | None, slug: str) -> bool:
-        """ Check that a published entity with the given slug exists.
-        Skip the check when the manager or the database session is unavailable.
-        """
-        if manager is None:
-            return True
+    async def _published_project_id(self, session, slug: str) -> UUID:
+        """Return the project ID for a published slug or raise HTTP 404."""
+        projects = await self.project_manager.get(
+            session=session,
+            filters={'slug': slug, 'is_draft': False},
+            fields=['id'],
+            limit=1,
+        )
+        if not projects:
+            raise HTTPException(status_code=404)
 
-        session = getattr(request.state, 'db_session', None)
-        if session is None:
-            return True
-
-        items = await manager.get(session=session, filters={'slug': slug, 'is_draft': False},
-                                  fields=['id'], limit=1)
-        return bool(items)
+        return projects[0]['id']

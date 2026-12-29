@@ -1,5 +1,6 @@
 import { ModalWithTwoButtons } from './modal.mjs';
 import { ModalEvents, ProjectEvents } from '../core/events.mjs';
+import { projectPagePath } from '../api/base-urls.mjs';
 
 
 export class ProjectModal extends ModalWithTwoButtons {
@@ -76,7 +77,7 @@ export class ProjectModal extends ModalWithTwoButtons {
     }
 
     updatePath() {
-        this.path.textContent = `/projects/${this.inputs.slug.value.trim() || 'адрес-проекта'}`;
+        this.path.textContent = projectPagePath(this.inputs.slug.value.trim() || 'адрес-проекта');
     }
 
     data() {

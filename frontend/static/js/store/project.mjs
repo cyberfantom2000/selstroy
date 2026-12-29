@@ -1,4 +1,4 @@
-import { ApiUrls, BaseUrls } from "../api/base-urls.mjs";
+import { ApiUrls, projectPagePath } from "../api/base-urls.mjs";
 import { ProjectEvents, ModelErrorType, NavigationEvents } from "../core/events.mjs";
 import { normalizeFile, normalizeMedia, normalizeImages, denormalize } from "./common.mjs";
 
@@ -29,7 +29,7 @@ function normalizeProject(data) {
         releaseDate: data.release_date,
         saleStatus: data.sale_status,
         slug: data.slug,
-        url: `${BaseUrls.projects}/${data.slug}`,
+        url: projectPagePath(data.slug),
         liveMapUrl: data.live_map ? `${ApiUrls.media}/${data.live_map.id}` : '',
         floorPlanUrl: data.floor_plan ? `${ApiUrls.media}/${data.floor_plan.id}` : '',
         details: [],

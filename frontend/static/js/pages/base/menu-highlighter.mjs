@@ -10,7 +10,7 @@ export class MenuHighlighter {
         };
 
         let path = location.pathname.replace(/\/$/, '') || '/';
-        if (path.startsWith('/projects/') || document.getElementById('apartment-page'))
+        if (document.getElementById('project-page') || document.getElementById('apartment-page'))
             path = '/projects';
 
         const activeLink = this.paths[path];

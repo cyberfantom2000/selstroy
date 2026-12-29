@@ -16,10 +16,10 @@ export const ApiUrls = {
     searchApartments: '/api/search/apartments'
 };
 
-export const BaseUrls = {
-    projects: '/projects',
-};
+export function projectPagePath(slug) {
+    return `/${slug}`;
+}
 
 export function apartmentPagePath(projectSlug, apartmentSlug) {
-    return `/${projectSlug}/${apartmentSlug}`;
+    return `${projectPagePath(projectSlug)}/${apartmentSlug}`;
 }

@@ -132,7 +132,6 @@ def register(app, lifespan) -> None:
     async_session = sessionmaker(bind=async_engine, class_=AsyncSession, expire_on_commit=False)
 
     db_allowed_routes = [router.router.prefix for router in routers]
-    db_allowed_routes.append('/projects/')
     if settings.with_auth:
         db_allowed_routes.append('/admin')
         log.info('adding oauth middleware')
