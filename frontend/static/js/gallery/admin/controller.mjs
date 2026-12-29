@@ -12,7 +12,7 @@ export class AdminGalleryController {
 
         this.bus.on(GalleryEvents.Error, (type, error) => this.onError(type, error));
 
-        this.bus.on(GalleryEvents.Request.Open, (url) => this.bus.emit(ModalEvents.ImageView.Open, url));
+        this.bus.on(GalleryEvents.Request.Open, url => this.bus.emit(ModalEvents.ImageGallery.Open, url, {navigable: false}));
 
         this.bus.on(GalleryEvents.Request.Create, () => {
             this.bus.emit(ModalEvents.GalleryItem.Open, {

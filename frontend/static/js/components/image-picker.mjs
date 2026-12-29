@@ -1,12 +1,16 @@
 import { ImageLibrary } from './image-library.mjs';
+import { ModalEvents } from '../core/events.mjs';
 
 
 export class ImagePicker {
-    constructor({element, registry}) {
+    constructor({element, registry, bus}) {
         this.image = null;
         this.selected = element.querySelector('[name="selected-image"]');
         this.preview = this.selected.querySelector('img');
         this.error = element.querySelector('[name="image-error"]');
+        this.selected.querySelector('[name="preview-button"]').onclick = () => {
+            bus.emit(ModalEvents.ImageGallery.Open, this.image.url, {navigable: false});
+        };
 
         this.library = new ImageLibrary({element: element.querySelector('[name="image-library"]'), registry});
         this.library.onselect = image => this.setImage(image);

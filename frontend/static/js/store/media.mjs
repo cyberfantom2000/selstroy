@@ -1,10 +1,6 @@
 import { ApiUrls } from "../api/base-urls.mjs";
 import { MediaEvents, MediaErrorType, PopupEvents, ModelErrorType } from "../core/events.mjs";
-
-
-function isImageExt(ext) {
-    return ['.png', '.jpg', '.jpeg'].includes(ext);
-}
+import { isImageFile } from './common.mjs';
 
 
 function normalize(data) {
@@ -12,7 +8,7 @@ function normalize(data) {
         id: data.id,
         name: data.name,
         ext: data.ext,
-        isImage: isImageExt(data.ext),
+        isImage: isImageFile(data),
         url: `${ApiUrls.media}/${data.id}`,
         size: data.size,
         fullName: `${data.name}.${data.ext}`,

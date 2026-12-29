@@ -6,7 +6,7 @@ import { NewsEvents, ModalEvents } from '../core/events.mjs';
 export class NewsEditor extends FormModal {
     constructor({registry, bus}) {
         super({element: registry.get('news-editor'), bus});
-        this.photos = new NewsPhotoPicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
+        this.photos = new NewsPhotoPicker({element: this.element.querySelector('[name="photo-picker"]'), registry, bus});
         this.submitClicked = data => bus.emit(NewsEvents.Request.Save, data);
 
         bus.on(ModalEvents.News.Open, data => this.open({

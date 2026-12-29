@@ -9,7 +9,7 @@ import { AdminSessionController } from '../admin/session-controller.mjs';
 
 import { TooltipModal } from "../../modals/tooltip-modal.mjs";
 import { ConfirmModal } from "../../modals/confirm-modal.mjs";
-import { ImageViewModal } from "../../modals/image-modal.mjs";
+import { GalleryPreview } from '../../components/gallery-preview.mjs';
 import { HtmlViewModal } from "../../modals/html-view-modal.mjs";
 import { EditableFileModal } from "../../modals/file-modal.mjs";
 
@@ -30,7 +30,6 @@ import { NewsStore } from '../../store/news.mjs';
 import { AdminNewsController } from '../../news/admin/controller.mjs';
 import { AdminNewsSubpage } from '../../news/admin/subpage.mjs';
 import { NewsEditor } from '../../news/editor.mjs';
-import { GalleryPreview } from '../../components/gallery-preview.mjs';
 
 import { ProjectApi } from "../../api/project.mjs"
 import { ProjectStore } from "../../store/project.mjs"
@@ -115,10 +114,10 @@ function createEditableFileModal(bus, registry) {
 }
 
 
-function createImageViewModal(bus, registry) {
+function createGalleryPreview(bus, registry) {
     try {
-        registry.register('image-view-modal', '#image-view-modal');
-        return new ImageViewModal({registry: registry, bus: bus});
+        registry.register('gallery-preview-modal', '#gallery-preview-modal');
+        return new GalleryPreview({registry, bus});
     } catch (err) {
         bus.emit(PopupEvents.Message.Err.Show, err);
         console.log(err);
@@ -203,9 +202,7 @@ function createNewsSubpage(bus, registry) {
         registry.register('news-item-template', '#news-item-template');
         registry.register('carousel-dot-template', '#carousel-dot-template');
         registry.register('carousel-slide-template', '#carousel-slide-template');
-        registry.register('gallery-preview-modal', '#gallery-preview-modal');
         const editor = new NewsEditor({registry, bus});
-        const preview = new GalleryPreview({registry, bus});
         return new AdminNewsSubpage({registry, bus});
     } catch (err) {
         bus.emit(PopupEvents.Message.Err.Show, err);
@@ -368,7 +365,7 @@ function initializeAdminTabs(bus, registry) {
     const tooltipModal = createTooltipModal(bus, registry);
     const confirmModal = createConfirmModal(bus, registry);
     const editableFileModal = createEditableFileModal(bus, registry);
-    const imageModal = createImageViewModal(bus, registry);
+    createGalleryPreview(bus, registry);
     const htmlModal = createHtmlViewModal(bus, registry);
 
     // TODO Перенести в отложенную инициализацию и создавать это все когда SubpageManager открывает страницу

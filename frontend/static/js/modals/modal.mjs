@@ -1,7 +1,15 @@
+const openModals = new Set();
+
+
 export class Modal {
     constructor(modal) {
         this.element = modal;
-        this.escapeHandler = (event) => { if (event.key === 'Escape') this.reject(); };
+        this.escapeHandler = event => {
+            if (event.key === 'Escape' && !event.defaultPrevented && this.isTopmost()) {
+                event.preventDefault();
+                this.reject();
+            }
+        };
 
         this.background = this.element.querySelector('[name="background"]');
         this.closeButton = this.element.querySelector('[name="close-button"]');
@@ -33,13 +41,19 @@ export class Modal {
     }
 
     show() {
+        openModals.add(this);
         this.element.classList.remove('hidden');
         document.addEventListener('keydown', this.escapeHandler);
     }
 
     hide() {
+        openModals.delete(this);
         this.element.classList.add('hidden');
         document.removeEventListener('keydown', this.escapeHandler);
+    }
+
+    isTopmost() {
+        return [...openModals].at(-1) === this;
     }
 
     validate() {

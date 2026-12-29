@@ -7,7 +7,7 @@ export class GalleryItemModal extends FormModal {
     constructor({registry, bus}) {
         super({element: registry.get('gallery-item-modal'), bus});
         this.identifier = this.element.querySelector('[name="identifier"]');
-        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
+        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry, bus});
 
         bus.on(ModalEvents.GalleryItem.Open, payload => this.open(payload));
         bus.on(GalleryEvents.Images, images => this.picker.setLibrary(images));

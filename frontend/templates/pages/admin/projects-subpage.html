@@ -6,31 +6,22 @@
 
 {% include 'components/project-editor.html' %}
 {% include 'components/project-subeditors.html' %}
-{% include 'components/templates/image-view-modal.html' %}
 {% include 'components/templates/project-item.html' %}
 {% include 'components/templates/project-workspace.html' %}
-
-<div id="html-view-modal" class="fixed inset-0 z-50 hidden">
-    <div name="background" class="absolute inset-0 bg-black/50"></div>
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-        <div class="pointer-events-auto relative flex max-h-full w-full max-w-6xl flex-col rounded-3xl bg-gray-200 p-4 dark:bg-gray-800">
-            <button name="close-button" type="button" aria-label="Закрыть просмотр файла" class="admin-action mb-2 self-end">Закрыть</button>
-            <iframe title="Просмотр файла" class="h-[75vh] min-h-0 w-full rounded-xl border-0 bg-white"></iframe>
-        </div>
-    </div>
-</div>
 
 <template id="editable-image-template">
     <div class="relative flex aspect-video h-20 min-w-0">
         {{ preview_actions('Изменить изображение', 'Снять изображение') }}
         {% include 'components/dynamic-image.html' %}
+        <button name="preview-button" type="button" aria-label="Увеличить изображение" class="absolute inset-0 w-full cursor-zoom-in rounded-xl disabled:cursor-default"></button>
     </div>
 </template>
 
 <template id="editable-html-template">
     <div class="relative flex aspect-video h-20 min-w-0">
         {{ preview_actions('Изменить файл', 'Снять файл') }}
-        <iframe name="preview" title="Превью файла" class="pointer-events-none absolute inset-0 hidden h-full w-full rounded-xl border-0 bg-white"></iframe>
+        <iframe name="preview" title="Превью файла" tabindex="-1" class="pointer-events-none absolute inset-0 hidden h-full w-full rounded-xl border-0 bg-white"></iframe>
         <div name="placeholder" class="absolute inset-0 flex items-center justify-center rounded-xl bg-gray-300 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-400">Файл не задан</div>
+        <button name="preview-button" type="button" aria-label="Открыть просмотр файла" class="absolute inset-0 w-full rounded-xl"></button>
     </div>
 </template>

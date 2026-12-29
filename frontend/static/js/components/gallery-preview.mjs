@@ -1,8 +1,8 @@
 import { ModalEvents, PopupEvents } from "../core/events.mjs";
-import { Modal } from "../modals/modal.mjs";
+import { PreviewModal } from "../modals/preview-modal.mjs";
 
 
-export class GalleryPreview extends Modal {
+export class GalleryPreview extends PreviewModal {
     constructor({registry, bus}) {
         super(registry.get('gallery-preview-modal'));
             
@@ -58,36 +58,19 @@ export class GalleryPreview extends Modal {
     }
 
     show() {
-        const opening = this.element.classList.contains('hidden');
-        if (opening) {
-            this.previousFocus = document.activeElement;
-            this.wasScrollLocked = document.documentElement.classList.contains('overflow-hidden');
-            document.documentElement.classList.add('overflow-hidden');
-        }
-
         super.show();
         document.addEventListener('keydown', this.keyHandler);
-
-        if (opening)
-            this.closeButton.focus({preventScroll: true});
     }
 
     hide() {
-        const wasOpen = !this.element.classList.contains('hidden');
         super.hide();
         document.removeEventListener('keydown', this.keyHandler);
         this.touchStart = null;
         this.update('', {});
-
-        if (!wasOpen) return;
-
-        document.documentElement.classList.toggle('overflow-hidden', this.wasScrollLocked);
-        this.previousFocus?.focus({preventScroll: true});
-        this.previousFocus = null;
     }
 
     onKeyDown(event) {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!this.isTopmost() || event.altKey || event.ctrlKey || event.metaKey) return;
 
         if (event.key === 'ArrowRight' && !this.nextButton.classList.contains('hidden')) {
             event.preventDefault();

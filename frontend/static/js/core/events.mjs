@@ -214,10 +214,6 @@ export const ModalEvents = {
         Confirmed: 'modal:project:detail:confirmed',
         Rejected: 'modal:project:detail:rejected',
     },
-    ImageView: {
-        Open: 'modal:image:view:open',
-        Rejected: 'modal:image:view:rejected',
-    },
     HtmlView: {
         Open: 'modal:html:view:open',
         Rejected: 'modal:html:view:rejected',

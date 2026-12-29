@@ -102,7 +102,7 @@ export class FormModal extends ModalWithTwoButtons {
     }
 
     trapFocus(event) {
-        if (event.key === 'Tab') {
+        if (event.key === 'Tab' && this.isTopmost()) {
             const controls = [...this.element.querySelectorAll('input, textarea, select, button, a[href]')]
                 .filter(control => !control.matches(':disabled') && control.getClientRects().length);
             const first = controls[0];

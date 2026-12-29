@@ -24,7 +24,7 @@ export class AdminSettingsSubpage extends Page {
         this.heroImage.hide();
         this.heroImage.editClicked = () => this.bus.emit(SiteSettingsEvents.Request.EditImage);
         this.heroImage.removeClicked = () => this.bus.emit(SiteSettingsEvents.Request.RemoveImage);
-        this.heroImage.clicked = url => this.bus.emit(ModalEvents.ImageView.Open, url);
+        this.heroImage.clicked = url => this.bus.emit(ModalEvents.ImageGallery.Open, url, {navigable: false});
         this.heroImage.image.onerror = () => this.heroImage.hide();
         this.pageContainer.querySelector('[name="hero-image"]').appendChild(this.heroImage.element);
 

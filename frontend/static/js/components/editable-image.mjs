@@ -6,9 +6,10 @@ export class EditableImage extends EditableFile {
         super(element);
 
         this.image = element.querySelector('img');
+        this.previewButton = element.querySelector('[name="preview-button"]');
         this.clicked = null;
 
-        this.image.onclick = () => { if (this.clicked && this.data) this.clicked(this.data.url); };
+        this.previewButton.onclick = () => this.clicked?.(this.data.url);
     }
 
     hide(hidden = true) {
@@ -17,6 +18,7 @@ export class EditableImage extends EditableFile {
 
     update(data) {
         super.update(data);
+        this.previewButton.disabled = !this.data?.url;
 
         if (this.data) {
             this.image.src = this.data.url;

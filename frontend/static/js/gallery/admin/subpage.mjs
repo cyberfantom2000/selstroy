@@ -31,8 +31,7 @@ export class AdminGallerySubpage extends Page {
         for (const data of galleryItems) {
             if (!this.items.has(data.id)) {
                 const item = new EditableImage(this.registry.getTemplate('gallery-item-template'));
-                item.previewButton = item.element.querySelector('[name="preview-button"]');
-                item.previewButton.onclick = () => this.bus.emit(GalleryEvents.Request.Open, item.data.url);
+                item.clicked = url => this.bus.emit(GalleryEvents.Request.Open, url);
                 this.items.set(data.id, item);
                 this.pushItemToFront(item.element);
             }
@@ -41,7 +40,6 @@ export class AdminGallerySubpage extends Page {
             item.editClicked = () => this.bus.emit(GalleryEvents.Request.Edit, data);
             item.removeClicked = () => this.bus.emit(GalleryEvents.Request.Remove, data);
             item.update(data.image);
-            item.previewButton.disabled = !data.image;
             item.removeBtn.disabled = false;
         }
     }

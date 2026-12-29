@@ -6,7 +6,7 @@ import { ModalEvents, ProjectEvents } from '../core/events.mjs';
 export class ProjectDetailModal extends FormModal {
     constructor({registry, bus}) {
         super({element: registry.get('project-detail-modal'), bus});
-        this.photos = new ImageListPicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
+        this.photos = new ImageListPicker({element: this.element.querySelector('[name="photo-picker"]'), registry, bus});
         bus.on(ModalEvents.ProjectDetail.Open, payload => this.open(payload));
         bus.on(ProjectEvents.Images, images => this.photos.setLibrary(images));
         this.submitClicked = data => bus.emit(ModalEvents.ProjectDetail.Confirmed, data);

@@ -19,7 +19,9 @@
         </header>
         <div class="grid min-w-0 items-start gap-4 rounded-2xl bg-white p-4 dark:bg-gray-900 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
-                <img name="image" alt="Фотография акции" class="hidden h-full w-full object-contain">
+                <button name="preview-button" type="button" aria-label="Увеличить фотографию акции" class="hidden h-full w-full cursor-zoom-in">
+                    <img name="image" alt="" class="h-full w-full object-contain">
+                </button>
                 <span name="image-empty" class="p-3 text-center text-sm text-gray-600 dark:text-gray-400">Фотография не выбрана</span>
             </div>
             <div name="description" class="news-content min-w-0 overflow-x-auto whitespace-pre-line [&>:first-child]:mt-0 [&>:last-child]:mb-0"></div>

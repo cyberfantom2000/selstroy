@@ -7,7 +7,9 @@
 
 <template id="selected-image-template">
     <div class="min-w-0 rounded-xl bg-gray-100 p-2 dark:bg-gray-800">
-        <img alt="Выбранная фотография" class="aspect-video w-full rounded-lg object-cover">
+        <button name="preview-button" type="button" aria-label="Увеличить выбранную фотографию" class="block w-full cursor-zoom-in rounded-lg">
+            <img alt="" class="aspect-video w-full rounded-lg object-cover">
+        </button>
         <div class="mt-1 flex items-center justify-between gap-2">
             <span name="position" class="text-xs text-gray-500 dark:text-gray-400"></span>
             <button name="remove" type="button" aria-label="Убрать фотографию" class="admin-action px-2 hover:text-red-500"><svg class="h-5 w-5" aria-hidden="true"><use href="/static/svg/trash.svg#icon"></use></svg></button>

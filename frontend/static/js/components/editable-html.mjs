@@ -6,14 +6,16 @@ export class EditableHtml extends EditableFile {
         super(element);
 
         this.preview = element.querySelector('iframe');
+        this.previewButton = element.querySelector('[name="preview-button"]');
         this.placeholder = element.querySelector('[name="placeholder"]');
         this.clicked = null;
 
-        this.element.onclick = () => { if (this.clicked && this.data) this.clicked(this.data.url); };
+        this.previewButton.onclick = () => this.clicked?.(this.data.url);
     }
 
     update(data) {
         super.update(data);
+        this.previewButton.classList.toggle('hidden', !this.data?.url);
 
         if (this.data) {
             this.preview.src = this.data.url;

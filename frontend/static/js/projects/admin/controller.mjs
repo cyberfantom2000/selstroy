@@ -67,7 +67,10 @@ export class AdminProjectController {
         /* Project file events */
         this.bus.on(ProjectEvents.Request.File.Open, ({url, type}) => {
             const isHtml = type === ProjectFileType.FloorPlan || type === ProjectFileType.LiveMap;
-            this.bus.emit(isHtml ? ModalEvents.HtmlView.Open : ModalEvents.ImageView.Open, url);
+            if (isHtml)
+                this.bus.emit(ModalEvents.HtmlView.Open, url);
+            else
+                this.bus.emit(ModalEvents.ImageGallery.Open, url, {navigable: false});
         });
 
         this.bus.on(ProjectEvents.Request.File.Create, ({context}) => {

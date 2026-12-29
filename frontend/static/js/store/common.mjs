@@ -11,8 +11,12 @@ export function normalizeFile(data) {
 
 export function normalizeImages(data) {
     return data
-        .filter(file => /^(png|jpe?g|webp|gif|avif)$/i.test(file.ext.replace(/^\./, '')))
+        .filter(isImageFile)
         .map(file => ({...normalizeFile(file), name: file.name}));
+}
+
+export function isImageFile(file) {
+    return /^\.?(png|jpe?g|webp|gif|avif)$/i.test(file.ext);
 }
 
 export function normalizeMedia(data) {

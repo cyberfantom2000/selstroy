@@ -1,4 +1,4 @@
-import { MediaEvents } from "../../core/events.mjs";
+import { MediaEvents, ModalEvents } from "../../core/events.mjs";
 
 export class AdminMediaItem {
     constructor({registry, bus}) {
@@ -14,7 +14,8 @@ export class AdminMediaItem {
         this.downloadButton = this.element.querySelector('[name="download-button"]');
         this.deleteButton = this.element.querySelector('[name="delete-button"]');
 
-        this.imagePlaceholder.onclick = () => { this.bus.emit(MediaEvents.Request.Open, this.data); };
+        this.imagePlaceholder.onclick = () => bus.emit(ModalEvents.ImageGallery.Open, this.data.url, {navigable: false});
+        this.title.onclick = () => this.bus.emit(MediaEvents.Request.Open, this.data);
         this.basePlaceholder.onclick = () => { this.bus.emit(MediaEvents.Request.Open, this.data); };
         this.copyButton.onclick = () => { this.bus.emit(MediaEvents.Request.CopyId, this.data); };
         this.linkButton.onclick = () => { this.bus.emit(MediaEvents.Request.CopyLink, this.data); };

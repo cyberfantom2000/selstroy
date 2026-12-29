@@ -7,7 +7,7 @@ export class SettingsImageModal extends ModalWithTwoButtons {
     constructor({registry, bus}) {
         super(registry.get('settings-image-modal'));
 
-        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
+        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry, bus});
 
         bus.on(ModalEvents.SiteSettingsImage.Open, image => {
             this.picker.setImage(image);

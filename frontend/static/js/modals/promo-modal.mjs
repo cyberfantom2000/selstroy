@@ -7,7 +7,7 @@ export class PromoModal extends FormModal {
     constructor({registry, bus}) {
         super({element: registry.get('promo-modal'), bus});
         this.identifier = this.element.querySelector('[name="identifier"]');
-        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry});
+        this.picker = new ImagePicker({element: this.element.querySelector('[name="photo-picker"]'), registry, bus});
 
         bus.on(ModalEvents.Promo.Open, payload => this.open(payload));
         bus.on(PromoEvents.Images, images => this.picker.setLibrary(images));

@@ -30,7 +30,9 @@
 
 <template id="news-selected-image-template">
     <div class="flex min-w-0 flex-col gap-1 rounded-xl bg-gray-300 p-2 dark:bg-gray-700">
-        <img alt="" class="aspect-square w-full rounded-lg object-cover">
+        <button name="preview-button" type="button" aria-label="Увеличить выбранную фотографию" class="block w-full cursor-zoom-in rounded-lg">
+            <img alt="" class="aspect-square w-full rounded-lg object-cover">
+        </button>
         <span name="position" class="text-center text-sm text-gray-800 dark:text-gray-300"></span>
         <div class="flex items-center justify-between">
             <div class="flex gap-1">

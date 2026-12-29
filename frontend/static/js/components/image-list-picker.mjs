@@ -1,10 +1,12 @@
 import { ImageLibrary } from './image-library.mjs';
+import { ModalEvents } from '../core/events.mjs';
 
 
 export class ImageListPicker {
-    constructor({element, registry}) {
+    constructor({element, registry, bus}) {
         this.element = element;
         this.registry = registry;
+        this.bus = bus;
         this.images = [];
         this.selected = element.querySelector('[name="selected-images"]');
         this.selectedEmpty = element.querySelector('[name="selected-empty"]');
@@ -49,6 +51,9 @@ export class ImageListPicker {
     selectedItem(image, index) {
         const item = this.registry.getTemplate(this.selectedTemplate());
         item.querySelector('img').src = image.url;
+        item.querySelector('[name="preview-button"]').onclick = () => {
+            this.bus.emit(ModalEvents.ImageGallery.Open, image.url, {navigable: false});
+        };
         item.querySelector('[name="position"]').textContent = `Фото ${index + 1}`;
         return item;
     }
