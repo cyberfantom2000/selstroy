@@ -2,8 +2,7 @@
 
 export const MediaEvents = {
     Request: {
-        Open: 'media:open:request',
-        CopyId: 'media:copy:id:request',
+        Info: 'media:info:request',
         CopyLink: 'media:copy:link:request',
         Download: 'media:download:request',
         Remove: 'media:remove:request',

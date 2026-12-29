@@ -18,57 +18,31 @@
     </div>
 </div>
 
-<div id="media-modal" class="fixed inset-0 z-50 hidden">
+<div id="media-modal" role="dialog" aria-modal="true" aria-labelledby="media-modal-title" class="fixed inset-0 z-50 hidden">
     <div name="background" class="absolute inset-0 bg-black/50"></div>
 
-    <div class="flex items-center justify-center min-h-screen p-4">
-        <div class="relative w-full max-w-6xl bg-gray-200 dark:bg-gray-800 rounded-3xl shadow-xl max-h-[90vh] flex flex-col">
-            <div class="flex justify-end p-4 shrink-0">
-                <button name="close-button" class="flex items-center justify-center text-gray-500 dark:text-gray-300 hover:text-primary-500 active:scale-95">
-                    <svg class="h-6 w-6">
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+        <div class="pointer-events-auto flex max-h-full w-full max-w-md flex-col rounded-3xl bg-gray-200 text-gray-800 shadow-xl dark:bg-gray-800 dark:text-gray-200">
+            <header class="flex shrink-0 items-center justify-between gap-4 p-4">
+                <h2 id="media-modal-title" class="text-lg font-semibold">Информация о файле</h2>
+                <button name="close-button" type="button" aria-label="Закрыть" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-500 hover:bg-gray-300 dark:text-gray-400 dark:hover:bg-gray-700">
+                    <svg class="h-5 w-5" aria-hidden="true">
                         <use href="/static/svg/x-mark.svg#x"></use>
                     </svg>
                 </button>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4 p-4 pt-0 overflow-hidden min-h-0 flex-1">
-                <div class="flex justify-center items-start w-full min-h-0 overflow-hidden">
-                    <div name="image-placeholder" class="hidden aspect-square w-full max-h-full">
-                        {% include  'components/dynamic-image.html' %}
-                    </div>
-
-                    <div name="base-placeholder" class="flex aspect-square w-full max-h-full justify-center hidden">
-                        <svg name="base-placeholder" class="w-44 text-gray-800 dark:text-gray-400">
-                            <use href="/static/svg/file.svg#icon"></use>
-                        </svg>
-                    </div>
-                </div>
-
-                <div class="flex min-h-0 overflow-hidden">
-                    <div class="flex flex-col rounded-3xl bg-gray-300 dark:bg-gray-600 w-full p-4 gap-3 overflow-auto">
-                        <div class="flex flex-wrap gap-2">
-                            <span class="font-medium text-gray-800 dark:text-gray-250">ID:</span>
-                            <span name="id" class="text-gray-600 dark:text-gray-350 break-all"></span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="font-medium text-gray-800 dark:text-gray-250">Имя:</span>
-                            <span name="name" class="text-gray-600 dark:text-gray-350 break-all"></span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="font-medium text-gray-800 dark:text-gray-250">Расширение:</span>
-                            <span name="ext" class="text-gray-600 dark:text-gray-350"></span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="font-medium text-gray-800 dark:text-gray-250">Размер:</span>
-                            <span name="size" class="text-gray-600 dark:text-gray-350"></span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="font-medium text-gray-800 dark:text-gray-250">Ссылка:</span>
-                            <a name="link" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-350 break-all underline"></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </header>
+            <dl class="grid min-h-0 grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 overflow-y-auto px-4 pb-4 text-sm [&>dt]:font-medium [&>dd]:break-all [&>dd]:text-gray-600 dark:[&>dd]:text-gray-350">
+                <dt>ID</dt>
+                <dd name="id"></dd>
+                <dt>Имя</dt>
+                <dd name="name"></dd>
+                <dt>Расширение</dt>
+                <dd name="ext"></dd>
+                <dt>Размер</dt>
+                <dd name="size"></dd>
+                <dt>Ссылка</dt>
+                <dd name="link"></dd>
+            </dl>
         </div>
     </div>
 </div>
@@ -80,18 +54,16 @@
                 <button name="image-placeholder" type="button" aria-label="Увеличить изображение" class="hidden h-full w-full cursor-zoom-in overflow-hidden rounded-3xl bg-gray-200 dark:bg-gray-700">
                     <img alt="" class="h-full w-full object-cover">
                 </button>
-                <button name="base-placeholder" type="button" aria-label="Сведения о файле" class="flex h-full w-full justify-center rounded-3xl">
-                    <svg class="w-44 text-gray-800 dark:text-gray-400" aria-hidden="true">
-                        <use href="/static/svg/file.svg#icon"></use>
-                    </svg>
-                </button>
+                <svg name="base-placeholder" class="w-44 text-gray-800 dark:text-gray-400" aria-hidden="true">
+                    <use href="/static/svg/file.svg#icon"></use>
+                </svg>
             </div>
-            <button name="title" type="button" class="w-44 truncate text-center text-gray-800 hover:underline dark:text-gray-400"></button>
+            <span name="title" class="w-44 truncate text-center text-gray-800 dark:text-gray-400"></span>
         </div>
         <div class="flex flex-col gap-2">
-            <button name="copy-button" title="Копировать ID" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95">
-                <svg class="h-4 w-4">
-                    <use href="/static/svg/copy.svg#icon"></use>
+            <button name="info-button" type="button" title="Информация" aria-label="Информация" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500 active:scale-95">
+                <svg class="h-4 w-4" aria-hidden="true">
+                    <use href="/static/svg/question.svg#icon"></use>
                 </svg>
             </button>
             <button name="link-button" title="Копировать полную ссылку" class="flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-primary-500  active:scale-95">

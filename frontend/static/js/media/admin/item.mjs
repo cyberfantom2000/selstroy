@@ -9,15 +9,13 @@ export class AdminMediaItem {
         this.img = this.element.querySelector('img');
         this.imagePlaceholder = this.element.querySelector('[name="image-placeholder"]');
         this.basePlaceholder = this.element.querySelector('[name="base-placeholder"]');
-        this.copyButton = this.element.querySelector('[name="copy-button"]');
+        this.infoButton = this.element.querySelector('[name="info-button"]');
         this.linkButton = this.element.querySelector('[name="link-button"]');
         this.downloadButton = this.element.querySelector('[name="download-button"]');
         this.deleteButton = this.element.querySelector('[name="delete-button"]');
 
         this.imagePlaceholder.onclick = () => bus.emit(ModalEvents.ImageGallery.Open, this.data.url, {navigable: false});
-        this.title.onclick = () => this.bus.emit(MediaEvents.Request.Open, this.data);
-        this.basePlaceholder.onclick = () => { this.bus.emit(MediaEvents.Request.Open, this.data); };
-        this.copyButton.onclick = () => { this.bus.emit(MediaEvents.Request.CopyId, this.data); };
+        this.infoButton.onclick = () => this.bus.emit(MediaEvents.Request.Info, this.data);
         this.linkButton.onclick = () => { this.bus.emit(MediaEvents.Request.CopyLink, this.data); };
         this.downloadButton.onclick = () => { this.bus.emit(MediaEvents.Request.Download, this.data); };
         this.deleteButton.onclick = () => { this.bus.emit(MediaEvents.Request.Remove, this.data); };
@@ -49,7 +47,7 @@ export class AdminMediaItem {
     }
 
     setButtonsEnabled(enabled) {
-        [this.copyButton, this.linkButton, this.downloadButton, this.deleteButton].forEach(btn => {
+        [this.infoButton, this.linkButton, this.downloadButton, this.deleteButton].forEach(btn => {
             btn.disabled = !enabled;
         });
     }

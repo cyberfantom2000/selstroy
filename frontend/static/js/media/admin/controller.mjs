@@ -10,16 +10,8 @@ export class AdminMediaController {
 
         this.bus.on(MediaEvents.Error, (type, err) => this.onError(type, err));
 
-        this.bus.on(MediaEvents.Request.Open, (data) => {
+        this.bus.on(MediaEvents.Request.Info, (data) => {
             this.bus.emit(ModalEvents.Media.Open, data);
-        });
-        
-        this.bus.on(MediaEvents.Request.CopyId, (data) => {
-            navigator.clipboard.writeText(data.id).then(() => {
-                this.bus.emit(PopupEvents.Message.Inf.Show, 'ID элемента скопирован в буфер обмена');
-            }).catch((err) => {
-                this.bus.emit(PopupEvents.Message.Err.Show, err);
-            });
         });
         
         this.bus.on(MediaEvents.Request.CopyLink, (data) => {
