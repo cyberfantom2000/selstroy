@@ -1,6 +1,6 @@
 const FIT_STYLE = `
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-svg {
+svg:not(svg svg) {
     display: block;
     width: 100% !important;
     height: 100% !important;
@@ -20,7 +20,7 @@ export function onFrameLoad(frame, callback) {
             return;
         }
 
-        if (!doc || !doc.head)
+        if (!doc || (!doc.head && doc.documentElement?.localName !== 'svg'))
             return;
 
         callback(doc);
@@ -30,8 +30,8 @@ export function onFrameLoad(frame, callback) {
 
 export function fitFrameContent(frame) {
     onFrameLoad(frame, (doc) => {
-        const style = doc.createElement('style');
+        const style = doc.head ? doc.createElement('style') : doc.createElementNS(doc.documentElement.namespaceURI, 'style');
         style.textContent = FIT_STYLE;
-        doc.head.appendChild(style);
+        (doc.head ?? doc.documentElement).appendChild(style);
     });
 }

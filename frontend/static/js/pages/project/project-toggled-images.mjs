@@ -84,8 +84,10 @@ export class ProjectToggledImages {
 
         const frame = document.createElement('iframe');
         frame.className = 'w-full h-full border-0 rounded-2xl bg-white pointer-events-none';
-        frame.src = url;
+        frame.title = 'План этажа';
+        frame.tabIndex = -1;
         fitFrameContent(frame);
+        frame.src = url;
         content.appendChild(frame);
 
         const overlay = document.createElement('div');

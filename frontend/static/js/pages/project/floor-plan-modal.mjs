@@ -14,6 +14,14 @@ export class FloorPlanModal extends Modal {
 
         fitFrameContent(this.frame);
         onFrameLoad(this.frame, (doc) => {
+            const viewBox = doc.querySelector('svg')?.viewBox.baseVal;
+            if (viewBox?.width > 0 && viewBox.height > 0) {
+                const ratio = viewBox.width / viewBox.height;
+                this.frame.style.aspectRatio = String(ratio);
+                this.frame.style.width = `min(100%, ${100 * ratio}cqh)`;
+                this.frame.style.height = 'auto';
+            }
+
             doc.addEventListener('keydown', this.escapeHandler);
             this.bindNavigation(doc);
             if (this.apartmentUrl)
@@ -44,10 +52,33 @@ export class FloorPlanModal extends Modal {
         });
     }
 
+    show() {
+        const opening = this.element.classList.contains('hidden');
+        if (opening) {
+            this.previousFocus = document.activeElement;
+            this.wasScrollLocked = document.documentElement.classList.contains('overflow-hidden');
+            document.documentElement.classList.add('overflow-hidden');
+        }
+
+        super.show();
+        if (opening)
+            this.closeButton.focus({preventScroll: true});
+    }
+
     hide() {
+        const wasOpen = !this.element.classList.contains('hidden');
         this.frame.src = 'about:blank';
+        this.frame.style.aspectRatio = '';
+        this.frame.style.width = '';
+        this.frame.style.height = '';
         this.apartmentUrl = null;
         this.projectSlug = null;
         super.hide();
+
+        if (wasOpen) {
+            document.documentElement.classList.toggle('overflow-hidden', this.wasScrollLocked);
+            this.previousFocus?.focus({preventScroll: true});
+            this.previousFocus = null;
+        }
     }
 }
