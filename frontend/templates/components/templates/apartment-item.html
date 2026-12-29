@@ -1,5 +1,6 @@
 <template id="apartment-item-template">
-    <a href="" class="flex-1 space-y-2 bg-gray-300 hover:bg-gray-320 dark:bg-gray-760 dark:hover:bg-gray-730 rounded-3xl p-2">
+    <a href="" class="flex-1 space-y-2 bg-gray-300 dark:bg-gray-760 rounded-3xl p-2
+        motion-safe:transition-transform motion-safe:duration-300 ease-out [@media(hover:hover)]:motion-safe:hover:scale-[1.03]">
         <div class="relative aspect-video w-full max-h-[200px]">
             {% with contain_image=true %}
                 {% include 'components/covered-dynamic-image.html' %}
