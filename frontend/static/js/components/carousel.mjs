@@ -1,5 +1,6 @@
 import { Timer } from "../utils/timer.mjs";
 import { ModalEvents } from "../core/events.mjs";
+import { bindPressFeedback } from "./press-feedback.mjs";
 
 
 class Slide {
@@ -28,16 +29,15 @@ class DotButton {
         this.element = registry.getTemplate('carousel-dot-template');
         this.onclick = null;
         this.element.onclick = () => { if (this.onclick) this.onclick(); }
+        bindPressFeedback(this.element);
     }
 
     select() {
-        this.element.classList.remove('bg-white/50');
-        this.element.classList.add('bg-white');
+        this.element.setAttribute('aria-current', 'true');
     }
 
     deselect() {
-        this.element.classList.add('bg-white/50');
-        this.element.classList.remove('bg-white');
+        this.element.removeAttribute('aria-current');
     }
 }
 

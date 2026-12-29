@@ -41,7 +41,11 @@ export class Apartment {
         this.content = registry.get('apartment-content');
         this.error = registry.get('apartment-error');
 
-        this.images = new ApartmentToggledImages({container: registry.get('apartment-images'), bus: bus});
+        this.images = new ApartmentToggledImages({
+            container: registry.get('apartment-images'),
+            registry: registry,
+            bus: bus,
+        });
 
         this.title = this.content.querySelector('[name="title"]');
         this.cost = this.content.querySelector('[name="cost"]');

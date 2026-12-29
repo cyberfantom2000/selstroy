@@ -1,16 +1,23 @@
 <template id="project-item-template">
-    <a class="relative isolate grid h-[300px] w-full min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-4 rounded-3xl p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600">
+    <a class="group relative isolate grid aspect-square w-full min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-4 rounded-3xl p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600 md:aspect-auto md:h-[300px]">
         <div name="tags-container" class="relative z-10 flex min-h-0 min-w-0 flex-wrap content-start justify-end gap-2 overflow-hidden">
 
         </div>
 
-        <div class="relative z-10 min-w-0 justify-self-start rounded-xl bg-black/70 px-3 py-1.5">
-            <span name="title" class="line-clamp-3 break-words text-3xl text-white md:text-5xl"></span>
+        <div class="relative z-10 flex min-w-0 flex-col items-start gap-2 text-white min-[380px]:flex-row min-[380px]:items-end min-[380px]:justify-between">
+            <span name="title" class="line-clamp-3 min-w-0 break-words rounded-xl bg-black/70 px-3 py-2 text-xl sm:text-2xl md:text-5xl"></span>
+            <span name="project-action" class="inline-flex shrink-0 items-center gap-1 self-end whitespace-nowrap rounded-xl bg-black/70 px-3 py-2 text-sm md:text-lg">
+                О проекте
+                <svg class="h-4 w-4 motion-safe:transition-transform [@media(hover:hover)]:motion-safe:group-hover:translate-x-1" aria-hidden="true" focusable="false">
+                    <use href="/static/svg/arrow-right.svg#arrow"></use>
+                </svg>
+            </span>
         </div>
 
-        <div class="absolute inset-0">
-            {% include 'components/dynamic-image.html' %}
-        </div>
+        <picture class="absolute inset-0 overflow-hidden rounded-3xl bg-gray-200 dark:bg-gray-700">
+            <source media="not all and (min-width: 768px)">
+            <img alt="" class="h-full w-full object-contain md:object-cover">
+        </picture>
     </a>
 </template>
 

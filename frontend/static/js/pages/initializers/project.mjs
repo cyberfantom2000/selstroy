@@ -25,12 +25,15 @@ function createProject(registry, bus, slug) {
         registry.register('project-details', '#project-details');
         registry.register('project-details-container', '#project-details-container');
         registry.register('apartments-title', '#apartments-title');
+        registry.register('apartments-search-status', '#apartments-search-status');
         registry.register('apartments-container', '#apartments-container');
         registry.register('apartments-filter-container', '#apartments-filter-container');
         registry.register('apartments-filter-bottom-container', '#apartments-filter-bottom-container');
 
         registry.register('carousel-dot-template', '#carousel-dot-template');
         registry.register('carousel-slide-template', '#carousel-slide-template');
+        registry.register('expand-image-button-template', '#expand-image-button-template');
+        registry.register('expand-floor-button-template', '#expand-floor-button-template');
         registry.register('project-description-template', '#project-description-template');
         registry.register('apartment-item-template', '#apartment-item-template');
 

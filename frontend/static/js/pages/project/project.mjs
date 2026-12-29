@@ -15,18 +15,27 @@ export class Project {
 
         this.title = registry.get('project-title');
 
+        const carousel = registry.get('project-carousel');
         this.slides = new ImageCarousel({
-            container: registry.get('project-carousel'),
+            container: carousel,
             registry: registry,
             bus: bus,
             enlarge: true,
         });
+        this.expandSlides = registry.getTemplate('expand-image-button-template');
+        this.expandSlides.classList.add('hidden');
+        this.expandSlides.onclick = () => {
+            if (this.slides.activeSlideIndex !== null)
+                this.slides.sendOpenRequest(this.slides.activeSlideIndex);
+        };
+        carousel.appendChild(this.expandSlides);
 
         this.mainDescription = new ProjectDescription({registry: registry});
         registry.get('project-description-container').appendChild(this.mainDescription.element);
 
         this.toggledImages = new ProjectToggledImages({
             container: registry.get('project-toggled-images-container'),
+            registry: registry,
             bus: bus
         });
 
@@ -37,6 +46,10 @@ export class Project {
         detailsButton.addEventListener('click', () => this.preserveDetailsScroll(detailsButton));
 
         this.apartmentsTitle = registry.get('apartments-title');
+        const searchStatus = registry.get('apartments-search-status');
+        this.bus.on(SearchEvents.Loading, loading => {
+            searchStatus.textContent = loading ? 'Выполняется поиск квартир' : '';
+        });
         this.filters = [registry.get('apartments-filter-container'), registry.get('apartments-filter-bottom-container')];
         this.apartments = new ApartmentsContainer({
             container: registry.get('apartments-container'),
@@ -111,6 +124,7 @@ export class Project {
         this.slides.clear();
         this.slides.append(images.map(el => ({url: el.url})));
         this.slides.play(20);
+        this.expandSlides.classList.toggle('hidden', images.length === 0);
 
         this.mainDescription.update({
             title: project.description?.title,

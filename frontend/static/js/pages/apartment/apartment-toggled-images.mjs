@@ -17,8 +17,9 @@ export function apartmentImageTabs(apartment, project) {
 
 
 export class ApartmentToggledImages {
-    constructor({container, bus}) {
+    constructor({container, registry, bus}) {
         this.container = container;
+        this.registry = registry;
         this.bus = bus;
         this.entries = [];
         this.tabs = [];
@@ -140,18 +141,14 @@ export class ApartmentToggledImages {
         onFrameLoad(frame, doc => selectFloorPlanApartment(doc, apartmentUrl));
         frame.src = entry.url;
 
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'absolute inset-0 w-full h-full cursor-pointer';
-        button.setAttribute('aria-label', 'Развернуть план этажа');
-        button.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {url: entry.url, apartmentUrl, projectSlug: this.projectSlug});
-
-        const badge = document.createElement('span');
-        badge.className = 'absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-sm text-white';
-        badge.textContent = 'Развернуть';
-        button.appendChild(badge);
+        const expandButton = this.registry.getTemplate('expand-floor-button-template');
+        expandButton.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {
+            url: entry.url,
+            apartmentUrl: apartmentUrl,
+            projectSlug: this.projectSlug,
+        });
 
         this.panelContent.appendChild(frame);
-        this.panelContent.appendChild(button);
+        this.panelContent.appendChild(expandButton);
     }
 }

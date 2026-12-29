@@ -1,5 +1,6 @@
 import { SearchEvents } from "../core/events.mjs";
 import { apartmentTypeLabel } from "../apartment/type.mjs";
+import { bindPressFeedback } from "./press-feedback.mjs";
 import { Timer } from "../utils/timer.mjs";
 
 
@@ -67,6 +68,7 @@ class SearchButton {
 
         this.onclick = null;
         this.element.onclick = () => { if (this.onclick) this.onclick() };
+        bindPressFeedback(this.element);
 
         this.render();
     }
@@ -83,12 +85,12 @@ class SearchButton {
 
     render() {
         this.element.disabled = this.loading || this.count === null || this.count === 0;
+        this.element.setAttribute('aria-busy', String(this.loading));
+        this.label.classList.toggle('opacity-0', this.loading);
         this.spinner.classList.toggle('hidden', !this.loading);
 
-        if (this.loading) {
-            this.label.textContent = 'Ищем...';
+        if (this.loading)
             return;
-        }
 
         if (this.count === null) {
             this.label.textContent = 'Показать квартиры';
@@ -318,6 +320,7 @@ export class ApartmentsFilter {
 
         this.resetButton = this.element.querySelector('[name="reset-button"]');
         this.resetButton.onclick = () => this.reset();
+        bindPressFeedback(this.resetButton);
 
         this.chips = [];
         this.searchTimer = new Timer({delay: LIVE_SEARCH_DELAY_MS, singleshot: true});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+    <symbol id="upper-chevron" viewBox="0 0 18 18">
+        <path d="M10 3h5v5"/>
+    </symbol>
+    <symbol id="lower-chevron" viewBox="0 0 18 18">
+        <path d="M8 15H3v-5"/>
+    </symbol>
+</svg>

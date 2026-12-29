@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     registry.register('apartment-floors-empty-template', '#apartment-floors-empty-template');
     registry.register('gallery-preview-modal', '#gallery-preview-modal');
     registry.register('floor-plan-modal', '#floor-plan-modal');
+    registry.register('expand-floor-button-template', '#expand-floor-button-template');
 
     const apartment = new Apartment({registry: registry, bus: bus, projectId: projectId, slug: slug});
     const galleryPreview = new GalleryPreview({registry: registry, bus: bus});

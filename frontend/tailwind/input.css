@@ -21,25 +21,16 @@
 }
 
 @layer components {
-  #promo-carousel [name="dots-container"] {
-    max-width: calc(100% - 2rem);
-    @apply flex-wrap gap-0;
-  }
-
-  #promo-carousel [name="dots-container"]:not(:has(.dot:nth-child(2))) {
+  [name="dots-container"]:not(:has(.dot:nth-child(2))) {
     display: none;
   }
 
-  #promo-carousel .dot {
-    @apply grid h-6 w-[15px] place-items-center bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-white;
-  }
-
-  #promo-carousel .dot::after {
+  [name="dots-container"] .dot::after {
     content: "";
     @apply h-1.5 w-1.5 rounded-full bg-white/60;
   }
 
-  #promo-carousel .dot.bg-white::after {
+  [name="dots-container"] .dot[aria-current="true"]::after {
     width: 10px;
     background-color: white;
   }
@@ -54,6 +45,14 @@
       transition: transform 150ms ease-out;
     }
 
+    .project-details-arrow {
+      transition: translate 150ms ease-out;
+    }
+
+    .expand-image-trigger :is(.upper-chevron, .lower-chevron) {
+      transition: transform 220ms ease-in-out;
+    }
+
     @media (hover: hover) {
       .hover-grow:hover {
         transform: scale(1.03);
@@ -61,6 +60,22 @@
 
       .press-feedback:hover .home-card-arrow {
         transform: translateX(4px);
+      }
+
+      .project-details > summary:hover .project-details-arrow {
+        translate: 0 3px;
+      }
+
+      .project-details[open] > summary:hover .project-details-arrow {
+        translate: 0 -3px;
+      }
+
+      .expand-image-trigger:hover .upper-chevron {
+        transform: translate(1px, -1px);
+      }
+
+      .expand-image-trigger:hover .lower-chevron {
+        transform: translate(-1px, 1px);
       }
     }
 

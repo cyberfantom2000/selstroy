@@ -1,22 +1,26 @@
 import { ProjectItem } from "./item.mjs";
 import { ApartmentsContainer } from "./apartments-container.mjs";
+import { bindPressFeedback } from "../components/press-feedback.mjs";
+
+
+const INITIAL_APARTMENT_COUNT = 3;
 
 
 export class ProjectGroup {
     constructor({registry, bus}) {
         this.element = registry.getTemplate('project-group-template');
         this.moreButton = this.element.querySelector('[name="more-button"]');
-        this.apartments = null;
+        this.apartments = [];
+        this.expanded = false;
 
         this.project = new ProjectItem(registry);
-        this.apartsContainer = new ApartmentsContainer({ 
-            container: this.element.querySelector('[name="apartments-container"]'),
-            registry: registry 
-        });
+        this.apartmentCards = this.element.querySelector('[name="apartments-container"]');
+        this.apartsContainer = new ApartmentsContainer({container: this.apartmentCards, registry});
         
         this.element.querySelector('[name="project-container"]').appendChild(this.project.element);
 
-        this.moreButton.onclick = () => this.showMoreAppartments();
+        bindPressFeedback(this.moreButton);
+        this.moreButton.onclick = () => this.showMoreApartments();
     }
 
     updateProject(data) {
@@ -33,26 +37,26 @@ export class ProjectGroup {
 
         this.apartments = apartments;
 
-        const showAllItems = apartments.length < 4;
-
-        this.setMoreButtonVisible(!showAllItems);
-
-        if (showAllItems)
-            this.showApartments(apartments);
-        else
-            this.showApartments(apartments.slice(0, 3));
+        this.renderApartments();
     }
 
-    showApartments(apartments) {
-        this.apartsContainer.update(apartments);
+    renderApartments() {
+        const visible = this.expanded ? this.apartments : this.apartments.slice(0, INITIAL_APARTMENT_COUNT);
+        const remaining = this.apartments.length - visible.length;
+
+        this.apartsContainer.update(visible);
+        this.moreButton.classList.toggle('hidden', remaining === 0);
+        if (remaining > 0)
+            this.moreButton.textContent = `Показать ещё ${remaining}`;
     }
 
-    showMoreAppartments() {
-        this.setMoreButtonVisible(false);
-        this.showApartments(this.apartments);
-    }
+    showMoreApartments() {
+        const firstNewIndex = this.apartmentCards.children.length;
+        const scrollTop = window.scrollY;
 
-    setMoreButtonVisible(visible) {
-        this.moreButton.classList.toggle('hidden', !visible);
+        this.expanded = true;
+        this.renderApartments();
+        this.apartmentCards.children[firstNewIndex]?.focus({preventScroll: true});
+        window.scrollTo({top: scrollTop, behavior: 'instant'});
     }
 }

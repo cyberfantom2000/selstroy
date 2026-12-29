@@ -1,4 +1,4 @@
-
+import { bindPressFeedback } from "../../components/press-feedback.mjs";
 
 export class ProjectPreviewItem {
     constructor(registry) {
@@ -7,6 +7,7 @@ export class ProjectPreviewItem {
 
         this.image = this.element.querySelector('img');
         this.href = this.element.querySelector('a');
+        bindPressFeedback(this.href);
         this.title = this.element.querySelector('[name="title"]');
         this.extraTitle = this.element.querySelector('[name="extra-title"]');
         this.descriptionContainer = this.element.querySelector('[name="description-container"]');

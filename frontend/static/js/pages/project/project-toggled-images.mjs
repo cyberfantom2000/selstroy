@@ -4,8 +4,9 @@ import { PANEL_CLASS, CONTENT_CLASS, WRAPPER_CLASS, TABS_ROW_CLASS, TABS_INNER_C
 
 
 export class ProjectToggledImages {
-    constructor({container, bus}) {
+    constructor({container, registry, bus}) {
         this.container = container;
+        this.registry = registry;
         this.bus = bus;
         this.tabs = [];
         this.panels = [];
@@ -79,8 +80,6 @@ export class ProjectToggledImages {
 
     createFloorPanel(url, projectSlug) {
         const {panel, content} = this.createPanel();
-        panel.classList.add('cursor-pointer');
-        panel.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {url, projectSlug});
 
         const frame = document.createElement('iframe');
         frame.className = 'w-full h-full border-0 rounded-2xl bg-white pointer-events-none';
@@ -90,23 +89,29 @@ export class ProjectToggledImages {
         frame.src = url;
         content.appendChild(frame);
 
-        const overlay = document.createElement('div');
-        overlay.className = 'absolute bottom-3 right-3 z-10 rounded-full bg-black/60 px-3 py-1 text-sm text-white pointer-events-none';
-        overlay.textContent = 'Развернуть';
-        content.appendChild(overlay);
+        const expandButton = this.registry.getTemplate('expand-floor-button-template');
+        expandButton.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {url, projectSlug});
+        content.appendChild(expandButton);
 
         return panel;
     }
 
     createImagePanel(url) {
         const {panel, content} = this.createPanel();
+        content.classList.add('expand-image-trigger');
 
         const img = document.createElement('img');
         img.className = 'w-full h-full object-cover cursor-pointer';
         img.src = url;
-        img.onclick = () => this.bus.emit(ModalEvents.ImageGallery.Open, url, {navigable: false});
+        img.alt = 'Генплан';
+        const open = () => this.bus.emit(ModalEvents.ImageGallery.Open, url, {navigable: false});
+        img.onclick = open;
 
+        const expandButton = this.registry.getTemplate('expand-image-button-template');
+        expandButton.setAttribute('aria-label', 'Открыть генплан на весь экран');
+        expandButton.onclick = open;
         content.appendChild(img);
+        content.appendChild(expandButton);
         return panel;
     }
 
