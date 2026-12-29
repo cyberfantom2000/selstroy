@@ -1,9 +1,8 @@
 <template id="project-preview-item-template">
-    <div class="flex-1 group">
+    <div class="flex-1">
         <a class="block">
-            <div class="aspect-square w-full [&_img]:object-contain transition-[height] duration-300 ease-in-out
+            <div class="aspect-square w-full [&_img]:object-contain
                 md:[@media(hover:hover)]:h-[200px] lg:[@media(hover:hover)]:h-[400px]
-                md:[@media(hover:hover)]:group-hover:h-[160px] lg:[@media(hover:hover)]:group-hover:h-[320px]
                 md:[@media(hover:hover)]:[&_img]:object-cover">
                 {% include 'components/covered-dynamic-image.html' %}
             </div>
@@ -13,7 +12,7 @@
                 <span name="extra-title" class="text-gray-600 dark:text-gray-400 text-sm font-normal"></span>
             </div>
 
-            <div name="description-container" class="flex flex-col gap-1 opacity-0 pt-0 max-h-0 group-hover:max-h-20 group-hover:opacity-100 touch:opacity-100 touch:max-h-20 group-hover:pt-2 transition-all duration-300 ease-in-out">
+            <div name="description-container" class="flex flex-col gap-1 pt-2">
             </div>
         </a>
     </div>

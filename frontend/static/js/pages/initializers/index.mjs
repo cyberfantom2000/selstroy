@@ -10,6 +10,7 @@ import { ProjectStore } from "../../store/project.mjs";
 import { ProjectsPreviewContainer } from "../index/projects-container.mjs";
 
 import { ImageCarousel } from "../../components/carousel.mjs";
+import { bindPressFeedback } from "../../components/press-feedback.mjs";
 
 import { SiteSettingsApi } from "../../api/settings.mjs";
 import { SiteSettingsStore } from "../../store/settings.mjs";
@@ -30,6 +31,12 @@ function createPromoCarousel(registry, bus) {
 
             carousel.clear();
             carousel.append(slides);
+
+            for (const dot of container.querySelectorAll('[name="dots-container"] button')) {
+                dot.classList.add('press-feedback');
+                bindPressFeedback(dot);
+            }
+
             carousel.play(20);
         });
 

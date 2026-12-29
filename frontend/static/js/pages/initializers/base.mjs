@@ -1,5 +1,6 @@
 import { EventBus } from "../../core/event-bus.mjs";
 import { DomRegistry } from "../../core/dom-registry.mjs";
+import { bindPressFeedback } from "../../components/press-feedback.mjs";
 
 import { PopupContainer } from "../../popup/container.mjs";
 import { PopupController } from "../../popup/controller.mjs";
@@ -74,6 +75,9 @@ export const bus = new EventBus();
 export const registry = new DomRegistry();
 
 document.addEventListener("DOMContentLoaded", () => {
+    for (const element of document.querySelectorAll('.press-feedback'))
+        bindPressFeedback(element);
+
     const popupContainer = createPopupContainer(bus, registry);
     const popupController = new PopupController(bus);
 
