@@ -61,12 +61,14 @@ export async function requestModel(url) {
 }
 
 
-export async function requestModels(baseUrl, limit=100, offset=0, fields=[]){
-    let url = baseUrl + '?limit=' + limit + '&offset=' + offset;
-    if(fields.length)
-        url += '&fields=' + fields.join(',');
+export async function requestModels(baseUrl, limit=100, offset=0, fields=[], orderBy){
+    const params = new URLSearchParams({limit, offset});
+    if (fields.length)
+        params.set('fields', fields.join(','));
+    if (orderBy)
+        params.set('order_by', orderBy);
 
-    const resp = await requestApi(url, {
+    const resp = await requestApi(`${baseUrl}?${params}`, {
         method: 'GET',
         headers: {'accept': 'application/json'}
     });
@@ -84,12 +86,12 @@ export async function requestModels(baseUrl, limit=100, offset=0, fields=[]){
     }
 }
 
-export async function requestAllModels(requestFunction, fields=[]){
+export async function requestAllModels(requestFunction, fields=[], orderBy){
     let limit = 100;
     let offset = 0;
     let result = [];
     while(true){
-        const elements = await requestFunction(limit, offset, fields);
+        const elements = await requestFunction(limit, offset, fields, orderBy);
         result = result.concat(elements);
 
         if(elements.length < limit)
@@ -170,13 +172,13 @@ export async function updateModel(baseUrl, data){
     }
 }
 
-export async function queryModels(baseUrl, filters, fields) {
-    let url = baseUrl + '/query';
-    if (fields)
-    {
-        const commaSepFields = fields.join(',');
-        url += '?fields=' + commaSepFields;
-    }
+export async function queryModels(baseUrl, filters, fields, orderBy) {
+    const params = new URLSearchParams();
+    if (fields?.length)
+        params.set('fields', fields.join(','));
+    if (orderBy)
+        params.set('order_by', orderBy);
 
-    return await postJson(url, filters);
+    const query = params.toString();
+    return await postJson(query ? `${baseUrl}/query?${query}` : `${baseUrl}/query`, filters);
 }

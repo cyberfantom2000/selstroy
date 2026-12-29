@@ -23,15 +23,15 @@ export class ProjectsPreviewContainer {
             }
         }
 
-        for (const data of projects) {
-            if (!this.items.has(data.id)) {
-                const item = new ProjectPreviewItem(this.registry);
-                this.items.set(data.id, item);
-                this.container.appendChild(item.element)
-            }
+        projects.forEach((data, index) => {
+            if (!this.items.has(data.id))
+                this.items.set(data.id, new ProjectPreviewItem(this.registry));
 
-            this.items.get(data.id).update(data);
-        }
+            const item = this.items.get(data.id);
+            item.update(data);
+            if (this.container.children[index] !== item.element)
+                this.container.insertBefore(item.element, this.container.children[index] ?? null);
+        });
     }
 
     clear() {

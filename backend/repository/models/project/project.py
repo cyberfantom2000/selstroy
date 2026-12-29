@@ -1,6 +1,7 @@
 """ A Project represents. Basic model for building a project page """
 
 from uuid import UUID, uuid4
+from pydantic import StrictInt
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import and_
 
@@ -44,6 +45,8 @@ class ProjectBase(SQLModel):
     is_draft: bool
     slug: str = Field(unique=True, index=True)
     sale_status: str | None = Field(default=None)
+    position: StrictInt = Field(default=1, ge=-2_147_483_648, le=2_147_483_647,
+                                sa_column_kwargs={'server_default': '1'})
 
 
 class Project(ProjectBase, table=True):

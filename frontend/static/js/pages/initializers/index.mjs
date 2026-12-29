@@ -90,5 +90,5 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectStore = new ProjectStore({api: projectApi, bus: bus});
 
     const projectsPreview = createProjectsPreviewContainer(registry, bus);
-    projectStore.load();
+    projectStore.load({orderBy: 'position:asc,id:asc'});
 });

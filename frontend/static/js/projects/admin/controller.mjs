@@ -158,7 +158,7 @@ export class AdminProjectController {
     }
 
     async load() {
-        await this.store.load({includeDrafts: true});
+        await this.store.load({includeDrafts: true, orderBy: 'is_draft:asc,position:asc,id:asc'});
     }
 
     fileEditor(type) {

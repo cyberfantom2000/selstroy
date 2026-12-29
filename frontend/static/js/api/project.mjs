@@ -3,16 +3,16 @@ import { ApiUrls } from "./base-urls.mjs";
 
 
 export class ProjectApi {
-    async requestProjects(limit=100, offset=0, fields=[]) {
-        return await requestModels(ApiUrls.project, limit, offset, fields);
+    async requestProjects(limit=100, offset=0, fields=[], orderBy) {
+        return await requestModels(ApiUrls.project, limit, offset, fields, orderBy);
     }
 
-    async requestAllProjects(fields=[]) {
-        return await requestAllModels(this.requestProjects, fields);
+    async requestAllProjects(fields=[], orderBy) {
+        return await requestAllModels(this.requestProjects, fields, orderBy);
     }
 
-    async queryProject(filters=[], fields=[]) {
-        return await queryModels(ApiUrls.project, filters, fields)
+    async queryProject(filters=[], fields=[], orderBy) {
+        return await queryModels(ApiUrls.project, filters, fields, orderBy);
     }
 
     async createProject(data) {

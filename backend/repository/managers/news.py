@@ -10,12 +10,13 @@ class NewsPostManager(ModelManager):
     def __init__(self, repo):
         super().__init__(NewsPost, repo)
 
-    async def get(self, *args, session, filters=None, limit=None, offset=None, fields=None):
+    async def get(self, *args, session, filters=None, limit=None, offset=None, fields=None, order_by=()):
         filters = self._drop_extra_filters(filters)
         self._transform_id_filters(filters)
         attributes = [getattr(self.model, field) for field in fields] if fields else [self.model]
         conditions = self.repo._to_model_conditions(self.model, filters)
-        statement = select(*attributes).where(*conditions).order_by(NewsPost.created_at.desc(), NewsPost.id.desc())
+        ordering = order_by or (NewsPost.created_at.desc(), NewsPost.id.desc())
+        statement = select(*attributes).where(*conditions).order_by(*ordering)
 
         if limit is not None:
             statement = statement.limit(limit)

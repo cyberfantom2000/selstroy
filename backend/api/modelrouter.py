@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 from dataclasses import dataclass
 
-from .modelquery import parse_fields, parse_filters
+from .modelquery import parse_fields, parse_filters, parse_order_by
 
 
 @dataclass
@@ -38,14 +38,30 @@ def create_model_router(manager, model_collections: ModelCollection, *args, **kw
             self.router.add_api_route('/{uid}', self.delete, methods=['DELETE'], response_class=JSONResponse)
 
         async def list(self, request: Request, limit: int = Query(default=100, ge=0), offset: int = Query(default=0, ge=0),
-                       fields: str | None = Query(default=None, description='Comma separated fields')):
+                       fields: str | None = Query(default=None, description='Comma separated fields'),
+                       order_by: str | None = Query(default=None, description='Comma separated field:asc or field:desc pairs')):
             requested_fields = parse_fields(fields, self.manager.model)
-            return await self.manager.get(session=request.state.db_session, limit=limit, offset=offset, fields=requested_fields)
+            ordering = parse_order_by(order_by, self.manager.model)
+            return await self.manager.get(
+                session=request.state.db_session,
+                limit=limit,
+                offset=offset,
+                fields=requested_fields,
+                order_by=ordering,
+            )
 
-        async def query(self, request: Request, filters: dict, fields: str | None = Query(default=None, description='Comma separated fields')):
+        async def query(self, request: Request, filters: dict,
+                        fields: str | None = Query(default=None, description='Comma separated fields'),
+                        order_by: str | None = Query(default=None, description='Comma separated field:asc or field:desc pairs')):
             requested_fields = parse_fields(fields, self.manager.model)
             validated_filters = parse_filters(filters, self.manager.model)
-            return await self.manager.get(session=request.state.db_session, fields=requested_fields, filters=validated_filters)
+            ordering = parse_order_by(order_by, self.manager.model)
+            return await self.manager.get(
+                session=request.state.db_session,
+                fields=requested_fields,
+                filters=validated_filters,
+                order_by=ordering,
+            )
 
         async def create(self, request: Request, new_el: model_collections.create):
             return await self.manager.create(session=request.state.db_session, new_model=new_el)

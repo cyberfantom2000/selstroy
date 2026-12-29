@@ -61,7 +61,6 @@ export class AdminMediaController {
         if (type === ModelErrorType.Load)
             this.retryLoad();
 
-        this.bus.emit(PopupEvents.Message.Err.Show, err);
         console.log(error);
     }
 

@@ -67,7 +67,7 @@ export class MediaStore {
 
     async remove(id) {
         try {
-            await this.api.deleteFile(id);
+            await this.api.removeFile(id);
             this.descriptors = this.descriptors.filter(el => el.id !== id);
             this.bus.emit(MediaEvents.Update, this.descriptors);
         } catch (err) {

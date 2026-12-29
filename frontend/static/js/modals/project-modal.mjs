@@ -55,7 +55,7 @@ export class ProjectModal extends ModalWithTwoButtons {
                 if (input.type === 'checkbox')
                     input.checked = data[name] ?? true;
                 else
-                    input.value = data[name] ?? '';
+                    input.value = data[name] ?? input.defaultValue;
 
                 input.setCustomValidity('');
                 input.removeAttribute('aria-invalid');
@@ -89,6 +89,7 @@ export class ProjectModal extends ModalWithTwoButtons {
             releaseDate: this.inputs.releaseDate.value.trim(),
             saleStatus: this.inputs.saleStatus.value.trim(),
             tags: this.inputs.tags.value.trim(),
+            position: this.inputs.position.valueAsNumber,
             isDraft: this.inputs.isDraft.checked,
         };
         if (this.id)

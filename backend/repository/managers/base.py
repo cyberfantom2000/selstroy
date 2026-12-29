@@ -69,7 +69,8 @@ class ModelManager:
                   filters: dict = None,
                   limit: int = None,
                   offset: int = None,
-                  fields: list[str] = None) -> list[SQLModel] | list[dict]:
+                  fields: list[str] = None,
+                  order_by=()) -> list[SQLModel] | list[dict]:
         """
         Get item or fields
         :param args: positional arguments are not available
@@ -78,6 +79,7 @@ class ModelManager:
         :param limit: count of request items
         :param offset: offset relative to the first element in the query
         :param fields: fields for get of mode_type
+        :param order_by: SQL expressions ordering the results of this query before pagination
         :return: return model collection if fields argument is None else return collection of dict with model fields
         """
         filters = self._drop_extra_filters(filters)
@@ -85,10 +87,18 @@ class ModelManager:
 
         if fields:
             attrs = [getattr(self.model, field) for field in fields]
-            result = await self.repo.get_fields(session, self.model, *attrs, filters=filters, offset=offset, limit=limit)
+            result = await self.repo.get_fields(session, self.model, *attrs, filters=filters,
+                                                offset=offset, limit=limit, order_by=order_by)
             return self._zip_query_result(fields, result)
         else:
-            return await self.repo.get_items(session, self.model, filters=filters, offset=offset, limit=limit)
+            return await self.repo.get_items(
+                session=session,
+                model_type=self.model,
+                filters=filters,
+                offset=offset,
+                limit=limit,
+                order_by=order_by,
+            )
 
     async def get_for_update(self, *args,
                              session,

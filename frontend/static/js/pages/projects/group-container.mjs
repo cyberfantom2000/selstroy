@@ -24,15 +24,15 @@ export class ProjectGroupContainer {
             }
         }
 
-        for (const data of projects) {
-            if (!this.items.has(data.id)) {
-                const item = new ProjectGroup({registry: this.registry, bus: this.bus});
-                this.items.set(data.id, item);
-                this.element.appendChild(item.element)
-            }
+        projects.forEach((data, index) => {
+            if (!this.items.has(data.id))
+                this.items.set(data.id, new ProjectGroup({registry: this.registry, bus: this.bus}));
 
-            this.items.get(data.id).updateProject(data);
-        }
+            const item = this.items.get(data.id);
+            item.updateProject(data);
+            if (this.element.children[index] !== item.element)
+                this.element.insertBefore(item.element, this.element.children[index] ?? null);
+        });
     }
 
     apartmentsChanged(projectId, apartments) {

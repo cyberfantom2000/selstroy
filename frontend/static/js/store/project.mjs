@@ -29,6 +29,7 @@ function normalizeProject(data) {
         releaseDate: data.release_date,
         saleStatus: data.sale_status,
         slug: data.slug,
+        position: data.position,
         url: projectPagePath(data.slug),
         liveMapUrl: data.live_map ? `${ApiUrls.media}/${data.live_map.id}` : '',
         floorPlanUrl: data.floor_plan ? `${ApiUrls.media}/${data.floor_plan.id}` : '',
@@ -73,7 +74,8 @@ function denormalizeProjectDetail(data) {
 
 function denormalizeProject(data) {
     const bindings = {id: 'id', title: 'title', squareMax: 'square_max', squareMin: 'square_min', tags: 'tags',
-                      isDraft: 'is_draft', releaseDate: 'release_date', saleStatus: 'sale_status', slug: 'slug'};
+                      isDraft: 'is_draft', releaseDate: 'release_date', saleStatus: 'sale_status', slug: 'slug',
+                      position: 'position'};
     let result = denormalize(data, bindings);
 
     if (data.previewImage !== undefined)
@@ -105,12 +107,12 @@ export class ProjectStore {
         this.requestId = 0;
     }
 
-    async load({includeDrafts = false} = {}) {
+    async load({includeDrafts = false, orderBy} = {}) {
         const requestId = ++this.requestId;
         try {
             const data = includeDrafts
-                ? await this.api.requestAllProjects()
-                : await this.api.queryProject({is_draft: false});
+                ? await this.api.requestAllProjects([], orderBy)
+                : await this.api.queryProject({is_draft: false}, [], orderBy);
             if (requestId !== this.requestId) return;
 
             this.projects = data.map(normalizeProject);

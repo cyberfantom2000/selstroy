@@ -46,5 +46,5 @@ document.addEventListener("DOMContentLoaded", () => {
  
     const groupContainer = createProjectGroupContainer(registry, bus);
     
-    projectStore.load().then(() => { apartmentStore.load(); });
+    projectStore.load({orderBy: 'position:asc,id:asc'}).then(() => { apartmentStore.load(); });
 });

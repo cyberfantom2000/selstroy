@@ -11,7 +11,7 @@ def _is_collection(obj):
 
 class AsyncRepository:
     """ Class for async CRUD operations with database """
-    async def get_items(self, session, model_type, *, filters=None, limit=None, offset=None) -> list[SQLModel]:
+    async def get_items(self, session, model_type, *, filters=None, limit=None, offset=None, order_by=()) -> list[SQLModel]:
         """
         Get item collection
         :param session: Opened session for database interaction
@@ -19,6 +19,7 @@ class AsyncRepository:
         :param filters: dict with filters. key - is a model attribute as string, value - item or collection for compare
         :param limit: count of request item from DB
         :param offset: offset relative to the first element in the query
+        :param order_by: SQL expressions used to order results before pagination
         :return: collection of model items less than or equal to the limit
         """
         conditions = self._to_model_conditions(model_type, filters)
@@ -28,9 +29,10 @@ class AsyncRepository:
                               limit=limit,
                               offset=offset,
                               options=None,
-                              for_update=False)
+                              for_update=False,
+                              order_by=order_by)
 
-    async def get_fields(self, session, model_type, *fields, filters=None, limit=None, offset=None):
+    async def get_fields(self, session, model_type, *fields, filters=None, limit=None, offset=None, order_by=()):
         """
         Get model fields collection
         :param session: Opened session for database interaction
@@ -39,6 +41,7 @@ class AsyncRepository:
         :param filters: dict with filters. key - is a model attribute as string, value - item or collection for compare
         :param limit: count of request item from DB
         :param offset: offset relative to the first element in the query
+        :param order_by: SQL expressions used to order results before pagination
         :return: collection of dict with model fields. Result size less than or equal to the limit
         """
         conditions = self._to_model_conditions(model_type, filters)
@@ -48,7 +51,8 @@ class AsyncRepository:
                               limit=limit,
                               offset=offset,
                               options=None,
-                              for_update=False)
+                              for_update=False,
+                              order_by=order_by)
 
     async def get_for_update(self, session, model_type, *, filters=None, limit=None, offset=None, selectin_fields=None) -> list[SQLModel]:
         """
@@ -162,7 +166,8 @@ class AsyncRepository:
         await AsyncRepository.commit(session)
 
     @staticmethod
-    async def get(*args, session, conditions: list, limit: int, offset: int, options: list, for_update: bool) -> list[SQLModel]:
+    async def get(*args, session, conditions: list, limit: int, offset: int, options: list, for_update: bool,
+                  order_by=()) -> list[SQLModel]:
         """
         Facade for get item/items from database.
         :param args: parameters for pass to select() instruction
@@ -172,11 +177,14 @@ class AsyncRepository:
         :param offset: offset relative to the first element in the query
         :param options: collection of options used in 'options' instruction
         :param for_update: use with_for_update instruction
+        :param order_by: SQL expressions used to order results before pagination
         :return: collection of items
         """
         try:
             statement = select(*args)
 
+            if order_by:
+                statement = statement.order_by(*order_by)
             if limit:
                 statement = statement.limit(limit)
             if offset:

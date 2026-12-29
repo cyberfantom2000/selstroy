@@ -6,6 +6,7 @@ export class AdminProjectParameters {
         this.saleStatus = element.querySelector('[name="sale-status"]');
         this.releaseDate = element.querySelector('[name="release-date"]');
         this.slug = element.querySelector('[name="slug"]');
+        this.position = element.querySelector('[name="position"]');
         this.tags = element.querySelector('[name="tags"]');
         this.editButton = element.querySelector('[name="edit-button"]');
 
@@ -20,6 +21,7 @@ export class AdminProjectParameters {
         this.saleStatus.textContent = data.saleStatus ?? '';
         this.releaseDate.textContent = data.releaseDate ?? '';
         this.slug.textContent = data.slug ?? '';
+        this.position.textContent = data.position ?? '';
         this.tags.textContent = data.tags ?? '';
     }
 }

@@ -3,6 +3,11 @@ import { AdminProjectGroup } from "./group.mjs";
 import { ProjectEvents, ApartmentEvents } from "../../core/events.mjs";
 
 
+function compareProjects(a, b) {
+    return Number(a.isDraft) - Number(b.isDraft) || a.position - b.position || a.id.localeCompare(b.id);
+}
+
+
 export class AdminProjectsSubpage extends Page {
     constructor({registry, bus}) {
         super({pageContainer: registry.get('projects-subpage'), itemsContainer: registry.get('projects-subpage-container')});
@@ -28,15 +33,16 @@ export class AdminProjectsSubpage extends Page {
             }
         }
 
-        for (const data of projects) {
-            if (!this.items.has(data.id)) {
-                const item = new AdminProjectGroup({registry: this.registry, bus: this.bus});
-                this.items.set(data.id, item);
-                this.pushItemToFront(item.element)
-            }
+        const orderedProjects = [...projects].sort(compareProjects);
+        orderedProjects.forEach((data, index) => {
+            if (!this.items.has(data.id))
+                this.items.set(data.id, new AdminProjectGroup({registry: this.registry, bus: this.bus}));
 
-            this.items.get(data.id).updateProject(data);
-        }
+            const item = this.items.get(data.id);
+            item.updateProject(data);
+            if (this.itemsContainer.children[index] !== item.element)
+                this.itemsContainer.insertBefore(item.element, this.itemsContainer.children[index] ?? null);
+        });
     }
 
     apartmentsChanged(projectId, apartments) {
