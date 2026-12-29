@@ -18,5 +18,8 @@ export const ApiUrls = {
 
 export const BaseUrls = {
     projects: '/projects',
-    apartments: '/apartments',
 };
+
+export function apartmentPagePath(projectSlug, apartmentSlug) {
+    return `/${projectSlug}/${apartmentSlug}`;
+}

@@ -23,7 +23,7 @@
         {{ field('totalFloors', 'Всего этажей', 'number', min='1', step='1') }}
         {{ field('slug', 'Адрес страницы (слаг)', placeholder='korolev-2k') }}
     </div>
-    <p class="text-sm text-gray-600 dark:text-gray-400">Адрес страницы: /apartments/&lt;слаг&gt;</p>
+    <p class="text-sm text-gray-600 dark:text-gray-400">Адрес страницы /&lt;слаг проекта&gt;/&lt;слаг квартиры&gt;. Слаг квартиры должен быть уникальным внутри проекта.</p>
     <h3 class="font-semibold">Карточка PDF</h3>
     {% include 'components/file-picker.html' %}
     <label class="flex min-h-11 items-center gap-3"><input name="isDraft" type="checkbox" class="h-5 w-5"><span>Черновик — не показывать на сайте</span></label>

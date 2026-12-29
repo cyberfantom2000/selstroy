@@ -10,6 +10,7 @@ export class FloorPlanModal extends Modal {
         this.bus = bus;
         this.frame = this.element.querySelector('iframe');
         this.apartmentUrl = null;
+        this.projectSlug = null;
 
         fitFrameContent(this.frame);
         onFrameLoad(this.frame, (doc) => {
@@ -19,8 +20,9 @@ export class FloorPlanModal extends Modal {
                 selectFloorPlanApartment(doc, this.apartmentUrl);
         });
 
-        this.bus.on(ModalEvents.FloorPlan.Open, (url, apartmentUrl = null) => {
+        this.bus.on(ModalEvents.FloorPlan.Open, ({url, projectSlug, apartmentUrl = null}) => {
             this.apartmentUrl = apartmentUrl;
+            this.projectSlug = projectSlug;
             this.frame.src = url;
             this.show();
         });
@@ -30,11 +32,14 @@ export class FloorPlanModal extends Modal {
 
     bindNavigation(doc) {
         doc.addEventListener('click', (event) => {
-            const target = event.target.closest?.('[id^="/"], [id^="apartments/"]');
+            const target = event.target.closest?.('[id*="/"]');
+            if (!target)
+                return;
 
-            if (target && target.id) {
+            const url = resolveFloorPlanUrl({path: target.id, origin: window.location.origin, projectSlug: this.projectSlug});
+            if (url) {
                 event.preventDefault();
-                window.location.href = resolveFloorPlanUrl(target.id, window.location.origin);
+                window.location.href = url;
             }
         });
     }
@@ -42,6 +47,7 @@ export class FloorPlanModal extends Modal {
     hide() {
         this.frame.src = 'about:blank';
         this.apartmentUrl = null;
+        this.projectSlug = null;
         super.hide();
     }
 }

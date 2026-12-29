@@ -15,7 +15,7 @@ export class AdminApartmentsContainer {
         this.addButton.onclick = () => { if (this.createClicked) this.createClicked(); };
     }
 
-    update(aparts) {
+    update(aparts, project) {
         this.empty.classList.toggle('hidden', aparts.length > 0);
         const newIds = new Set(aparts.map(i => i.id));
         for (const id of this.items.keys()) {
@@ -28,8 +28,13 @@ export class AdminApartmentsContainer {
                 const floor = new AdminApartmentItem({registry: this.registry, bus: this.bus});
                 this.append(data.id, floor);
             }
-            this.items.get(data.id).update(data);
+            this.items.get(data.id).update(data, project);
         }
+    }
+
+    updateProject(project) {
+        for (const item of this.items.values())
+            item.updatePreview(project);
     }
 
     append(id, item) {

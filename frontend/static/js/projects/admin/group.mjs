@@ -82,10 +82,11 @@ export class AdminProjectGroup {
             panel.setAttribute('aria-labelledby', tab.id);
         }
         this.project.update(data);
+        this.apartments.updateProject(data);
     }
 
     updateApartments(data) {
-        this.apartments.update(data);
+        this.apartments.update(data, this.project.data);
         this.element.querySelector('[name="layouts-count"]').textContent = `(${data.length})`;
     }
 };

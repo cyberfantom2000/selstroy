@@ -1,5 +1,6 @@
 import { ImagesContainer } from "../../components/images-container.mjs";
 import { ApartmentEvents } from "../../core/events.mjs";
+import { apartmentPagePath } from "../../api/base-urls.mjs";
 import { apartmentTypeLabel } from '../type.mjs';
 import { AdminApartmentDescription } from "./description.mjs";
 import { AdminApartmentFloorsContainer } from "./floors-container.mjs";
@@ -42,15 +43,14 @@ export class AdminApartmentItem {
         this.floors.itemRemoveClicked = floor => this.bus.emit(ApartmentEvents.Request.Floor.Remove, floor);
     }
 
-    update(data) {
+    update(data, project) {
         this.data = data;
         const layoutTitle = `${apartmentTypeLabel(data.type)} · ${data.square} м² · ${data.slug}`;
         this.element.querySelector('[name="layout-title"]').textContent = layoutTitle + (data.isDraft ? ' · Черновик' : '');
         this.floorContext = {apartmentId: data.id, totalFloors: data.totalFloors, layoutTitle};
         this.floorsCount.textContent = data.floors.length;
         this.floors.update(data.floors);
-        this.previewBtn.href = data.url;
-        this.previewBtn.classList.toggle('hidden', data.isDraft);
+        this.updatePreview(project);
         this.pdfUrl.classList.toggle('hidden', !data.pdfUrl);
         if (data.pdfUrl)
             this.pdfUrl.href = data.pdfUrl;
@@ -60,6 +60,11 @@ export class AdminApartmentItem {
         this.images.update(data.images);
         this.description.update(data);
         this.setDraftButtonSelect(data.isDraft);
+    }
+
+    updatePreview(project) {
+        this.previewBtn.href = apartmentPagePath(project.slug, this.data.slug);
+        this.previewBtn.classList.toggle('hidden', project.isDraft || this.data.isDraft);
     }
 
     setDraftButtonSelect(isDraft) {

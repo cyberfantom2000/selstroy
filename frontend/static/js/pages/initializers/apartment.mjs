@@ -16,10 +16,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const projectApi = new ProjectApi();
     const projectStore = new ProjectStore({api: projectApi, bus: bus});
 
-    const segments = window.location.pathname.split('/').filter(seg => seg !== '');
-    const slug = segments[segments.length - 1];
-
     registry.register('apartment-page', '#apartment-page');
+    const {projectId, apartmentSlug: slug} = registry.get('apartment-page').dataset;
     registry.register('apartment-loading', '#apartment-loading');
     registry.register('apartment-content', '#apartment-content');
     registry.register('apartment-error', '#apartment-error');
@@ -29,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     registry.register('gallery-preview-modal', '#gallery-preview-modal');
     registry.register('floor-plan-modal', '#floor-plan-modal');
 
-    const apartment = new Apartment({registry: registry, bus: bus, slug: slug});
+    const apartment = new Apartment({registry: registry, bus: bus, projectId: projectId, slug: slug});
     const galleryPreview = new GalleryPreview({registry: registry, bus: bus});
     const floorPlanModal = new FloorPlanModal({registry: registry, bus: bus});
 
@@ -49,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         bus.emit(PopupEvents.Message.Err.Show, 'Не удалось загрузить проект квартиры. Попробуйте обновить страницу или возвращайтесь позднее');
     });
 
-    const loadedApartment = await apartmentStore.loadBySlug(slug);
+    const loadedApartment = await apartmentStore.loadBySlug({projectId: projectId, slug: slug});
     if (loadedApartment)
         await projectStore.loadById(loadedApartment.projectId);
 });

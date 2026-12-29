@@ -24,6 +24,7 @@ export class ApartmentToggledImages {
         this.tabs = [];
         this.activeIndex = -1;
         this.apartmentUrl = null;
+        this.projectSlug = null;
 
         this.tabsRow = document.createElement('div');
         this.tabsRow.className = `${TABS_ROW_CLASS} shrink-0`;
@@ -49,6 +50,7 @@ export class ApartmentToggledImages {
     update(apartment, project) {
         const activeKey = this.entries[this.activeIndex]?.key;
         this.apartmentUrl = apartment.url;
+        this.projectSlug = project?.slug ?? apartment.projectSlug;
         this.entries = apartmentImageTabs(apartment, project);
         this.tabsRowInner.replaceChildren();
         this.tabs = [];
@@ -142,7 +144,7 @@ export class ApartmentToggledImages {
         button.type = 'button';
         button.className = 'absolute inset-0 w-full h-full cursor-pointer';
         button.setAttribute('aria-label', 'Развернуть план этажа');
-        button.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, entry.url, apartmentUrl);
+        button.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {url: entry.url, apartmentUrl, projectSlug: this.projectSlug});
 
         const badge = document.createElement('span');
         badge.className = 'absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-sm text-white';

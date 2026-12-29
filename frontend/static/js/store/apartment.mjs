@@ -1,4 +1,4 @@
-import { ApiUrls, BaseUrls } from "../api/base-urls.mjs";
+import { ApiUrls, apartmentPagePath } from "../api/base-urls.mjs";
 import { ApartmentEvents, SearchEvents, ModelErrorType, NavigationEvents } from "../core/events.mjs";
 import { denormalize, normalizeImages, normalizeMedia } from "./common.mjs";
 
@@ -30,12 +30,13 @@ function normalizeApartment(data) {
     let result = {
         id: data.id,
         projectId: data.project_id,
+        projectSlug: data.project_slug,
         square: data.square,
         isDraft: data.is_draft,
         type: data.type,
         totalFloors: data.total_floors,
         slug: data.slug,
-        url: `${BaseUrls.apartments}/${data.slug}`,
+        url: data.project_slug ? apartmentPagePath(data.project_slug, data.slug) : null,
         pdfId: data.pdf ? data.pdf.id : '',
         pdfUrl: data.pdf ? `${ApiUrls.media}/${data.pdf.id}` : '',
         images: [],
@@ -148,10 +149,10 @@ export class ApartmentStore {
         }
     }
 
-    async loadBySlug(slug) {
+    async loadBySlug({projectId, slug}) {
         const requestId = ++this.requestId;
         try {
-            const data = await this.api.queryApartments({slug: slug, is_draft: false});
+            const data = await this.api.queryApartments({project_id: projectId, slug: slug, is_draft: false});
             if (requestId !== this.requestId) return null;
 
             if (data.length === 0) {

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <div id="apartment-page" class="w-full bg-gray-200 dark:bg-gray-800" aria-busy="true">
+    <div id="apartment-page" class="w-full bg-gray-200 dark:bg-gray-800" aria-busy="true" data-project-id="{{ project_id }}" data-apartment-slug="{{ apartment_slug }}">
         <div class="max-w-xl md:max-w-xl lg:max-w-7xl mx-auto">
             <div id="apartment-loading" role="status">
                 <span class="sr-only">Загружаем квартиру…</span>

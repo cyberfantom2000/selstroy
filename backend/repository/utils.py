@@ -4,6 +4,7 @@ from .exceptions import InvalidSlug
 
 
 SLUG_REGEX = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+RESERVED_PROJECT_SLUGS = {'admin', 'api', 'apartments', 'docs', 'projects', 'static'}
 
 
 def raise_for_invalid_slug(slug: str) -> None:

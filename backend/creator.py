@@ -132,7 +132,7 @@ def register(app, lifespan) -> None:
     async_session = sessionmaker(bind=async_engine, class_=AsyncSession, expire_on_commit=False)
 
     db_allowed_routes = [router.router.prefix for router in routers]
-    db_allowed_routes.extend(['/projects/', '/apartments/'])
+    db_allowed_routes.append('/projects/')
     if settings.with_auth:
         db_allowed_routes.append('/admin')
         log.info('adding oauth middleware')
@@ -162,9 +162,13 @@ def register(app, lifespan) -> None:
 
     app.mount(path='/static', app=static_files, name='static')
 
-    main_view_router = MainViewRouter(project_manager=project_manager, apartment_manager=apartment_manager)
+    main_view_router = MainViewRouter(
+        project_manager=project_manager,
+        apartment_manager=apartment_manager,
+        session_factory=async_session,
+    )
     admin_view_router = AdminViewRouter(auth_system=auth_system)
-    for router in (main_view_router, admin_view_router):
+    for router in (admin_view_router, main_view_router):
         log.debug(f'register view router: {router}')
         app.include_router(router.router)
 

@@ -2,9 +2,10 @@ from sqlmodel import SQLModel
 
 from .base import ModelManager
 
+from ..exceptions import InvalidSlug
 from ..models.project import ProjectUpdate, ProjectDetails, ProjectCreate, ProjectDetailsType
 from ..models.common import File
-from ..utils import raise_for_invalid_slug
+from ..utils import RESERVED_PROJECT_SLUGS, raise_for_invalid_slug
 
 
 PROJECT_FILES = {
@@ -22,7 +23,7 @@ class ProjectManager(ModelManager):
     """
     async def create(self, session, new_model: ProjectCreate) -> SQLModel:
         """Create the project, its main description and its file links in one transaction."""
-        raise_for_invalid_slug(new_model.slug)
+        self.validate_slug(new_model.slug)
 
         files = await self._files(session, new_model)
         project = self.model.model_validate(new_model)
@@ -36,7 +37,7 @@ class ProjectManager(ModelManager):
 
     async def update(self, session, update_model: ProjectUpdate) -> SQLModel:
         if update_model.slug is not None:
-            raise_for_invalid_slug(update_model.slug)
+            self.validate_slug(update_model.slug)
 
         project = await self.get_by_id(session, update_model.id)
         files = await self._files(session, update_model)
@@ -44,6 +45,12 @@ class ProjectManager(ModelManager):
             setattr(project, relation, file)
 
         return await self.repo.update(session=session, updatable=project, model=update_model)
+
+    @staticmethod
+    def validate_slug(slug: str) -> None:
+        raise_for_invalid_slug(slug)
+        if slug in RESERVED_PROJECT_SLUGS:
+            raise InvalidSlug(slug=slug, public_message='This project slug is reserved by the site')
 
     async def _files(self, session, update_model: ProjectCreate | ProjectUpdate) -> dict[str, File | None]:
         """Resolve explicitly supplied project files before changing the project."""

@@ -26,9 +26,10 @@ class FloorItem {
 
 
 export class Apartment {
-    constructor({bus, registry, slug}) {
+    constructor({bus, registry, projectId, slug}) {
         this.bus = bus;
         this.registry = registry;
+        this.projectId = projectId;
         this.slug = slug;
         this.apartment = null;
         this.project = null;
@@ -54,6 +55,9 @@ export class Apartment {
         this.floors = this.content.querySelector('[name="floors"]');
 
         this.bus.on(ApartmentEvents.Update, (projectId, apartments) => {
+            if (projectId !== this.projectId)
+                return;
+
             const apartment = apartments.find(el => el.slug === this.slug);
             if (apartment)
                 this.update(apartment);

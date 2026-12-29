@@ -31,7 +31,7 @@ export class ProjectToggledImages {
         this.clear();
 
         if (project.floorPlanUrl)
-            this.addTab('Этаж', this.createFloorPanel(project.floorPlanUrl));
+            this.addTab('Этаж', this.createFloorPanel(project.floorPlanUrl, project.slug));
 
         if (project.masterPlaneImage?.url)
             this.addTab('Генплан', this.createImagePanel(project.masterPlaneImage.url));
@@ -77,10 +77,10 @@ export class ProjectToggledImages {
         return {panel, content};
     }
 
-    createFloorPanel(url) {
+    createFloorPanel(url, projectSlug) {
         const {panel, content} = this.createPanel();
         panel.classList.add('cursor-pointer');
-        panel.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, url);
+        panel.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {url, projectSlug});
 
         const frame = document.createElement('iframe');
         frame.className = 'w-full h-full border-0 rounded-2xl bg-white pointer-events-none';

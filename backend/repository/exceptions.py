@@ -20,8 +20,8 @@ class EntityNotFound(DatabaseException):
 
 class InvalidSlug(DatabaseException):
     """ Invalid slug exception """
-    def __init__(self, slug):
-        self.public_message = 'Use 1–100 lowercase Latin letters or digits, with single hyphens between groups'
+    def __init__(self, slug, *, public_message='Use 1–100 lowercase Latin letters or digits, with single hyphens between groups'):
+        self.public_message = public_message
         super().__init__(f'Invalid slug: {slug}')
 
 

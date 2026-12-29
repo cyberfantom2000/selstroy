@@ -2,6 +2,7 @@
 
 from enum import IntEnum
 from uuid import UUID, uuid4
+from sqlalchemy import UniqueConstraint
 from sqlmodel import SQLModel, Field, Relationship
 
 from .apartimage import ApartImage, ApartImagePublic
@@ -29,20 +30,27 @@ class ApartmentBase(SQLModel):
     type: int = Field(ge=ApartmentType.STUDIO.value, le=ApartmentType.FOUR_ROOM.value)
     total_floors: int
     is_draft: bool
-    slug: str = Field(unique=True, index=True)
+    slug: str
 
 
 class Apartment(ApartmentBase, table=True):
+    __table_args__ = (UniqueConstraint('project_id', 'slug', name='uq_apartment_project_slug'),)
+
     images: list[ApartImage] = Relationship(back_populates=None, cascade_delete=True, sa_relationship_kwargs={"lazy": "selectin"})
     items: list[ApartElement] = Relationship(back_populates=None, cascade_delete=True, sa_relationship_kwargs={"lazy": "selectin"})
     pdf: File | None = Relationship(back_populates=None, link_model=ApartmentPdfLink, sa_relationship_kwargs={"lazy": "selectin"})
     project_id: UUID | None = Field(default=None, foreign_key='project.id', ondelete='CASCADE')
     project: 'Project' = Relationship(back_populates='apartments', sa_relationship_kwargs={"lazy": "selectin"})
 
+    @property
+    def project_slug(self) -> str | None:
+        return self.project.slug if self.project else None
+
 
 class ApartmentPublic(ApartmentBase):
     id: UUID
     project_id: UUID
+    project_slug: str | None = None
     images: list[ApartImagePublic]
     items: list[ApartElementPublic]
     pdf: FilePublic | None

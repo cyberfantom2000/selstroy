@@ -18,7 +18,7 @@ from backend.repository.exceptions import DatabaseException, EntityNotFound, Inv
 
 log = get_logger(settings, 'exception mapper')
 
-SLUG_CONSTRAINTS = {'ix_project_slug', 'ix_apartment_slug'}
+SLUG_CONSTRAINTS = {'ix_project_slug', 'uq_apartment_project_slug'}
 REFERENCE_CONSTRAINTS = {
     'apartment_project_id_fkey',
     'apartelement_apartment_id_fkey',
