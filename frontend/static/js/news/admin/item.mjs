@@ -18,7 +18,6 @@ export class NewsItemAdmin extends NewsItem {
         this.status.textContent = data.isDraft ? 'Черновик' : 'Опубликована';
         this.draftButton.title = data.isDraft ? 'Опубликовать' : 'В черновики';
         this.draftButton.setAttribute('aria-label', this.draftButton.title);
-        this.draftButton.classList.toggle('text-primary-500', data.isDraft);
-        this.draftButton.classList.toggle('dark:text-primary-500', data.isDraft);
+        this.draftButton.classList.toggle('!text-accent-ink', data.isDraft);
     }
 }

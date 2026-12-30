@@ -70,7 +70,6 @@ export class AdminApartmentItem {
     setDraftButtonSelect(isDraft) {
         this.draftBtn.title = isDraft ? 'Опубликовать' : 'В черновики';
         this.draftBtn.setAttribute('aria-label', this.draftBtn.title);
-        this.draftBtn.classList.toggle('text-primary-500', isDraft);
-        this.draftBtn.classList.toggle('dark:text-primary-500', isDraft);
+        this.draftBtn.classList.toggle('!text-accent-ink', isDraft);
     }
 }

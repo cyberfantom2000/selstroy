@@ -1,7 +1,7 @@
 import { Modal } from "../../modals/modal.mjs";
 import { ModalEvents } from "../../core/events.mjs";
 import { fitFrameContent, onFrameLoad } from "../../utils/iframe.mjs";
-import { resolveFloorPlanUrl, selectFloorPlanApartment } from "../../utils/floor-plan.mjs";
+import { resolveFloorPlanUrl } from "../../utils/floor-plan.mjs";
 
 
 export class FloorPlanModal extends Modal {
@@ -9,7 +9,6 @@ export class FloorPlanModal extends Modal {
         super(registry.get('floor-plan-modal'));
         this.bus = bus;
         this.frame = this.element.querySelector('iframe');
-        this.apartmentUrl = null;
         this.projectSlug = null;
 
         fitFrameContent(this.frame);
@@ -24,12 +23,9 @@ export class FloorPlanModal extends Modal {
 
             doc.addEventListener('keydown', this.escapeHandler);
             this.bindNavigation(doc);
-            if (this.apartmentUrl)
-                selectFloorPlanApartment(doc, this.apartmentUrl);
         });
 
-        this.bus.on(ModalEvents.FloorPlan.Open, ({url, projectSlug, apartmentUrl = null}) => {
-            this.apartmentUrl = apartmentUrl;
+        this.bus.on(ModalEvents.FloorPlan.Open, ({url, projectSlug}) => {
             this.projectSlug = projectSlug;
             this.frame.src = url;
             this.show();
@@ -71,7 +67,6 @@ export class FloorPlanModal extends Modal {
         this.frame.style.aspectRatio = '';
         this.frame.style.width = '';
         this.frame.style.height = '';
-        this.apartmentUrl = null;
         this.projectSlug = null;
         super.hide();
 

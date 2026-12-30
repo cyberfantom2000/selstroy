@@ -1,18 +1,11 @@
 import { ModalEvents } from "../../core/events.mjs";
-import { fitFrameContent, onFrameLoad } from "../../utils/iframe.mjs";
-import { selectFloorPlanApartment } from "../../utils/floor-plan.mjs";
 import { PANEL_CLASS, CONTENT_CLASS, WRAPPER_CLASS, TABS_ROW_CLASS, TABS_INNER_CLASS, TAB_INACTIVE, TAB_ACTIVE } from "../../components/toggled-images-style.mjs";
 
 
-export function apartmentImageTabs(apartment, project) {
-    const entries = (apartment.images ?? []).filter(image => image.url).map(image => ({
-        key: `image:${image.id}`, label: image.category, type: 'image', url: image.url,
+export function apartmentImageTabs(apartment) {
+    return (apartment.images ?? []).filter(image => image.url).map(image => ({
+        key: `image:${image.id}`, label: image.category, url: image.url,
     }));
-
-    if (project?.floorPlanUrl)
-        entries.push({key: 'floor', label: 'План этажа', type: 'floor', url: project.floorPlanUrl});
-
-    return entries;
 }
 
 
@@ -24,15 +17,13 @@ export class ApartmentToggledImages {
         this.entries = [];
         this.tabs = [];
         this.activeIndex = -1;
-        this.apartmentUrl = null;
-        this.projectSlug = null;
 
         this.tabsRow = document.createElement('div');
         this.tabsRow.className = `${TABS_ROW_CLASS} shrink-0`;
         this.tabsRow.setAttribute('role', 'group');
         this.tabsRow.setAttribute('aria-label', 'Изображения квартиры');
         this.tabsRowInner = document.createElement('div');
-        this.tabsRowInner.className = TABS_INNER_CLASS;
+        this.tabsRowInner.className = `${TABS_INNER_CLASS} w-full md:w-auto`;
         this.tabsRow.appendChild(this.tabsRowInner);
 
         this.panel = document.createElement('div');
@@ -42,17 +33,15 @@ export class ApartmentToggledImages {
         this.panel.appendChild(this.panelContent);
 
         const wrapper = document.createElement('div');
-        wrapper.className = `${WRAPPER_CLASS} lg:p-0 lg:justify-start`;
+        wrapper.className = `${WRAPPER_CLASS} lg:justify-start`;
         wrapper.appendChild(this.tabsRow);
         wrapper.appendChild(this.panel);
         this.container.appendChild(wrapper);
     }
 
-    update(apartment, project) {
+    update(apartment) {
         const activeKey = this.entries[this.activeIndex]?.key;
-        this.apartmentUrl = apartment.url;
-        this.projectSlug = project?.slug ?? apartment.projectSlug;
-        this.entries = apartmentImageTabs(apartment, project);
+        this.entries = apartmentImageTabs(apartment);
         this.tabsRowInner.replaceChildren();
         this.tabs = [];
 
@@ -65,7 +54,9 @@ export class ApartmentToggledImages {
             this.tabs.push(tab);
         });
 
-        this.tabsRow.classList.toggle('hidden', this.entries.length === 0);
+        const hasTabs = this.entries.length > 0;
+        this.tabsRow.classList.toggle('hidden', !hasTabs);
+        this.panel.classList.toggle('max-md:rounded-tr-none', hasTabs);
         this.select(Math.max(0, this.entries.findIndex(entry => entry.key === activeKey)));
     }
 
@@ -83,10 +74,7 @@ export class ApartmentToggledImages {
             return;
         }
 
-        if (entry.type === 'floor')
-            this.showFloor(entry);
-        else
-            this.showImage(entry);
+        this.showImage(entry);
     }
 
     createPlaceholder(text) {
@@ -99,7 +87,7 @@ export class ApartmentToggledImages {
     showImage(entry) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'relative block w-full h-full cursor-pointer';
+        button.className = 'expand-image-trigger relative block w-full h-full cursor-pointer';
         button.setAttribute('aria-label', `Увеличить: ${entry.label}`);
         button.onclick = () => this.bus.emit(ModalEvents.ImageGallery.Open, entry.url, {navigable: false});
 
@@ -110,6 +98,7 @@ export class ApartmentToggledImages {
         image.alt = entry.label;
         image.onload = () => {
             placeholder.remove();
+            button.appendChild(this.registry.getTemplate('expand-image-icon-template'));
             if (isFloorImage)
                 return;
 
@@ -129,26 +118,5 @@ export class ApartmentToggledImages {
         button.appendChild(placeholder);
         button.appendChild(image);
         this.panelContent.appendChild(button);
-    }
-
-    showFloor(entry) {
-        const frame = document.createElement('iframe');
-        frame.className = 'w-full h-full border-0 bg-white pointer-events-none';
-        frame.title = entry.label;
-        frame.tabIndex = -1;
-        fitFrameContent(frame);
-        const apartmentUrl = this.apartmentUrl;
-        onFrameLoad(frame, doc => selectFloorPlanApartment(doc, apartmentUrl));
-        frame.src = entry.url;
-
-        const expandButton = this.registry.getTemplate('expand-floor-button-template');
-        expandButton.onclick = () => this.bus.emit(ModalEvents.FloorPlan.Open, {
-            url: entry.url,
-            apartmentUrl: apartmentUrl,
-            projectSlug: this.projectSlug,
-        });
-
-        this.panelContent.appendChild(frame);
-        this.panelContent.appendChild(expandButton);
     }
 }

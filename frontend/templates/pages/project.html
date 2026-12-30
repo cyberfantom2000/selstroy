@@ -4,23 +4,16 @@
     <div id="project-page" class="w-full">
         <div class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto p-4">
             <div class="relative">
-                <h1 id="project-title" class="pointer-events-none absolute top-5 left-5 max-w-[calc(100%-4.5rem)] break-words text-5xl text-center md:text-left text-white z-30 bg-black/40 rounded-xl px-3 py-1"></h1>
+                <h1 id="project-title" class="pointer-events-none absolute inset-x-4 top-12 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] break-words rounded-xl bg-black/40 px-3 py-1 text-center text-5xl text-white"></h1>
                 <div id="project-carousel" class="expand-image-trigger relative h-[400px]">{% include 'components/carousel.html' %}</div>
             </div>
         </div>
 
         <div class="rounded-t-[2.5rem] bg-gray-100 dark:bg-gray-840">
-            <div id="project-description-container" class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto px-4 pb-4"></div>
+            <div id="project-description-container" class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto px-4"></div>
 
-            <div class="max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto">
-                <div class="grid grid-cols-1 gap-4 md:grid-flow-col md:auto-cols-fr">
-                    <div id="project-toggled-images-container" class="flex flex-1 flex-col"></div>
-                    <div id="apartments-filter-container" class="hidden flex flex-1 flex-col"></div>
-                </div>
-            </div>
-
-            <details id="project-details" class="project-details group mx-auto hidden flex max-w-xl flex-col px-4 pb-4 md:max-w-4xl lg:max-w-7xl">
-                <summary class="primary-action press-feedback mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-3xl bg-primary-600 dark:bg-primary-700 px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
+            <details id="project-details" class="project-details group mx-auto hidden flex max-w-xl flex-col px-4 md:max-w-4xl lg:max-w-7xl">
+                <summary class="press-feedback mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-3xl bg-accent px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink [&::-webkit-details-marker]:hidden">
                     <span class="group-open:hidden">Узнать больше</span>
                     <span class="hidden group-open:inline">Скрыть подробности</span>
                     <svg class="project-details-arrow size-4 shrink-0 group-open:rotate-180" aria-hidden="true">
@@ -32,14 +25,18 @@
                 </div>
             </details>
 
+            <div id="project-toggled-images-container" class="mx-auto flex max-w-xl flex-col md:max-w-4xl lg:max-w-7xl"></div>
+
             <span id="apartments-search-status" role="status" class="sr-only"></span>
             <div id="apartments-section" class="scroll-mt-32 rounded-t-[2.5rem] bg-gray-200 dark:bg-gray-800">
-                <div class="flex flex-col gap-2 max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto p-4">
-                    <div class="flex w-full py-2">
+                <div class="flex flex-col gap-2 max-w-xl md:max-w-4xl lg:max-w-7xl mx-auto px-4 pb-4 pt-2 md:pt-4">
+                    <div class="flex w-full md:pt-2">
                         <h2 id="apartments-title" class="text-3xl font-medium text-gray-800 dark:text-gray-300">Выберите квартиру</h2>
                     </div>
-                    <div id="apartments-filter-bottom-container" class="hidden flex flex-col w-full"></div>
-                    <div id="apartments-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div class="flex flex-col gap-4">
+                        <div id="apartments-filter-container" class="hidden flex flex-col w-full"></div>
+                        <div id="apartments-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
                 </div>
             </div>
         </div>

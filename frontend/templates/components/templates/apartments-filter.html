@@ -1,5 +1,5 @@
 <template id="apartments-filter-template">
-    <div class="flex flex-wrap items-start gap-3 py-4 px-2">
+    <div class="flex flex-wrap items-start gap-3 px-2 pt-2">
         <div name="types-block" class="hidden flex flex-col gap-1">
             <span class="text-xs text-gray-600 dark:text-gray-500">Количество комнат</span>
             <div name="types" class="flex flex-row flex-wrap gap-1"></div>
@@ -30,11 +30,11 @@
         </div>
 
         <div class="flex flex-row flex-wrap gap-1 pt-5">
-            <button name="apply-button" aria-busy="false" class="press-feedback hover-grow relative inline-flex items-center justify-center h-10 min-w-[176px] whitespace-nowrap bg-primary-600 dark:bg-primary-700 text-white dark:text-gray-300 disabled:bg-gray-300 disabled:dark:bg-gray-600 disabled:text-gray-500 disabled:dark:text-gray-400 disabled:pointer-events-none rounded-3xl text-sm px-4 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
+            <button name="apply-button" aria-busy="false" class="press-feedback hover-grow relative inline-flex items-center justify-center h-10 min-w-[176px] whitespace-nowrap bg-accent text-white disabled:bg-gray-300 disabled:dark:bg-gray-600 disabled:text-gray-500 disabled:dark:text-gray-400 disabled:pointer-events-none rounded-3xl text-sm px-4 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">
                 <span name="apply-spinner" aria-hidden="true" class="absolute hidden size-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
                 <span name="apply-label">Показать квартиры</span>
             </button>
-            <button name="reset-button" class="press-feedback hover-grow inline-flex items-center justify-center h-10 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-gray-300 disabled:opacity-50 disabled:pointer-events-none rounded-3xl text-sm px-4 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">Сбросить</button>
+            <button name="reset-button" class="press-feedback hover-grow inline-flex items-center justify-center h-10 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-gray-300 disabled:opacity-50 disabled:pointer-events-none rounded-3xl text-sm px-4 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">Сбросить</button>
         </div>
     </div>
 </template>
@@ -42,7 +42,7 @@
 <template id="apartments-filter-type-template">
     <label class="inline-flex items-center cursor-pointer">
         <input type="checkbox" class="peer hidden" />
-        <div class="primary-action min-w-16 flex items-center justify-center rounded-2xl p-2 bg-gray-300 dark:bg-gray-600 hover:bg-primary-600 dark:hover:bg-primary-700 transition peer-checked:bg-primary-600 dark:peer-checked:bg-primary-700 text-black dark:text-gray-300 hover:text-white peer-checked:text-white">
+        <div class="min-w-16 flex items-center justify-center rounded-2xl p-2 bg-gray-300 dark:bg-gray-600 hover:bg-accent dark:hover:bg-accent transition peer-checked:bg-accent text-black dark:text-gray-300 hover:text-white dark:hover:text-white peer-checked:text-white">
             <span></span>
         </div>
     </label>

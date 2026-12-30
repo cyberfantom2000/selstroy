@@ -35,11 +35,11 @@ export class SubpageNavigator {
     }
 
     switchActiveButton(button) {
-        const classes = ['lg:text-primary-600', 'lg:dark:text-primary-400'];
+        const activeClass = 'lg:!text-accent-ink';
         if (this.activeButton !== null)
-            this.activeButton.classList.remove(...classes);
+            this.activeButton.classList.remove(activeClass);
 
-        button.classList.add(...classes);
+        button.classList.add(activeClass);
         this.activeButton = button;
     }
 }

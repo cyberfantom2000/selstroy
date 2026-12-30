@@ -35,7 +35,7 @@ export class ConfirmModal extends ModalWithTwoButtons {
     }
 
     setSubmitButtonStyle(style) {
-        const primaryColors = ['bg-primary-600', 'hover:bg-primary-700', 'dark:bg-primary-700', 'dark:hover:bg-primary-600'];
+        const primaryColors = ['bg-accent', 'hover:bg-accent-hover'];
         const dangerColors = ['bg-red-600', 'hover:bg-red-700', 'dark:bg-red-700', 'dark:hover:bg-red-600'];
         this.submitButton.classList.remove(...primaryColors);
         this.submitButton.classList.remove(...dangerColors);

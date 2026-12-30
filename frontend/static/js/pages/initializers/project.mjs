@@ -28,7 +28,6 @@ function createProject(registry, bus, slug) {
         registry.register('apartments-search-status', '#apartments-search-status');
         registry.register('apartments-container', '#apartments-container');
         registry.register('apartments-filter-container', '#apartments-filter-container');
-        registry.register('apartments-filter-bottom-container', '#apartments-filter-bottom-container');
 
         registry.register('carousel-dot-template', '#carousel-dot-template');
         registry.register('carousel-slide-template', '#carousel-slide-template');
@@ -61,13 +60,13 @@ function createProject(registry, bus, slug) {
 }
 
 
-function createFilter(registry, bus, containerName) {
+function createFilter(registry, bus) {
     try {
         registry.register('apartments-filter-template', '#apartments-filter-template');
         registry.register('apartments-filter-type-template', '#apartments-filter-type-template');
 
         return new ApartmentsFilter({
-            container: registry.get(containerName),
+            container: registry.get('apartments-filter-container'),
             registry: registry,
             bus: bus,
         });
@@ -112,8 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const slug = segments[segments.length - 1];
 
     createProject(registry, bus, slug);
-    createFilter(registry, bus, 'apartments-filter-container');
-    createFilter(registry, bus, 'apartments-filter-bottom-container');
+    createFilter(registry, bus);
     createGalleryPreview(registry, bus);
     createFloorPlanModal(registry, bus);
 

@@ -21,7 +21,7 @@ export class ProjectToggledImages {
         this.panelsWrap.className = 'flex flex-col w-full';
 
         const wrapper = document.createElement('div');
-        wrapper.className = WRAPPER_CLASS;
+        wrapper.className = `${WRAPPER_CLASS} px-4 py-3 md:pb-5`;
         wrapper.appendChild(this.tabsRow);
         wrapper.appendChild(this.panelsWrap);
 

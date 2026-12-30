@@ -9,6 +9,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        accent: {
+          DEFAULT: 'var(--accent)',
+          hover: 'var(--accent-hover)',
+          ink: 'var(--accent-ink)',
+        },
         primary: {
           50:  '#e6f4ef',
           100: '#cce9df',
@@ -16,8 +21,8 @@ module.exports = {
           300: '#72bd9f',
           400: '#3f9f77',
           500: '#0f7f55',
-          600: 'var(--primary-600, #05613b)', // основной цвет
-          700: 'var(--primary-700, #044f31)',
+          600: '#05613b',
+          700: '#044f31',
           800: '#033d26',
           900: '#022b1b',  
         },

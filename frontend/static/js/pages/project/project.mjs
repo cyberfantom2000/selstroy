@@ -50,7 +50,7 @@ export class Project {
         this.bus.on(SearchEvents.Loading, loading => {
             searchStatus.textContent = loading ? 'Выполняется поиск квартир' : '';
         });
-        this.filters = [registry.get('apartments-filter-container'), registry.get('apartments-filter-bottom-container')];
+        this.filter = registry.get('apartments-filter-container');
         this.apartments = new ApartmentsContainer({
             container: registry.get('apartments-container'),
             registry: registry
@@ -68,10 +68,12 @@ export class Project {
 
             this.initialResultApplied = true;
             const hasApartments = apartments.some(apartment => apartment.floors.length > 0);
-            for (const filter of this.filters)
-                filter.classList.toggle('hidden', !hasApartments);
+            this.filter.classList.toggle('hidden', !hasApartments);
             this.apartmentsTitle.textContent = hasApartments ? 'Выберите квартиру' : 'Распродано';
             this.apartments.update(apartments);
+
+            if (window.location.hash === '#apartments-section')
+                this.scrollToApartments('instant');
         });
 
         this.bus.on(SearchEvents.Apply, (projectId, apartments) => {
@@ -83,8 +85,8 @@ export class Project {
         });
     }
 
-    scrollToApartments() {
-        document.getElementById('apartments-section')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    scrollToApartments(behavior = 'smooth') {
+        document.getElementById('apartments-section')?.scrollIntoView({behavior: behavior, block: 'start'});
     }
 
     preserveDetailsScroll(button) {

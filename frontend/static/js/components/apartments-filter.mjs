@@ -314,7 +314,7 @@ export class ApartmentsFilter {
         this.typesContainer = this.element.querySelector('[name="types"]');
 
         this.costRange = new CostRange(this.element.querySelector('[name="cost-block"]'));
-        this.costRange.onchange = () => this.onChanged();
+        this.costRange.onchange = () => this.scheduleSearch();
 
         this.searchButton = new SearchButton(this.element.querySelector('[name="apply-button"]'));
 
@@ -325,10 +325,9 @@ export class ApartmentsFilter {
         this.chips = [];
         this.searchTimer = new Timer({delay: LIVE_SEARCH_DELAY_MS, singleshot: true});
 
-        this.typesContainer.addEventListener('change', () => this.onChanged());
+        this.typesContainer.addEventListener('change', () => this.scheduleSearch());
 
         this.bus.on(SearchEvents.Filters, (projectId, filters) => this.update(filters));
-        this.bus.on(SearchEvents.Changed, (sender, filters) => { if (sender !== this) this.applyState(filters); });
         this.bus.on(SearchEvents.Result, (projectId, apartments) => this.handleResult(projectId, apartments));
         this.bus.on(SearchEvents.Loading, (loading) => {
             this.searchButton.setLoading(loading);
@@ -342,23 +341,6 @@ export class ApartmentsFilter {
     handleResult(projectId, apartments) {
         this.searchButton.setCount(apartments.length);
         this.searchButton.onclick = () => this.bus.emit(SearchEvents.Apply, projectId, apartments);
-    }
-
-    onChanged() {
-        this.bus.emit(SearchEvents.Changed, this, this.activeFilters());
-        this.scheduleSearch();
-    }
-
-    applyState(filters = {}) {
-        this.syncTypes(filters.types ?? []);
-        this.costRange.setValues(filters.costMin, filters.costMax);
-    }
-
-    syncTypes(types) {
-        const selected = new Set(types);
-
-        for (const chip of this.chips)
-            chip.setChecked(selected.has(chip.value()));
     }
 
     update(filters = {}) {
@@ -420,7 +402,6 @@ export class ApartmentsFilter {
 
         this.costRange.reset();
         this.searchButton.setCount(null);
-        this.bus.emit(SearchEvents.Changed, this, {});
         this.bus.emit(SearchEvents.Request, {});
     }
 }

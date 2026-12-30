@@ -7,7 +7,6 @@ import { ProjectApi } from "../../api/project.mjs";
 import { ProjectStore } from "../../store/project.mjs";
 import { Apartment } from "../apartment/apartment.mjs";
 import { GalleryPreview } from "../../components/gallery-preview.mjs";
-import { FloorPlanModal } from "../project/floor-plan-modal.mjs";
 
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -25,12 +24,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     registry.register('apartment-floor-template', '#apartment-floor-template');
     registry.register('apartment-floors-empty-template', '#apartment-floors-empty-template');
     registry.register('gallery-preview-modal', '#gallery-preview-modal');
-    registry.register('floor-plan-modal', '#floor-plan-modal');
-    registry.register('expand-floor-button-template', '#expand-floor-button-template');
+    registry.register('expand-image-icon-template', '#expand-image-icon-template');
 
     const apartment = new Apartment({registry: registry, bus: bus, projectId: projectId, slug: slug});
     const galleryPreview = new GalleryPreview({registry: registry, bus: bus});
-    const floorPlanModal = new FloorPlanModal({registry: registry, bus: bus});
 
     bus.on(ApartmentEvents.Error, (type, err) => {
         if (type !== ModelErrorType.Load)

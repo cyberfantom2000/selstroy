@@ -1,5 +1,7 @@
 import { ApartmentEvents, ProjectEvents, ModelErrorType } from "../../core/events.mjs";
+import { projectPagePath } from "../../api/base-urls.mjs";
 import { ApartmentType, apartmentTypeLabel } from "../../apartment/type.mjs";
+import { bindPressFeedback } from "../../components/press-feedback.mjs";
 import { pretifyCost } from "../../utils/utils.mjs";
 import { ApartmentToggledImages } from "./apartment-toggled-images.mjs";
 
@@ -11,6 +13,7 @@ class FloorItem {
         this.cost = this.element.querySelector('[name="cost"]');
         this.onclick = null;
         this.element.onclick = () => this.onclick?.(this.id);
+        bindPressFeedback(this.element);
     }
 
     update(data) {
@@ -51,7 +54,7 @@ export class Apartment {
         this.cost = this.content.querySelector('[name="cost"]');
         this.pdf = this.content.querySelector('[name="pdf"]');
         this.booking = this.content.querySelector('[name="booking"]');
-        this.bookingUrl = this.booking.getAttribute('href');
+        this.otherLayouts = this.content.querySelector('[name="other-layouts"]');
         this.projectTitle = this.content.querySelector('[name="project-title"]');
         this.releaseDate = this.content.querySelector('[name="release-date"]');
         this.floor = this.content.querySelector('[name="floor"]');
@@ -102,14 +105,14 @@ export class Apartment {
         this.updateFloors(items);
         this.updateInfo();
         this.selectItem(selectedItemId);
-        this.images.update(this.apartment, this.project);
+        this.images.update(this.apartment);
         this.setState(this.project ? 'ready' : 'loading');
     }
 
     updateProject(project) {
         this.project = project;
+        this.otherLayouts.setAttribute('href', `${projectPagePath(project.slug)}#apartments-section`);
         this.updateInfo();
-        this.images.update(this.apartment, this.project);
         this.setState('ready');
     }
 
@@ -131,12 +134,8 @@ export class Apartment {
 
     updateFloors(floors) {
         const soldOut = floors.length === 0;
-        this.booking.setAttribute('aria-disabled', soldOut ? 'true' : 'false');
-        this.booking.setAttribute('tabindex', soldOut ? '-1' : '0');
-        if (soldOut)
-            this.booking.removeAttribute('href');
-        else
-            this.booking.setAttribute('href', this.bookingUrl);
+        this.booking.classList.toggle('hidden', soldOut);
+        this.otherLayouts.classList.toggle('hidden', !soldOut);
 
         this.floors.replaceChildren();
         this.floorItems = [];

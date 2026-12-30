@@ -19,17 +19,17 @@
                         <h3 id="project-editor-main" class="font-semibold">Основное</h3>
                         <label class="flex min-w-0 flex-col gap-1">
                             <span>Название проекта *</span>
-                            <input name="title" type="text" required placeholder="ЖК «На Королёва»" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            <input name="title" type="text" required placeholder="ЖК «На Королёва»" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                         </label>
                         <label class="flex min-w-0 flex-col gap-1">
                             <span>Адрес страницы (слаг) *</span>
-                            <input name="slug" type="text" required autocapitalize="none" spellcheck="false" aria-describedby="project-editor-slug-help project-editor-path" placeholder="korolev" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            <input name="slug" type="text" required autocapitalize="none" spellcheck="false" aria-describedby="project-editor-slug-help project-editor-path" placeholder="korolev" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             <span id="project-editor-slug-help" class="text-sm text-gray-600 dark:text-gray-400">Часть адреса сразу после имени сайта, без пробелов и слешей.</span>
                             <span id="project-editor-path" name="project-path" class="break-all text-sm text-gray-600 dark:text-gray-400"></span>
                         </label>
                         <label class="flex min-w-0 flex-col gap-1">
                             <span>Порядок *</span>
-                            <input name="position" type="number" required step="1" min="-2147483648" max="2147483647" value="1" aria-describedby="project-editor-position-help" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                            <input name="position" type="number" required step="1" min="-2147483648" max="2147483647" value="1" aria-describedby="project-editor-position-help" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             <span id="project-editor-position-help" class="text-sm text-gray-600 dark:text-gray-400">Чем меньше число, тем выше проект в списке.</span>
                         </label>
                     </section>
@@ -38,11 +38,11 @@
                         <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                             <label class="flex min-w-0 flex-col gap-1">
                                 <span>Статус продаж *</span>
-                                <input name="saleStatus" type="text" required placeholder="Открыты продажи" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                                <input name="saleStatus" type="text" required placeholder="Открыты продажи" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             </label>
                             <label class="flex min-w-0 flex-col gap-1">
                                 <span>Срок сдачи *</span>
-                                <input name="releaseDate" type="text" required placeholder="IV квартал 2027" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                                <input name="releaseDate" type="text" required placeholder="IV квартал 2027" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             </label>
                         </div>
                     </section>
@@ -51,11 +51,11 @@
                         <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                             <label class="flex min-w-0 flex-col gap-1">
                                 <span>От, м² *</span>
-                                <input name="squareMin" type="number" required min="0" step="any" inputmode="decimal" placeholder="28,5" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                                <input name="squareMin" type="number" required min="0" step="any" inputmode="decimal" placeholder="28,5" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             </label>
                             <label class="flex min-w-0 flex-col gap-1">
                                 <span>До, м² *</span>
-                                <input name="squareMax" type="number" required min="0" step="any" inputmode="decimal" placeholder="95" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
+                                <input name="squareMax" type="number" required min="0" step="any" inputmode="decimal" placeholder="95" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink aria-[invalid=true]:border-red-500 focus:aria-[invalid=true]:border-red-500 dark:border-gray-600 dark:bg-gray-700 dark:aria-[invalid=true]:border-red-400 dark:focus:aria-[invalid=true]:border-red-400">
                             </label>
                         </div>
                     </section>
@@ -63,7 +63,7 @@
                         <h3 id="project-editor-tags" class="font-semibold">Теги</h3>
                         <label class="flex min-w-0 flex-col gap-1">
                             <span>Теги через запятую</span>
-                            <input name="tags" type="text" aria-describedby="project-editor-tags-help" placeholder="ул. Королёва, Кирпичный дом" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700">
+                            <input name="tags" type="text" aria-describedby="project-editor-tags-help" placeholder="ул. Королёва, Кирпичный дом" class="min-h-11 min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 focus:border-accent-ink dark:border-gray-600 dark:bg-gray-700">
                             <span id="project-editor-tags-help" class="text-sm text-gray-600 dark:text-gray-400">Короткие подписи на карточке проекта. Поле можно оставить пустым.</span>
                         </label>
                     </section>
@@ -79,7 +79,7 @@
             </form>
             <div class="flex shrink-0 justify-end gap-3 px-4 pb-4 sm:px-6">
                 <button name="reject-button" type="button" class="min-h-11 rounded-xl bg-gray-300 px-4 py-2 hover:bg-gray-350 dark:bg-gray-600 dark:hover:bg-gray-500 disabled:opacity-50">Отменить</button>
-                <button name="submit-button" type="submit" form="project-editor-form" class="min-h-11 rounded-xl bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 disabled:opacity-50">Сохранить</button>
+                <button name="submit-button" type="submit" form="project-editor-form" class="min-h-11 rounded-xl bg-accent px-4 py-2 text-white hover:bg-accent-hover disabled:opacity-50">Сохранить</button>
             </div>
         </div>
     </div>

@@ -1,14 +1,10 @@
 <template id="news-item-template">
     <article class="flex min-w-0 flex-col gap-4 rounded-3xl bg-gray-300 dark:bg-gray-760 p-4">
-        <div class="flex min-w-0 flex-col gap-2">
-            <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                <time name="date"></time>
-            </div>
-            <h2 name="title" class="min-w-0 break-words text-3xl font-medium text-gray-800 dark:text-gray-300"></h2>
-        </div>
+        <h2 name="title" class="min-w-0 break-words text-3xl font-medium text-gray-800 dark:text-gray-300"></h2>
         <div name="text" class="news-content min-w-0 overflow-x-auto whitespace-pre-line text-gray-800 dark:text-gray-400"></div>
         <div name="carousel" class="hidden h-[240px] w-full min-w-0 sm:h-[360px] lg:h-[440px]">
             {% include 'components/carousel.html' %}
         </div>
+        <time name="date" class="-mt-2 self-end text-sm text-gray-600 dark:text-gray-400"></time>
     </article>
 </template>

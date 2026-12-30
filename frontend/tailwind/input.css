@@ -3,13 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  :root:not(.dark) button,
-  :root:not(.dark) a.bg-primary-600,
-  :root:not(.dark) .primary-action,
-  :root:not(.dark) #site-header a[href^="tel:"],
-  :root:not(.dark) #site-header a[href^="https://max.ru/"] {
-    --primary-600: #22845f;
-    --primary-700: #146746;
+  :root {
+    --accent: #22845f;
+    --accent-hover: #146746;
+    --accent-ink: #146746;
+  }
+
+  :root.dark {
+    --accent: #044f31;
+    --accent-hover: #05613b;
+    --accent-ink: #9fd3bf;
   }
 }
 
@@ -178,7 +181,7 @@
   }
 
   .admin-input {
-    @apply min-h-11 w-full min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 text-gray-800 focus:border-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200;
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-gray-400 bg-gray-100 px-3 py-2 text-gray-800 focus:border-accent-ink dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:focus:border-accent-ink;
   }
 
   .admin-input[aria-invalid="true"], .admin-input[aria-invalid="true"]:focus {
@@ -210,7 +213,7 @@
   }
 
   .news-content a {
-    @apply text-primary-600 underline dark:text-primary-400;
+    @apply text-accent-ink underline;
   }
 
   .news-content img, .news-content video, .news-content iframe {
